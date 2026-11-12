@@ -16,6 +16,9 @@ CPU affinityの固定、実行回数の校正、warmup、各7回の計測を行�
 生成Cと手書きCの計測順を入れ替え、中央値・MAD・全sampleをJSONへ保存する。
 プロセスの起動・ソース生成・Cコンパイル・結果表示は計測区間に含めない。
 計測用のCは変更せず、確保・参照操作・配列コピーのカウンターは別の実行ファイルで採る。
+`peak_heap_bytes`は生存blockサイズの最大合計で、headerとalignmentを含む。
+`requested_bytes`は累積のpayload要求量であり、最大生存量とは区別する。
+`live_heap_bytes_after`と未解放block数で、呼び出し後に固定heapが回収されたことを確認する。
 
 ```sh
 # ケース・最適化・CPU・heap容量・出力先を指定できる。

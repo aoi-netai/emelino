@@ -36,7 +36,9 @@ def run(args, **kwargs):
 
 def instrument(source):
     """Counters only in a separate, untimed executable; original C stays intact."""
-    counters = "#include <stdio.h>\nstatic unsigned long long audit_alloc, audit_bytes, audit_retain, audit_release, audit_copy;\n"
+    counters = ("#include <stdio.h>\n"
+                "static unsigned long long audit_alloc, audit_bytes, audit_retain, audit_release, audit_copy;\n"
+                "static unsigned long long audit_live_bytes, audit_peak_bytes;\n")
     signatures = {
         "static void *emela_heap_allocate(size_t payload_size, uint32_t kind) {":
             "++audit_alloc; audit_bytes += payload_size;",
@@ -44,12 +46,22 @@ def instrument(source):
             "if (value != NULL) { ++audit_retain; }\n",
         "static void emela_heap_enqueue(void *value, emela_heap_block **pending, emela_heap_block **tail) {":
             "if (value != NULL) { ++audit_release; }\n",
+        "static emela_heap_block *emela_heap_free_block(emela_heap_block *block) {":
+            "audit_live_bytes -= block->size;\n",
     }
     has_heap = "static void *emela_heap_allocate(" in source
     for signature, counter in signatures.items():
         if has_heap and source.count(signature) != 1:
             raise RuntimeError(f"audit signature changed: {signature}")
         source = source.replace(signature, signature + "\n  " + counter)
+    if has_heap:
+        returned = "return (unsigned char *)block + header_size;"
+        if source.count(returned) != 1:
+            raise RuntimeError("audit allocator return changed")
+        source = source.replace(returned,
+                                "audit_live_bytes += block->size;\n"
+                                "      if (audit_live_bytes > audit_peak_bytes) audit_peak_bytes = audit_live_bytes;\n"
+                                "      " + returned)
     lines = []
     for line in source.splitlines():
         lines.append(line)
@@ -68,8 +80,8 @@ def instrument(source):
 void bench_audit_print(void) {
   unsigned long long live = 0;
 LIVE
-  printf("{\"allocations\":%llu,\"requested_bytes\":%llu,\"retains\":%llu,\"releases\":%llu,\"array_copies\":%llu,\"live_blocks_after\":%llu}\n",
-      audit_alloc, audit_bytes, audit_retain, audit_release, audit_copy, live);
+  printf("{\"allocations\":%llu,\"requested_bytes\":%llu,\"retains\":%llu,\"releases\":%llu,\"array_copies\":%llu,\"live_blocks_after\":%llu,\"peak_heap_bytes\":%llu,\"live_heap_bytes_after\":%llu}\n",
+      audit_alloc, audit_bytes, audit_retain, audit_release, audit_copy, live, audit_peak_bytes, audit_live_bytes);
 }
 '''.replace("LIVE", live)
     return counters + "\n".join(lines) + footer
@@ -159,7 +171,7 @@ def main():
             audit_binary = directory / f"audit-{opt}"
             run(cc + flags + ["-DBENCH_AUDIT", audit_source, *sources, "-lm", "-o", audit_binary])
             audit = json.loads(run([audit_binary, "audit", n, 17, 1]))
-            if audit["live_blocks_after"]:
+            if audit["live_blocks_after"] or audit["live_heap_bytes_after"]:
                 raise RuntimeError(f"{name}: heap leak: {audit}")
             iterations = {mode: calibrate(binary, mode, n, args.min_ms * 1e6)
                           for mode in ["generated", "c"]}
