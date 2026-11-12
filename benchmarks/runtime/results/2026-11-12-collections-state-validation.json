@@ -1,0 +1,75 @@
+{
+  "implementation_revision": "4d15d5a4287e92ffcff099acb896511e656a1a82",
+  "baseline_revision": "80742aecf97bf31e3f0350bbbb37d4baaf0f9e91",
+  "tests": [
+    {
+      "command": "cargo test --locked --offline --workspace",
+      "status": "passed",
+      "passed": 448,
+      "failed": 0,
+      "ignored": 0,
+      "suites": 44
+    },
+    {
+      "command": "cargo clippy --locked --offline --workspace --all-targets -- -D warnings",
+      "status": "passed"
+    },
+    {
+      "command": "cargo fmt --all --check",
+      "status": "passed"
+    },
+    {
+      "command": "git diff --check",
+      "status": "passed"
+    }
+  ],
+  "new_integration_tests": {
+    "array_map_optimization": 5,
+    "recur_ownership": 2,
+    "state_borrow": 2
+  },
+  "runtime_configurations": 16,
+  "runtime_result_checks": 2560,
+  "sanitizer_builds": 8,
+  "sanitizer_result_checks": 384,
+  "arm_cross_compiles": 32,
+  "unreleased_heap_blocks": 0,
+  "live_heap_bytes_after": 0,
+  "unchanged_generated_c_cases": [
+    "scalar",
+    "fibonacci",
+    "closure"
+  ],
+  "unchanged_backend_input_cases": [
+    "scalar",
+    "fibonacci",
+    "list_pipeline",
+    "array_pipeline",
+    "array_read",
+    "array_update",
+    "closure",
+    "state"
+  ],
+  "log_sha256": {
+    "workspace-tests.log": "06aa2e4a8659a05f69a97fa4117485ce1e8a48e5fd340eda0450f69f0ffb3317",
+    "clippy.log": "4e6e452fb9b8c4b301bba6b935df1c1b6bb6d00b4f9e009e053b9e5735a4b7d6"
+  },
+  "source_sha256": {
+    "benchmarks/runtime/run.py": "aa7a9d7ee33afcf08a6cce43dadcf4c96b63c1850bed128b0b93a5ae55d2bd79",
+    "crates/emelino-cli/tests/array_map_optimization.rs": "5e3a6fab50bf845c84622add6d8e7676fe66bafe7a68f169c5595b4730f1a07c",
+    "crates/emelino-cli/tests/recur_ownership.rs": "a2f8e55d4ed0af8600e3bd9360592a39ed74a23c37f9d3e20fa014b5b4a1d3b3",
+    "crates/emelino-cli/tests/state_borrow.rs": "bf440d7c96bef1267c2b7a46ceb1fe1cb5d71c628fdd87493d03315ca09a7de9",
+    "crates/emelino-compiler/src/backend/emit/array_map.rs": "d40a715961699f401f530deadcc0342e7b3216635ca1483f6a713e050115454e",
+    "crates/emelino-compiler/src/backend/emit/capture_borrows.rs": "7cc094709b63d434d65984acaf66f4d77efcd1472cc1d2830e6ddbc72da1acc6",
+    "crates/emelino-compiler/src/backend/emit/features/terms/recur.rs": "c7b680c2c2cfe3c3afb3591b6e0382a95d30136a32767ddbd58c98d7c271a879",
+    "crates/emelino-compiler/src/backend/emit/functions.rs": "702edd2a31800af5509b04a8e01c072e04c72354667f398f8538eef8b8cb2a0c",
+    "crates/emelino-compiler/src/backend/emit/mod.rs": "8d7972149cf78f377861302302a4f437fedcc2bd940055912c17abb68fb508ac",
+    "crates/emelino-compiler/src/backend/lower.rs": "e239fcb09d8fea65bab022d3e042409ae6c3575b07d17675267617717a1813ee",
+    "crates/emelino-compiler/src/backend/lower/array_map.rs": "19519080e28be16e293a495212a8c7f04612070acd58d50f30e042346394d028",
+    "crates/emelino-compiler/src/backend/plan/array_map.rs": "83539eee53fd8b4b44ddb99b8a0e2daaa3e6e73afd31bd22bf34cc395ddb0b53",
+    "crates/emelino-compiler/src/backend/plan/mod.rs": "7be9b8a0b92b68d2c902e16cdd9f394d15d6463140a496f5a850004b51c26bb7",
+    "crates/emelino-compiler/src/contract/fixtures.rs": "bbace4f7874573f660ef999f1d7204257984d090319931e73562a3a1cc6c8192",
+    "crates/emelino-compiler/src/contract/lowered.rs": "fd71c8c7dc67661a3f0581e8f068586c01801146c99adc874d3efdb889ea19a8",
+    "crates/emelino-compiler/src/contract/planned.rs": "8e8fe14d13e166ad96dabf1f2a70fdc58f5c28e5328dd6c057d514fb4a0a98ca"
+  }
+}

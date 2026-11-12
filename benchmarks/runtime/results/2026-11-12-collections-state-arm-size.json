@@ -1,0 +1,300 @@
+{
+  "cc_version": "arm-none-eabi-gcc (15:10.3-2021.07-4) 10.3.1 20210621 (release)",
+  "object_files_only": true,
+  "common_flags": [
+    "-std=c11",
+    "-mthumb",
+    "-ffunction-sections",
+    "-fdata-sections"
+  ],
+  "results": [
+    {
+      "case": "array_pipeline",
+      "cpu": "cortex-m0plus",
+      "optimization": "Os",
+      "mode": "before",
+      "text": 1720,
+      "data": 0,
+      "bss": 65668
+    },
+    {
+      "case": "array_pipeline",
+      "cpu": "cortex-m0plus",
+      "optimization": "Os",
+      "mode": "after",
+      "text": 1324,
+      "data": 0,
+      "bss": 65668
+    },
+    {
+      "case": "array_pipeline",
+      "cpu": "cortex-m0plus",
+      "optimization": "O2",
+      "mode": "before",
+      "text": 2775,
+      "data": 0,
+      "bss": 65668
+    },
+    {
+      "case": "array_pipeline",
+      "cpu": "cortex-m0plus",
+      "optimization": "O2",
+      "mode": "after",
+      "text": 1816,
+      "data": 0,
+      "bss": 65668
+    },
+    {
+      "case": "array_pipeline",
+      "cpu": "cortex-m4",
+      "optimization": "Os",
+      "mode": "before",
+      "text": 1670,
+      "data": 0,
+      "bss": 65668
+    },
+    {
+      "case": "array_pipeline",
+      "cpu": "cortex-m4",
+      "optimization": "Os",
+      "mode": "after",
+      "text": 1274,
+      "data": 0,
+      "bss": 65668
+    },
+    {
+      "case": "array_pipeline",
+      "cpu": "cortex-m4",
+      "optimization": "O2",
+      "mode": "before",
+      "text": 2671,
+      "data": 0,
+      "bss": 65668
+    },
+    {
+      "case": "array_pipeline",
+      "cpu": "cortex-m4",
+      "optimization": "O2",
+      "mode": "after",
+      "text": 1760,
+      "data": 0,
+      "bss": 65668
+    },
+    {
+      "case": "array_read",
+      "cpu": "cortex-m0plus",
+      "optimization": "Os",
+      "mode": "before",
+      "text": 1203,
+      "data": 0,
+      "bss": 65668
+    },
+    {
+      "case": "array_read",
+      "cpu": "cortex-m0plus",
+      "optimization": "Os",
+      "mode": "after",
+      "text": 1175,
+      "data": 0,
+      "bss": 65668
+    },
+    {
+      "case": "array_read",
+      "cpu": "cortex-m0plus",
+      "optimization": "O2",
+      "mode": "before",
+      "text": 1710,
+      "data": 0,
+      "bss": 65668
+    },
+    {
+      "case": "array_read",
+      "cpu": "cortex-m0plus",
+      "optimization": "O2",
+      "mode": "after",
+      "text": 1586,
+      "data": 0,
+      "bss": 65668
+    },
+    {
+      "case": "array_read",
+      "cpu": "cortex-m4",
+      "optimization": "Os",
+      "mode": "before",
+      "text": 1153,
+      "data": 0,
+      "bss": 65668
+    },
+    {
+      "case": "array_read",
+      "cpu": "cortex-m4",
+      "optimization": "Os",
+      "mode": "after",
+      "text": 1125,
+      "data": 0,
+      "bss": 65668
+    },
+    {
+      "case": "array_read",
+      "cpu": "cortex-m4",
+      "optimization": "O2",
+      "mode": "before",
+      "text": 1626,
+      "data": 0,
+      "bss": 65668
+    },
+    {
+      "case": "array_read",
+      "cpu": "cortex-m4",
+      "optimization": "O2",
+      "mode": "after",
+      "text": 1522,
+      "data": 0,
+      "bss": 65668
+    },
+    {
+      "case": "array_update",
+      "cpu": "cortex-m0plus",
+      "optimization": "Os",
+      "mode": "before",
+      "text": 1587,
+      "data": 0,
+      "bss": 65668
+    },
+    {
+      "case": "array_update",
+      "cpu": "cortex-m0plus",
+      "optimization": "Os",
+      "mode": "after",
+      "text": 1571,
+      "data": 0,
+      "bss": 65668
+    },
+    {
+      "case": "array_update",
+      "cpu": "cortex-m0plus",
+      "optimization": "O2",
+      "mode": "before",
+      "text": 2122,
+      "data": 0,
+      "bss": 65668
+    },
+    {
+      "case": "array_update",
+      "cpu": "cortex-m0plus",
+      "optimization": "O2",
+      "mode": "after",
+      "text": 2086,
+      "data": 0,
+      "bss": 65668
+    },
+    {
+      "case": "array_update",
+      "cpu": "cortex-m4",
+      "optimization": "Os",
+      "mode": "before",
+      "text": 1529,
+      "data": 0,
+      "bss": 65668
+    },
+    {
+      "case": "array_update",
+      "cpu": "cortex-m4",
+      "optimization": "Os",
+      "mode": "after",
+      "text": 1509,
+      "data": 0,
+      "bss": 65668
+    },
+    {
+      "case": "array_update",
+      "cpu": "cortex-m4",
+      "optimization": "O2",
+      "mode": "before",
+      "text": 2066,
+      "data": 0,
+      "bss": 65668
+    },
+    {
+      "case": "array_update",
+      "cpu": "cortex-m4",
+      "optimization": "O2",
+      "mode": "after",
+      "text": 2030,
+      "data": 0,
+      "bss": 65668
+    },
+    {
+      "case": "state",
+      "cpu": "cortex-m0plus",
+      "optimization": "Os",
+      "mode": "before",
+      "text": 1574,
+      "data": 0,
+      "bss": 65668
+    },
+    {
+      "case": "state",
+      "cpu": "cortex-m0plus",
+      "optimization": "Os",
+      "mode": "after",
+      "text": 1534,
+      "data": 0,
+      "bss": 65668
+    },
+    {
+      "case": "state",
+      "cpu": "cortex-m0plus",
+      "optimization": "O2",
+      "mode": "before",
+      "text": 2326,
+      "data": 0,
+      "bss": 65668
+    },
+    {
+      "case": "state",
+      "cpu": "cortex-m0plus",
+      "optimization": "O2",
+      "mode": "after",
+      "text": 2190,
+      "data": 0,
+      "bss": 65668
+    },
+    {
+      "case": "state",
+      "cpu": "cortex-m4",
+      "optimization": "Os",
+      "mode": "before",
+      "text": 1528,
+      "data": 0,
+      "bss": 65668
+    },
+    {
+      "case": "state",
+      "cpu": "cortex-m4",
+      "optimization": "Os",
+      "mode": "after",
+      "text": 1488,
+      "data": 0,
+      "bss": 65668
+    },
+    {
+      "case": "state",
+      "cpu": "cortex-m4",
+      "optimization": "O2",
+      "mode": "before",
+      "text": 2238,
+      "data": 0,
+      "bss": 65668
+    },
+    {
+      "case": "state",
+      "cpu": "cortex-m4",
+      "optimization": "O2",
+      "mode": "after",
+      "text": 2102,
+      "data": 0,
+      "bss": 65668
+    }
+  ]
+}

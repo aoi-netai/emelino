@@ -1,0 +1,986 @@
+{
+  "timestamp_utc": "2026-11-12T03:12:25.277594+00:00",
+  "git_revision": "4d15d5a4287e92ffcff099acb896511e656a1a82",
+  "compiler_version": "emelino 0.1.0 (emela e2f46917939ea5a3479807e04f89a16d04457868)",
+  "cc_command": [
+    "cc"
+  ],
+  "cc_version": "cc (Ubuntu 11.4.0-1ubuntu1~22.04.3) 11.4.0",
+  "platform": "Linux-6.18.54.1-microsoft-standard-WSL2-x86_64-with-glibc2.35",
+  "cpu_affinity": 0,
+  "cpu_model": "AMD Ryzen 9 3900X 12-Core Processor",
+  "samples": 7,
+  "minimum_sample_ms": 150,
+  "common_c_flags": [
+    "-std=c11",
+    "-Wall",
+    "-Wextra",
+    "-Werror",
+    "-Wno-type-limits",
+    "-pedantic"
+  ],
+  "lto": false,
+  "heap_bytes": 65536,
+  "cases": [
+    {
+      "name": "scalar",
+      "optimization": "Os",
+      "n": 10000,
+      "source_sha256": "9fbb73bcb339976ce1164016724bdf8aa12502cc18f6a95571cb96deb76225de",
+      "generated_c_sha256": "d81ea29aef4faea53d76f288751e27ea3aad195cc575d53af2faa6beb136f779",
+      "iterations": {
+        "generated": 16384,
+        "c": 16384
+      },
+      "checksums": {
+        "c": 35210863321088,
+        "generated": 35210863321088
+      },
+      "samples_ns_per_call": {
+        "generated": [
+          9327.978637695312,
+          9263.614929199219,
+          9445.596923828125,
+          9337.25830078125,
+          9467.024841308594,
+          9445.886535644531,
+          9300.23046875
+        ],
+        "c": [
+          9370.068603515625,
+          9350.927001953125,
+          9390.156677246094,
+          9279.431396484375,
+          9371.910705566406,
+          9390.354736328125,
+          9331.203491210938
+        ]
+      },
+      "audit": {
+        "allocations": 0,
+        "requested_bytes": 0,
+        "retains": 0,
+        "releases": 0,
+        "array_copies": 0,
+        "live_blocks_after": 0,
+        "peak_heap_bytes": 0,
+        "live_heap_bytes_after": 0
+      },
+      "generated": {
+        "median_ns": 9337.25830078125,
+        "min_ns": 9263.614929199219,
+        "max_ns": 9467.024841308594,
+        "mad_ns": 73.64337158203125
+      },
+      "c": {
+        "median_ns": 9370.068603515625,
+        "min_ns": 9279.431396484375,
+        "max_ns": 9390.354736328125,
+        "mad_ns": 20.08807373046875
+      },
+      "executable_size": "text\t   data\t    bss\t    dec\t    hex\tfilename\n   3097\t    664\t     16\t   3777\t    ec1\t/home/aoi_nemui/emela/emelino/out/collections-state-runtime/build/scalar/Os",
+      "checks": "passed",
+      "ratio": 0.996498392474729
+    },
+    {
+      "name": "scalar",
+      "optimization": "O2",
+      "n": 10000,
+      "source_sha256": "9fbb73bcb339976ce1164016724bdf8aa12502cc18f6a95571cb96deb76225de",
+      "generated_c_sha256": "d81ea29aef4faea53d76f288751e27ea3aad195cc575d53af2faa6beb136f779",
+      "iterations": {
+        "generated": 16384,
+        "c": 16384
+      },
+      "checksums": {
+        "c": 35210863321088,
+        "generated": 35210863321088
+      },
+      "samples_ns_per_call": {
+        "generated": [
+          9552.247863769531,
+          9438.83203125,
+          9439.679382324219,
+          9358.530090332031,
+          9522.71142578125,
+          9567.255249023438,
+          9849.759643554688
+        ],
+        "c": [
+          9585.213928222656,
+          9585.413879394531,
+          9557.49560546875,
+          9322.982971191406,
+          9722.912841796875,
+          9702.023071289062,
+          9564.041320800781
+        ]
+      },
+      "audit": {
+        "allocations": 0,
+        "requested_bytes": 0,
+        "retains": 0,
+        "releases": 0,
+        "array_copies": 0,
+        "live_blocks_after": 0,
+        "peak_heap_bytes": 0,
+        "live_heap_bytes_after": 0
+      },
+      "generated": {
+        "median_ns": 9522.71142578125,
+        "min_ns": 9358.530090332031,
+        "max_ns": 9849.759643554688,
+        "mad_ns": 83.03204345703125
+      },
+      "c": {
+        "median_ns": 9585.213928222656,
+        "min_ns": 9322.982971191406,
+        "max_ns": 9722.912841796875,
+        "mad_ns": 27.71832275390625
+      },
+      "executable_size": "text\t   data\t    bss\t    dec\t    hex\tfilename\n   3238\t    664\t     16\t   3918\t    f4e\t/home/aoi_nemui/emela/emelino/out/collections-state-runtime/build/scalar/O2",
+      "checks": "passed",
+      "ratio": 0.9934792793453077
+    },
+    {
+      "name": "fibonacci",
+      "optimization": "Os",
+      "n": 20,
+      "source_sha256": "fd123c86d3c93c235cf200c2b4c122ddc99899bb69c8e9bd4065f70b8b2b5b47",
+      "generated_c_sha256": "65f8d2cc5cc395b1785a9c3f1c790634383a4fb989ccef447911792d20bdcd27",
+      "iterations": {
+        "generated": 8192,
+        "c": 8192
+      },
+      "checksums": {
+        "c": 56602624,
+        "generated": 56602624
+      },
+      "samples_ns_per_call": {
+        "generated": [
+          20322.261108398438,
+          20179.545532226562,
+          19780.2099609375,
+          19839.022216796875,
+          19706.835327148438,
+          20434.291259765625,
+          19329.55078125
+        ],
+        "c": [
+          22888.050903320312,
+          23400.829467773438,
+          19669.562377929688,
+          19462.80126953125,
+          19673.9462890625,
+          19910.703125,
+          19547.793823242188
+        ]
+      },
+      "audit": {
+        "allocations": 0,
+        "requested_bytes": 0,
+        "retains": 0,
+        "releases": 0,
+        "array_copies": 0,
+        "live_blocks_after": 0,
+        "peak_heap_bytes": 0,
+        "live_heap_bytes_after": 0
+      },
+      "generated": {
+        "median_ns": 19839.022216796875,
+        "min_ns": 19329.55078125,
+        "max_ns": 20434.291259765625,
+        "mad_ns": 340.5233154296875
+      },
+      "c": {
+        "median_ns": 19673.9462890625,
+        "min_ns": 19462.80126953125,
+        "max_ns": 23400.829467773438,
+        "mad_ns": 211.14501953125
+      },
+      "executable_size": "text\t   data\t    bss\t    dec\t    hex\tfilename\n   3240\t    664\t     16\t   3920\t    f50\t/home/aoi_nemui/emela/emelino/out/collections-state-runtime/build/fibonacci/Os",
+      "checks": "passed",
+      "ratio": 1.0083905854630775
+    },
+    {
+      "name": "fibonacci",
+      "optimization": "O2",
+      "n": 20,
+      "source_sha256": "fd123c86d3c93c235cf200c2b4c122ddc99899bb69c8e9bd4065f70b8b2b5b47",
+      "generated_c_sha256": "65f8d2cc5cc395b1785a9c3f1c790634383a4fb989ccef447911792d20bdcd27",
+      "iterations": {
+        "generated": 16384,
+        "c": 24576
+      },
+      "checksums": {
+        "c": 169807872,
+        "generated": 113205248
+      },
+      "samples_ns_per_call": {
+        "generated": [
+          13488.44580078125,
+          13615.209106445312,
+          13831.803771972656,
+          13606.735717773438,
+          13662.411071777344,
+          13839.2021484375,
+          14072.752014160156
+        ],
+        "c": [
+          10789.469360351562,
+          10478.776204427084,
+          10826.631225585938,
+          10965.808715820312,
+          10593.325358072916,
+          10915.175740559896,
+          10865.219970703125
+        ]
+      },
+      "audit": {
+        "allocations": 0,
+        "requested_bytes": 0,
+        "retains": 0,
+        "releases": 0,
+        "array_copies": 0,
+        "live_blocks_after": 0,
+        "peak_heap_bytes": 0,
+        "live_heap_bytes_after": 0
+      },
+      "generated": {
+        "median_ns": 13662.411071777344,
+        "min_ns": 13488.44580078125,
+        "max_ns": 14072.752014160156,
+        "mad_ns": 169.3927001953125
+      },
+      "c": {
+        "median_ns": 10826.631225585938,
+        "min_ns": 10478.776204427084,
+        "max_ns": 10965.808715820312,
+        "mad_ns": 88.54451497395894
+      },
+      "executable_size": "text\t   data\t    bss\t    dec\t    hex\tfilename\n   5001\t    664\t     16\t   5681\t   1631\t/home/aoi_nemui/emela/emelino/out/collections-state-runtime/build/fibonacci/O2",
+      "checks": "passed",
+      "ratio": 1.261926335819934
+    },
+    {
+      "name": "list_pipeline",
+      "optimization": "Os",
+      "n": 256,
+      "source_sha256": "c8bcd6d9ff70c7bce01f0a484061ac419d13567e25f521cf35709701ac8db1d1",
+      "generated_c_sha256": "5e17e5d81f5bf2b135b0fce4399fe54c414c39122f08ca06e859c0758ab62ef0",
+      "iterations": {
+        "generated": 5632,
+        "c": 131072
+      },
+      "checksums": {
+        "c": 17683185664,
+        "generated": 759824384
+      },
+      "samples_ns_per_call": {
+        "generated": [
+          51636.697443181816,
+          51044.481889204544,
+          52787.890447443184,
+          50812.867009943184,
+          51298.017578125,
+          51157.119673295456,
+          52199.43288352273
+        ],
+        "c": [
+          1393.0717544555664,
+          1331.521385192871,
+          1383.938117980957,
+          1324.6804962158203,
+          1382.1177978515625,
+          1359.8284225463867,
+          1406.3314361572266
+        ]
+      },
+      "audit": {
+        "allocations": 770,
+        "requested_bytes": 12308,
+        "retains": 3330,
+        "releases": 4100,
+        "array_copies": 0,
+        "live_blocks_after": 0,
+        "peak_heap_bytes": 49280,
+        "live_heap_bytes_after": 0
+      },
+      "generated": {
+        "median_ns": 51298.017578125,
+        "min_ns": 50812.867009943184,
+        "max_ns": 52787.890447443184,
+        "mad_ns": 338.6798650568162
+      },
+      "c": {
+        "median_ns": 1382.1177978515625,
+        "min_ns": 1324.6804962158203,
+        "max_ns": 1406.3314361572266,
+        "mad_ns": 22.28937530517578
+      },
+      "executable_size": "text\t   data\t    bss\t    dec\t    hex\tfilename\n   6362\t    664\t  65856\t  72882\t  11cb2\t/home/aoi_nemui/emela/emelino/out/collections-state-runtime/build/list_pipeline/Os",
+      "checks": "passed",
+      "ratio": 37.11551769166519
+    },
+    {
+      "name": "list_pipeline",
+      "optimization": "O2",
+      "n": 256,
+      "source_sha256": "c8bcd6d9ff70c7bce01f0a484061ac419d13567e25f521cf35709701ac8db1d1",
+      "generated_c_sha256": "5e17e5d81f5bf2b135b0fce4399fe54c414c39122f08ca06e859c0758ab62ef0",
+      "iterations": {
+        "generated": 7168,
+        "c": 131072
+      },
+      "checksums": {
+        "c": 17683185664,
+        "generated": 967049216
+      },
+      "samples_ns_per_call": {
+        "generated": [
+          40653.75823102678,
+          39966.856724330355,
+          40738.848353794645,
+          39639.644252232145,
+          39766.67201450893,
+          39986.147181919645,
+          40059.0888671875
+        ],
+        "c": [
+          1375.6817474365234,
+          1343.9377975463867,
+          1376.4546203613281,
+          1356.2148818969727,
+          1365.5867233276367,
+          1329.2522048950195,
+          1327.4066314697266
+        ]
+      },
+      "audit": {
+        "allocations": 770,
+        "requested_bytes": 12308,
+        "retains": 3330,
+        "releases": 4100,
+        "array_copies": 0,
+        "live_blocks_after": 0,
+        "peak_heap_bytes": 49280,
+        "live_heap_bytes_after": 0
+      },
+      "generated": {
+        "median_ns": 39986.147181919645,
+        "min_ns": 39639.644252232145,
+        "max_ns": 40738.848353794645,
+        "mad_ns": 219.4751674107174
+      },
+      "c": {
+        "median_ns": 1356.2148818969727,
+        "min_ns": 1327.4066314697266,
+        "max_ns": 1376.4546203613281,
+        "mad_ns": 19.46686553955078
+      },
+      "executable_size": "text\t   data\t    bss\t    dec\t    hex\tfilename\n   8352\t    664\t  65856\t  74872\t  12478\t/home/aoi_nemui/emela/emelino/out/collections-state-runtime/build/list_pipeline/O2",
+      "checks": "passed",
+      "ratio": 29.483636933691503
+    },
+    {
+      "name": "array_pipeline",
+      "optimization": "Os",
+      "n": 256,
+      "source_sha256": "3a4fec678263d3d78cd28c07b51a2c472caec716c5e3ea077c9bb527ad5b97cc",
+      "generated_c_sha256": "338b6aba77afec226c7eedb7273095814a28d7e1fe35fe06ecbf98b5b82c66d2",
+      "iterations": {
+        "generated": 16384,
+        "c": 786432
+      },
+      "checksums": {
+        "c": 106099113984,
+        "generated": 2210398208
+      },
+      "samples_ns_per_call": {
+        "generated": [
+          14095.590209960938,
+          14497.16015625,
+          14368.263793945312,
+          14326.169921875,
+          14665.994506835938,
+          14491.496520996094,
+          14460.342895507812
+        ],
+        "c": [
+          366.6818453470866,
+          374.2679951985677,
+          367.56803766886395,
+          368.7569402058919,
+          368.87743886311847,
+          372.2163899739583,
+          369.02996190388996
+        ]
+      },
+      "audit": {
+        "allocations": 259,
+        "requested_bytes": 6156,
+        "retains": 516,
+        "releases": 775,
+        "array_copies": 0,
+        "live_blocks_after": 0,
+        "peak_heap_bytes": 17536,
+        "live_heap_bytes_after": 0
+      },
+      "generated": {
+        "median_ns": 14460.342895507812,
+        "min_ns": 14095.590209960938,
+        "max_ns": 14665.994506835938,
+        "mad_ns": 92.0791015625
+      },
+      "c": {
+        "median_ns": 368.87743886311847,
+        "min_ns": 366.6818453470866,
+        "max_ns": 374.2679951985677,
+        "mad_ns": 1.3094011942545194
+      },
+      "executable_size": "text\t   data\t    bss\t    dec\t    hex\tfilename\n   5698\t    664\t  65856\t  72218\t  11a1a\t/home/aoi_nemui/emela/emelino/out/collections-state-runtime/build/array_pipeline/Os",
+      "checks": "passed",
+      "ratio": 39.20094148363923
+    },
+    {
+      "name": "array_pipeline",
+      "optimization": "O2",
+      "n": 256,
+      "source_sha256": "3a4fec678263d3d78cd28c07b51a2c472caec716c5e3ea077c9bb527ad5b97cc",
+      "generated_c_sha256": "338b6aba77afec226c7eedb7273095814a28d7e1fe35fe06ecbf98b5b82c66d2",
+      "iterations": {
+        "generated": 24576,
+        "c": 524288
+      },
+      "checksums": {
+        "c": 70732742656,
+        "generated": 3315597312
+      },
+      "samples_ns_per_call": {
+        "generated": [
+          10484.326741536459,
+          10330.615519205729,
+          10685.776448567709,
+          10660.264404296875,
+          10697.307169596354,
+          10713.830403645834,
+          10413.715209960938
+        ],
+        "c": [
+          286.9744472503662,
+          294.2203006744385,
+          287.1317958831787,
+          283.17029571533203,
+          279.01422119140625,
+          285.22669792175293,
+          294.6473388671875
+        ]
+      },
+      "audit": {
+        "allocations": 259,
+        "requested_bytes": 6156,
+        "retains": 516,
+        "releases": 775,
+        "array_copies": 0,
+        "live_blocks_after": 0,
+        "peak_heap_bytes": 17536,
+        "live_heap_bytes_after": 0
+      },
+      "generated": {
+        "median_ns": 10660.264404296875,
+        "min_ns": 10330.615519205729,
+        "max_ns": 10713.830403645834,
+        "mad_ns": 53.56599934895894
+      },
+      "c": {
+        "median_ns": 286.9744472503662,
+        "min_ns": 279.01422119140625,
+        "max_ns": 294.6473388671875,
+        "mad_ns": 3.8041515350341797
+      },
+      "executable_size": "text\t   data\t    bss\t    dec\t    hex\tfilename\n   6744\t    664\t  65856\t  73264\t  11e30\t/home/aoi_nemui/emela/emelino/out/collections-state-runtime/build/array_pipeline/O2",
+      "checks": "passed",
+      "ratio": 37.14708576473535
+    },
+    {
+      "name": "array_read",
+      "optimization": "Os",
+      "n": 256,
+      "source_sha256": "17e336cc35a26511535958ab02d84f4ed94b267781bd13d7c469c9426337b893",
+      "generated_c_sha256": "071abe832a13c7f7f3b97a75588fadda6498db7c69b6ae96755337ef1045ebd0",
+      "iterations": {
+        "generated": 8192,
+        "c": 20480
+      },
+      "checksums": {
+        "c": 44235397867520,
+        "generated": 17694159147008
+      },
+      "samples_ns_per_call": {
+        "generated": [
+          22341.118896484375,
+          22147.0703125,
+          21938.7880859375,
+          21939.159545898438,
+          22056.614990234375,
+          21949.705322265625,
+          21806.917724609375
+        ],
+        "c": [
+          7962.6951171875,
+          7891.878369140625,
+          7773.75576171875,
+          7842.985009765625,
+          7954.11767578125,
+          7832.2728515625,
+          7956.44208984375
+        ]
+      },
+      "audit": {
+        "allocations": 257,
+        "requested_bytes": 5124,
+        "retains": 578,
+        "releases": 835,
+        "array_copies": 0,
+        "live_blocks_after": 0,
+        "peak_heap_bytes": 17472,
+        "live_heap_bytes_after": 0
+      },
+      "generated": {
+        "median_ns": 21949.705322265625,
+        "min_ns": 21806.917724609375,
+        "max_ns": 22341.118896484375,
+        "mad_ns": 106.90966796875
+      },
+      "c": {
+        "median_ns": 7891.878369140625,
+        "min_ns": 7773.75576171875,
+        "max_ns": 7962.6951171875,
+        "mad_ns": 62.23930664062482
+      },
+      "executable_size": "text\t   data\t    bss\t    dec\t    hex\tfilename\n   5325\t    664\t  65856\t  71845\t  118a5\t/home/aoi_nemui/emela/emelino/out/collections-state-runtime/build/array_read/Os",
+      "checks": "passed",
+      "ratio": 2.781303042897227
+    },
+    {
+      "name": "array_read",
+      "optimization": "O2",
+      "n": 256,
+      "source_sha256": "17e336cc35a26511535958ab02d84f4ed94b267781bd13d7c469c9426337b893",
+      "generated_c_sha256": "071abe832a13c7f7f3b97a75588fadda6498db7c69b6ae96755337ef1045ebd0",
+      "iterations": {
+        "generated": 16384,
+        "c": 49152
+      },
+      "checksums": {
+        "c": 106164954882048,
+        "generated": 35388318294016
+      },
+      "samples_ns_per_call": {
+        "generated": [
+          16433.863647460938,
+          16486.911254882812,
+          16682.755798339844,
+          16639.16375732422,
+          16622.397094726562,
+          16858.734313964844,
+          16814.84130859375
+        ],
+        "c": [
+          5884.76708984375,
+          5888.266499837239,
+          6017.9503987630205,
+          5926.495198567708,
+          5944.8121337890625,
+          5966.397379557292,
+          5974.049499511719
+        ]
+      },
+      "audit": {
+        "allocations": 257,
+        "requested_bytes": 5124,
+        "retains": 578,
+        "releases": 835,
+        "array_copies": 0,
+        "live_blocks_after": 0,
+        "peak_heap_bytes": 17472,
+        "live_heap_bytes_after": 0
+      },
+      "generated": {
+        "median_ns": 16639.16375732422,
+        "min_ns": 16433.863647460938,
+        "max_ns": 16858.734313964844,
+        "mad_ns": 152.25250244140625
+      },
+      "c": {
+        "median_ns": 5944.8121337890625,
+        "min_ns": 5884.76708984375,
+        "max_ns": 6017.9503987630205,
+        "mad_ns": 29.23736572265625
+      },
+      "executable_size": "text\t   data\t    bss\t    dec\t    hex\tfilename\n   6112\t    664\t  65856\t  72632\t  11bb8\t/home/aoi_nemui/emela/emelino/out/collections-state-runtime/build/array_read/O2",
+      "checks": "passed",
+      "ratio": 2.7989385337764854
+    },
+    {
+      "name": "array_update",
+      "optimization": "Os",
+      "n": 10000,
+      "source_sha256": "5273770bb5d8a9b94431478f88364d30c5e8fac83f7b100d4a55240c3602cad7",
+      "generated_c_sha256": "f00deddcbf7d9f3084f08d5b91e66952a305a4b336d8f9088a79e4219fae5a10",
+      "iterations": {
+        "generated": 2048,
+        "c": 32768
+      },
+      "checksums": {
+        "c": 68157440,
+        "generated": 4259840
+      },
+      "samples_ns_per_call": {
+        "generated": [
+          133876.73046875,
+          132529.265625,
+          136208.37158203125,
+          134450.5146484375,
+          135583.607421875,
+          132844.4765625,
+          133548.365234375
+        ],
+        "c": [
+          4610.8343505859375,
+          4649.968780517578,
+          4717.362976074219,
+          4553.1837158203125,
+          4771.092590332031,
+          4549.95947265625,
+          4570.625335693359
+        ]
+      },
+      "audit": {
+        "allocations": 65,
+        "requested_bytes": 1284,
+        "retains": 20133,
+        "releases": 20198,
+        "array_copies": 0,
+        "live_blocks_after": 0,
+        "peak_heap_bytes": 4416,
+        "live_heap_bytes_after": 0
+      },
+      "generated": {
+        "median_ns": 133876.73046875,
+        "min_ns": 132529.265625,
+        "max_ns": 136208.37158203125,
+        "mad_ns": 1032.25390625
+      },
+      "c": {
+        "median_ns": 4610.8343505859375,
+        "min_ns": 4549.95947265625,
+        "max_ns": 4771.092590332031,
+        "mad_ns": 57.650634765625
+      },
+      "executable_size": "text\t   data\t    bss\t    dec\t    hex\tfilename\n   6035\t    672\t  65856\t  72563\t  11b73\t/home/aoi_nemui/emela/emelino/out/collections-state-runtime/build/array_update/Os",
+      "checks": "passed",
+      "ratio": 29.03525051853948
+    },
+    {
+      "name": "array_update",
+      "optimization": "O2",
+      "n": 10000,
+      "source_sha256": "5273770bb5d8a9b94431478f88364d30c5e8fac83f7b100d4a55240c3602cad7",
+      "generated_c_sha256": "f00deddcbf7d9f3084f08d5b91e66952a305a4b336d8f9088a79e4219fae5a10",
+      "iterations": {
+        "generated": 3584,
+        "c": 65536
+      },
+      "checksums": {
+        "c": 136314880,
+        "generated": 7454720
+      },
+      "samples_ns_per_call": {
+        "generated": [
+          79432.34068080357,
+          78938.51534598214,
+          78046.60993303571,
+          81113.14787946429,
+          80700.14397321429,
+          79774.27901785714,
+          80431.74665178571
+        ],
+        "c": [
+          2501.02197265625,
+          2446.0313415527344,
+          2476.1375732421875,
+          2521.8395080566406,
+          2481.4995727539062,
+          2506.16943359375,
+          2497.76025390625
+        ]
+      },
+      "audit": {
+        "allocations": 65,
+        "requested_bytes": 1284,
+        "retains": 20133,
+        "releases": 20198,
+        "array_copies": 0,
+        "live_blocks_after": 0,
+        "peak_heap_bytes": 4416,
+        "live_heap_bytes_after": 0
+      },
+      "generated": {
+        "median_ns": 79774.27901785714,
+        "min_ns": 78046.60993303571,
+        "max_ns": 81113.14787946429,
+        "mad_ns": 835.763671875
+      },
+      "c": {
+        "median_ns": 2497.76025390625,
+        "min_ns": 2446.0313415527344,
+        "max_ns": 2521.8395080566406,
+        "mad_ns": 16.26068115234375
+      },
+      "executable_size": "text\t   data\t    bss\t    dec\t    hex\tfilename\n   6948\t    672\t  65856\t  73476\t  11f04\t/home/aoi_nemui/emela/emelino/out/collections-state-runtime/build/array_update/O2",
+      "checks": "passed",
+      "ratio": 31.938325102698734
+    },
+    {
+      "name": "closure",
+      "optimization": "Os",
+      "n": 10000,
+      "source_sha256": "5ec29f95e0251bc34215b65cf70fff5d5860cc084072cacc7fa5c0675bbe1fab",
+      "generated_c_sha256": "4f833ad2825f5c569d2962cd6145a8eff982735c1df0c5593e3b4c78a5d5ade5",
+      "iterations": {
+        "generated": 65536,
+        "c": 65536
+      },
+      "checksums": {
+        "c": 3277137149952,
+        "generated": 3277137149952
+      },
+      "samples_ns_per_call": {
+        "generated": [
+          2644.1465606689453,
+          2431.319778442383,
+          2495.284698486328,
+          2506.702835083008,
+          2430.715072631836,
+          2394.593734741211,
+          2448.297805786133
+        ],
+        "c": [
+          2485.7791748046875,
+          2427.8048248291016,
+          2489.2745971679688,
+          2523.8767700195312,
+          2470.2964782714844,
+          2434.946044921875,
+          2428.5973052978516
+        ]
+      },
+      "audit": {
+        "allocations": 0,
+        "requested_bytes": 0,
+        "retains": 0,
+        "releases": 0,
+        "array_copies": 0,
+        "live_blocks_after": 0,
+        "peak_heap_bytes": 0,
+        "live_heap_bytes_after": 0
+      },
+      "generated": {
+        "median_ns": 2448.297805786133,
+        "min_ns": 2394.593734741211,
+        "max_ns": 2644.1465606689453,
+        "mad_ns": 46.98689270019531
+      },
+      "c": {
+        "median_ns": 2470.2964782714844,
+        "min_ns": 2427.8048248291016,
+        "max_ns": 2523.8767700195312,
+        "mad_ns": 35.350433349609375
+      },
+      "executable_size": "text\t   data\t    bss\t    dec\t    hex\tfilename\n   3079\t    664\t     16\t   3759\t    eaf\t/home/aoi_nemui/emela/emelino/out/collections-state-runtime/build/closure/Os",
+      "checks": "passed",
+      "ratio": 0.9910947237795746
+    },
+    {
+      "name": "closure",
+      "optimization": "O2",
+      "n": 10000,
+      "source_sha256": "5ec29f95e0251bc34215b65cf70fff5d5860cc084072cacc7fa5c0675bbe1fab",
+      "generated_c_sha256": "4f833ad2825f5c569d2962cd6145a8eff982735c1df0c5593e3b4c78a5d5ade5",
+      "iterations": {
+        "generated": 61440,
+        "c": 65536
+      },
+      "checksums": {
+        "c": 3277137149952,
+        "generated": 3072316078080
+      },
+      "samples_ns_per_call": {
+        "generated": [
+          2436.818310546875,
+          2396.097119140625,
+          2434.40810546875,
+          2444.863004557292,
+          2499.495426432292,
+          2407.465608723958,
+          2384.053043619792
+        ],
+        "c": [
+          2398.2071838378906,
+          2414.591339111328,
+          2416.633041381836,
+          2434.284896850586,
+          2466.0518188476562,
+          2401.4129943847656,
+          2426.5140838623047
+        ]
+      },
+      "audit": {
+        "allocations": 0,
+        "requested_bytes": 0,
+        "retains": 0,
+        "releases": 0,
+        "array_copies": 0,
+        "live_blocks_after": 0,
+        "peak_heap_bytes": 0,
+        "live_heap_bytes_after": 0
+      },
+      "generated": {
+        "median_ns": 2434.40810546875,
+        "min_ns": 2384.053043619792,
+        "max_ns": 2499.495426432292,
+        "mad_ns": 26.942496744791697
+      },
+      "c": {
+        "median_ns": 2416.633041381836,
+        "min_ns": 2398.2071838378906,
+        "max_ns": 2466.0518188476562,
+        "mad_ns": 15.220046997070312
+      },
+      "executable_size": "text\t   data\t    bss\t    dec\t    hex\tfilename\n   3211\t    664\t     16\t   3891\t    f33\t/home/aoi_nemui/emela/emelino/out/collections-state-runtime/build/closure/O2",
+      "checks": "passed",
+      "ratio": 1.0073553012735232
+    },
+    {
+      "name": "state",
+      "optimization": "Os",
+      "n": 10000,
+      "source_sha256": "96a21b58d0c1e79f098b7ca598b9472be37baa1491edced237a526e27e1495c7",
+      "generated_c_sha256": "ced60bd81482e4a20037f3a29634b9e73a9e2f440bbc4369b89eddebe2a5bccf",
+      "iterations": {
+        "generated": 3072,
+        "c": 16384
+      },
+      "checksums": {
+        "c": 35210863321088,
+        "generated": 6602036872704
+      },
+      "samples_ns_per_call": {
+        "generated": [
+          94267.75358072917,
+          96672.99934895833,
+          97456.32975260417,
+          93265.71712239583,
+          93534.6728515625,
+          94506.77376302083,
+          92593.57747395833
+        ],
+        "c": [
+          9681.8046875,
+          9575.7236328125,
+          9573.061706542969,
+          9280.965576171875,
+          9523.606323242188,
+          9540.095764160156,
+          9534.572570800781
+        ]
+      },
+      "audit": {
+        "allocations": 6,
+        "requested_bytes": 124,
+        "retains": 10008,
+        "releases": 10014,
+        "array_copies": 0,
+        "live_blocks_after": 0,
+        "peak_heap_bytes": 464,
+        "live_heap_bytes_after": 0
+      },
+      "generated": {
+        "median_ns": 94267.75358072917,
+        "min_ns": 92593.57747395833,
+        "max_ns": 97456.32975260417,
+        "mad_ns": 1002.036458333343
+      },
+      "c": {
+        "median_ns": 9540.095764160156,
+        "min_ns": 9280.965576171875,
+        "max_ns": 9681.8046875,
+        "mad_ns": 32.9659423828125
+      },
+      "executable_size": "text\t   data\t    bss\t    dec\t    hex\tfilename\n   6172\t    664\t  65856\t  72692\t  11bf4\t/home/aoi_nemui/emela/emelino/out/collections-state-runtime/build/state/Os",
+      "checks": "passed",
+      "ratio": 9.881216699613272
+    },
+    {
+      "name": "state",
+      "optimization": "O2",
+      "n": 10000,
+      "source_sha256": "96a21b58d0c1e79f098b7ca598b9472be37baa1491edced237a526e27e1495c7",
+      "generated_c_sha256": "ced60bd81482e4a20037f3a29634b9e73a9e2f440bbc4369b89eddebe2a5bccf",
+      "iterations": {
+        "generated": 2560,
+        "c": 16384
+      },
+      "checksums": {
+        "c": 35210863321088,
+        "generated": 5501697393920
+      },
+      "samples_ns_per_call": {
+        "generated": [
+          58152.76875,
+          60102.242578125,
+          59860.809765625,
+          61403.07265625,
+          59666.594140625,
+          57492.79296875,
+          57859.41875
+        ],
+        "c": [
+          9589.469970703125,
+          9766.583801269531,
+          9550.299865722656,
+          9584.545837402344,
+          9743.069641113281,
+          9218.281677246094,
+          9332.290466308594
+        ]
+      },
+      "audit": {
+        "allocations": 6,
+        "requested_bytes": 124,
+        "retains": 10008,
+        "releases": 10014,
+        "array_copies": 0,
+        "live_blocks_after": 0,
+        "peak_heap_bytes": 464,
+        "live_heap_bytes_after": 0
+      },
+      "generated": {
+        "median_ns": 59666.594140625,
+        "min_ns": 57492.79296875,
+        "max_ns": 61403.07265625,
+        "mad_ns": 1513.8253906249956
+      },
+      "c": {
+        "median_ns": 9584.545837402344,
+        "min_ns": 9218.281677246094,
+        "max_ns": 9766.583801269531,
+        "mad_ns": 158.5238037109375
+      },
+      "executable_size": "text\t   data\t    bss\t    dec\t    hex\tfilename\n   7846\t    664\t  65856\t  74366\t  1227e\t/home/aoi_nemui/emela/emelino/out/collections-state-runtime/build/state/O2",
+      "checks": "passed",
+      "ratio": 6.2252917512047885
+    }
+  ]
+}
