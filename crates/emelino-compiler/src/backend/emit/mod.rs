@@ -11,6 +11,8 @@ use crate::semantics::diagnostics::{
 use crate::{Error, ErrorKind, Options};
 use std::collections::{HashMap, HashSet};
 
+mod capture_borrows;
+
 use crate::contract::planned::PlannedModule;
 
 pub(super) fn render(plan: &PlannedModule<'_>) -> Result<Output, Vec<Error>> {

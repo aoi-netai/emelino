@@ -137,6 +137,8 @@ pub(in crate::backend::emit) fn emit_closure_capture_loads(
     writer: &mut Writer,
 ) {
     let captures = &layouts.functions.closure_environments[environment].captures;
+    let borrowed_cell =
+        super::capture_borrows::int_cell_leaf(function, captures, &layouts.shapes.types);
     writer.begin_block("if (emela_env == NULL)");
     writer.line(
         "emela_board_defect(EMELA_DEFECT_PANIC, \"null closure environment\", UINT16_C(24));",
@@ -147,11 +149,13 @@ pub(in crate::backend::emit) fn emit_closure_capture_loads(
             continue;
         }
         let source = format!("((emela_closure_env_{environment} *)emela_env)->c{capture_index}");
-        if layouts.is_managed_value(capture.ty) {
+        if layouts.is_managed_value(capture.ty) && borrowed_cell != Some(capture.local) {
             layouts.emit_retain_value_expression(capture.ty, &source, writer);
         }
         writer.assign(&variable_name(capture.local), &source);
-        if layouts.is_managed_value(function.vars[capture.local].ty) {
+        if layouts.is_managed_value(function.vars[capture.local].ty)
+            && borrowed_cell != Some(capture.local)
+        {
             writer.assign(&owned_variable_name(capture.local), "INT32_C(1)");
         }
     }
