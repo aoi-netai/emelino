@@ -181,6 +181,11 @@ Unicode vectorは`crates/emelino-compiler/tests/data/GraphemeBreakTest-18.0.0.tx
 `Std.Array.Array[A]`と7個のbuiltinを本体Flowから所有IRへ投影する。
 `from_list`、`to_list`、`size`、`get`、`set`、`slice`、`concat`はCで実装し、
 map・fold・sort・検索・Eq/Ord/Showは本体のEmela実装を使う。
+Int→Intのmapでは、map・走査・reverseを構成する4関数のIR全体が既知の構造に一致し、
+callbackが既知の終了するscalar演算・分岐だけからなる場合、出力Arrayへ直接構築する。
+関数pointerと環境の有無を実行時にも確認し、条件から外れるcallbackは元の本体を使う。
+Call・Builtin・Div/Rem・Loop・管理対象capture等を持つcallbackや、循環回収・中断処理が必要な
+モジュールにはこの構築を適用しない。callbackより前の出力確保が副作用や資源利用の順を変えない範囲に限定する。
 長さと要素の連続領域は既存の固定heapへ確保し、空ArrayはNULLで表す。
 要素の格納では所有権を取得し、解放と循環参照の走査では全要素を辿る。
 String、List、関数値、入れ子Array、再帰型も同じ所有権規則に従う。
@@ -199,6 +204,8 @@ String、List、関数値、入れ子Array、再帰型も同じ所有権規則�
 型・layout・固定heapの既存処理が担当する。
 `source_arrays`は保存再生成、C11のO0/O2、共有元の不変性、要素の寿命、
 最終使用時の1000回更新におけるコピー0回、非同期結果と取消後のheap回収を確認する。
+`array_map_optimization`は直接構築の確保回数、未知callbackの順序、構造変更と名前変更、
+副作用・失敗・defect・管理対象値を扱う場合の元の経路を確認する。
 
 <a id="functions-effects-failure"></a>
 ## 関数値・effect・State・failure（PR4）
@@ -211,10 +218,19 @@ failure・suspendを持つclosureには既存の所有する関数値ABIを適�
 `local_closures`はheap容量0での反復・混在scalar・入れ子の実行、保存IRでのcapture元再定義、
 escapeとfailureの所有権回収をCのO0/O2で確認する。
 
+同期loopのRecurが同じ変数を同じslotへ渡す場合は、値と所有フラグを維持して参照の取得・解放を省く。
+他のslotの交換・別名は、全temporaryの参照取得後に旧値を解放する順を保つ。
+slotの重複がある保存IRと中断する関数にはこの省略を適用しない。
+`recur_ownership`は借用引数・交換・共有更新・failure cleanupと参照回数を確認する。
+
 closureは関数とcapture環境を組み合わせ、高階callの引数・戻り値・失敗経路へ同じABIを適用する。
 captureしたString、tuple、enum、Listはfactoryのstackが消えた後も必要な所有を保つ。
 handler/layerはoperationとevidenceの対応を保持し、labelの異なるhandlerを混同しない。
 State/Cellは逃げたclosureと共有する値を保持し、最終参照の解放まで生存させる。
+Int cellだけをcaptureし、本体が単一get/setとreturnからなる同期・infallibleなclosureは、
+環境が所有するcellを呼び出し中だけ借用する。再入・解放・中断する処理を含む場合や、
+update・管理対象のcellでは所有するcapture loadを維持する。
+`state_borrow`は参照回数と回収に加え、保存IRでcapture元cellを再定義したときの元state保持を確認する。
 sourceから受信したclosureをbackendで一度だけlowerし、既に変換済みの`MakeClosure`を
 raw Flow入力として受理して変換を重ねることはしない。
 

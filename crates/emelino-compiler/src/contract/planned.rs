@@ -17,6 +17,7 @@ pub(crate) struct PlannedModule<'a> {
     pub(crate) services: HashMap<FnId, crate::contract::services::Operation>,
     pub(crate) suspensions: HashMap<FnId, crate::contract::control::SuspensionPlan<'a>>,
     pub(crate) input: &'a LoweredModule,
+    pub(crate) int_array_maps: HashMap<FnId, Vec<FnId>>,
     pub(crate) layouts: CLayoutPlan<'a>,
     pub(crate) external_bindings: ExternalBindings,
     pub(crate) const_bridges: ConstBridgePlan,

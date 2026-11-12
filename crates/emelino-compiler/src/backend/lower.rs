@@ -6,6 +6,7 @@ use crate::contract::lowered::LoweredModule;
 use crate::{Error, ErrorKind};
 use std::collections::{HashMap, HashSet};
 
+mod array_map;
 mod closure;
 mod const_eval;
 mod const_groups;
@@ -84,6 +85,7 @@ pub(crate) fn lower_program(
         validate_function(&program, function)?;
     }
     exports::normalize(&mut program);
+    let int_array_maps = array_map::recognize(&program);
     let mut const_groups = const_groups::prepare(&mut program)?;
     let (mut program, mut closures) = closure::lower(&program, options)?;
     fiber_failures::erase(&mut program, &mut closures, options)?;
@@ -256,6 +258,7 @@ pub(crate) fn lower_program(
         lowered: program,
         suspensions,
         closures,
+        int_array_maps,
         const_groups,
         runtime_consts,
         deferred_pool,
