@@ -1,5 +1,4 @@
-#[path = "support/migrate.rs"]
-mod migrate;
+use support::migrate;
 #[path = "compat/reused/support.rs"]
 mod support;
 

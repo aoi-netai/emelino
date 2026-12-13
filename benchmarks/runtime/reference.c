@@ -44,6 +44,14 @@ int32_t reference(int32_t n, int32_t seed) {
     for (Node *p = zs; p != NULL; p = p->next) sum += p->value;
     return (int32_t)sum;
 }
+#elif defined(CASE_array_map_range)
+int32_t reference(int32_t n, int32_t seed) {
+    uint32_t values[MAX_N];
+    for (int32_t i = 0; i < n; ++i) values[i] = (uint32_t)i * 3u + (uint32_t)seed;
+    uint32_t sum = 0;
+    for (int32_t i = 0; i < n; ++i) sum += values[i];
+    return (int32_t)sum;
+}
 #elif defined(CASE_array_pipeline)
 int32_t reference(int32_t n, int32_t seed) {
     uint32_t a[MAX_N], b[MAX_N];

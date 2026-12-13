@@ -24,7 +24,7 @@ pub(in crate::backend::emit) fn emit_suspend(
         dst,
         value:
             Value::Fiber {
-                op: crate::contract::ir::FiberOp::Scope { .. },
+                op: crate::contract::ir::FiberOp::Scope { background, .. },
                 args,
                 on_fail,
             },
@@ -46,7 +46,8 @@ pub(in crate::backend::emit) fn emit_suspend(
         prepare_result(layouts, function, *dst, writer);
         writer.line(&format!("frame->base.pc = {next};"));
         writer.line(&format!(
-            "emela_scope *scope = emela_scope_begin(fiber{});",
+            "emela_scope *scope = emela_scope_begin(fiber, {}{});",
+            i32::from(*background),
             if layouts.runtime.has_error_abi {
                 if on_fail.is_some() {
                     ", &frame->call_error"

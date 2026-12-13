@@ -82,6 +82,10 @@ fn incompatible_envelopes_unknown_fields_and_operations_are_rejected() {
         ("/producer_revision", json!("latest")),
         (
             "/producer_revision",
+            json!("e2f46917939ea5a3479807e04f89a16d04457868"),
+        ),
+        (
+            "/producer_revision",
             json!("6021115103dd830e0efd9bb96a56a0ca97859329"),
         ),
         (
@@ -230,6 +234,7 @@ fn callback_field_program() -> (Program, TypeId) {
         ret: TypeId::INT,
         fails: false,
         suspends: false,
+        uses: false,
         ev: false,
         sets: Some(FnSets {
             errors: empty,
@@ -322,6 +327,7 @@ fn generic_function_set_declarations_survive_input_roundtrip() {
         ret: TypeId::INT,
         fails: true,
         suspends: true,
+        uses: true,
         ev: true,
         sets: Some(FnSets {
             errors: generic_set,
@@ -364,6 +370,98 @@ fn generic_function_set_declarations_survive_input_roundtrip() {
             assert!(function.sets.is_some());
         }
     }
+}
+
+#[test]
+fn substituted_callback_fields_keep_evidence_and_match_the_projected_abi() {
+    let mut p = program();
+    let types = &mut p.core.types;
+    let parameter = types.intern(Type::Param(0));
+    let errors = types.intern(Type::Set(SetSummary::default()));
+    let effects = types.intern(Type::Set(SetSummary {
+        params: vec![parameter],
+        ..SetSummary::default()
+    }));
+    let callback = types.intern(Type::Fn(FnType {
+        params: vec![],
+        ret: TypeId::INT,
+        fails: false,
+        suspends: true,
+        ev: true,
+        uses: true,
+        sets: Some(FnSets { errors, effects }),
+    }));
+    // The Unit placeholder specializes R to an unknown effect set. The source
+    // type retains uses=true. Backend substitution must project the nested Fn
+    // before interning its tuple or the field and variable receive distinct IDs.
+    let specialized = types.subst(callback, &[TypeId::UNIT]);
+    let Type::Fn(function) = &types[specialized] else {
+        unreachable!()
+    };
+    assert!(function.ev && function.uses && function.sets.is_none());
+    let field = types.intern(Type::Tuple(vec![callback, TypeId::INT]));
+    let result = types.intern(Type::Tuple(vec![specialized, TypeId::INT]));
+    let wrapper = p.core.enums.alloc(EnumDef {
+        name: "Callback".into(),
+        params: 1,
+        variants: vec![VariantDef {
+            name: "Callback".into(),
+            fields: VariantFields::Positional(1),
+            tys: vec![field],
+        }],
+        error: false,
+        external: false,
+    });
+    let input = types.enum_type(wrapper, vec![TypeId::UNIT]);
+    let (_, f) = p.functions.iter_mut().next().unwrap();
+    let base = f.vars.alloc(VarData {
+        ty: input,
+        repr: Repr::Ref,
+        hint: "input".into(),
+    });
+    let dst = f.vars.alloc(VarData {
+        ty: result,
+        repr: Repr::Ref,
+        hint: "field".into(),
+    });
+    f.params.push(base);
+    f.ret = result;
+    let project = f.stmts.alloc(Stmt::Let {
+        dst: Some(dst),
+        value: Value::Field {
+            base,
+            ctor: CtorRef {
+                enum_id: wrapper,
+                variant: 0,
+            },
+            index: 0,
+        },
+        on_defect: None,
+        on_suspend: None,
+    });
+    f.seqs[f.body.unwrap()] = Seq {
+        stmts: vec![project],
+        term: Term::Return(Some(dst.into())),
+    };
+    let input = BackendInput::new(p).unwrap();
+    let replay = BackendInput::from_json(&input.to_json().unwrap()).unwrap();
+    let options = Options::default().with_entry("");
+    assert_eq!(
+        input.compile(&options).unwrap(),
+        replay.compile(&options).unwrap()
+    );
+    // Dropping the actual evidence parameter still changes the callback ABI.
+    let mut changed = replay.program().clone();
+    let Type::Fn(callback) = &mut changed.core.types.types[specialized.index()] else {
+        unreachable!()
+    };
+    callback.ev = false;
+    callback.uses = false;
+    let errors = BackendInput::new(changed)
+        .unwrap()
+        .compile(&options)
+        .unwrap_err();
+    assert!(errors.iter().any(|e| e.message.contains("type mismatch")));
 }
 
 #[test]

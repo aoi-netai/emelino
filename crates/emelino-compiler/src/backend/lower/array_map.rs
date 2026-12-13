@@ -87,7 +87,7 @@ fn map(program: &Program, f: &Function) -> bool {
     let Type::Fn(ft) = program.core.ty(f.vars[*callback].ty) else {
         return false;
     };
-    if ft.params != [TypeId::INT] || ft.ret != TypeId::INT || ft.fails || ft.suspends || ft.ev {
+    if ft.params != [TypeId::INT] || ft.ret != TypeId::INT || ft.fails || ft.suspends || ft.uses {
         return false;
     }
     let [s0, s1, s2, s3] = f.seqs[body].stmts.as_slice() else {
@@ -348,8 +348,8 @@ fn map_walk(program: &Program, f: &Function, array_type: TypeId, callback_type: 
     let [some, none] = cases.as_slice() else {
         return false;
     };
-    if some.key != CaseKey::Variant(0)
-        || none.key != CaseKey::Variant(1)
+    if some.keys != [CaseKey::Variant(0)]
+        || none.keys != [CaseKey::Variant(1)]
         || !f.seqs[none.body].stmts.is_empty()
         || f.seqs[none.body].term
             != (Term::Break {
@@ -374,6 +374,12 @@ fn map_walk(program: &Program, f: &Function, array_type: TypeId, callback_type: 
     let Some((cons, v5)) = binding(f, *cons_id) else {
         return false;
     };
+    // A pure specialization of an effect-polymorphic map can retain the evidence
+    // parameter. It must receive precisely the empty table carried by this loop.
+    let mut callback_args = vec![var(element)];
+    if matches!(program.core.ty(callback_type), Type::Fn(ft) if ft.ev) {
+        callback_args.push(var(*lev));
+    }
     unique(&[
         *a,
         *callback,
@@ -394,7 +400,7 @@ fn map_walk(program: &Program, f: &Function, array_type: TypeId, callback_type: 
         *result,
     ]) && matches!(v2, Value::Field { base, ctor, index: 0 } if *base == option && ctor.enum_id == *option_id && ctor.variant == 0)
         && matches!(v3, Value::Prim { op: PrimOp::Add, ty: PrimTy::I32, args } if args == &[var(*li),int(1)])
-        && matches!(v4, Value::Call { callee: Callee::Indirect(c), args, suspends: false, on_fail: None } if *c == *lf && args == &[var(element)])
+        && matches!(v4, Value::Call { callee: Callee::Indirect(c), args, suspends: false, on_fail: None } if *c == *lf && args == &callback_args)
         && matches!(v5, Value::List { elems, tail: Some(t) } if elems == &[var(mapped)] && t == &var(*lacc))
         && f.seqs[some.body].term
             == Term::Recur(vec![var(*la), var(*lf), var(next), var(cons), var(*lev)])

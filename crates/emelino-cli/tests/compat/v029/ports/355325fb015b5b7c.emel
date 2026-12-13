@@ -1,0 +1,21 @@
+import Std.Task
+import Std.Deferred.{Deferred}
+fn save(d: use Deferred[String], n: Int) -> Bool {
+  text = Int.to_string(n)
+  first = d.complete(text)
+  again = d.complete(text)
+  first && !again
+}
+fn peek(d: use Deferred[String]) -> String {
+  d.poll() match {
+    Some(s) -> s
+    None    -> ""
+  }
+}
+pub fn text(n: Int) -> String uses { Async } {
+  with d = Deferred, Task.Group {
+    save(d, n)
+    Int.to_string(n + 1)
+    peek(d)
+  }
+}

@@ -6,6 +6,11 @@ pub(super) fn emit(plan: &PlannedModule<'_>, id: FnId, function: &Function, writ
         return;
     };
     let callback_type = function.vars[function.params[1]].ty;
+    let evidence = if matches!(&plan.layouts.shapes.types[callback_type], Type::Fn(ft) if ft.ev) {
+        ", NULL"
+    } else {
+        ""
+    };
     let input = variable_name(function.params[0]);
     let callback = variable_name(function.params[1]);
     let conditions = callbacks
@@ -40,7 +45,7 @@ pub(super) fn emit(plan: &PlannedModule<'_>, id: FnId, function: &Function, writ
     writer.begin_block(
         "for (uint32_t emela_map_i = 0; emela_map_i < emela_map_length; ++emela_map_i)",
     );
-    writer.line(&format!("emela_map_result->values[emela_map_i] = {callback}.call({callback}.env, emela_map_input->values[emela_map_i]);"));
+    writer.line(&format!("emela_map_result->values[emela_map_i] = {callback}.call({callback}.env, emela_map_input->values[emela_map_i]{evidence});"));
     writer.end_block();
     if plan.layouts.is_managed_value(callback_type) {
         writer.line(&format!("emela_heap_release({callback}.env);"));

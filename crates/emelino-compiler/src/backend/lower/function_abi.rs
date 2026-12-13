@@ -37,7 +37,7 @@ pub(super) fn normalize(program: &mut Program) {
                     (args, expected)
                 }
                 Value::Fiber {
-                    op: FiberOp::Scope { fails: false },
+                    op: FiberOp::Scope { fails: false, .. },
                     args,
                     ..
                 } => {
@@ -80,7 +80,7 @@ pub(super) fn normalize(program: &mut Program) {
                 let scope = matches!(
                     value,
                     Value::Fiber {
-                        op: FiberOp::Scope { fails: false },
+                        op: FiberOp::Scope { fails: false, .. },
                         ..
                     }
                 );

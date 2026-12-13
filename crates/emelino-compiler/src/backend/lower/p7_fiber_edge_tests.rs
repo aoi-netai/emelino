@@ -31,6 +31,7 @@ fn closure_with_fiber_failure_edge(local_handler: bool) -> Program {
         ret: TypeId::INT,
         fails: true,
         suspends: false,
+        uses: false,
         ev: false,
         sets: None,
     }));
@@ -39,6 +40,7 @@ fn closure_with_fiber_failure_edge(local_handler: bool) -> Program {
         ret: TypeId::INT,
         fails: false,
         suspends: false,
+        uses: false,
         ev: false,
         sets: None,
     }));

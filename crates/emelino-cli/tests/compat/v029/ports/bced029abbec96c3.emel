@@ -1,0 +1,11 @@
+import Std.Exit.{Success, Failure}
+error Boom
+pub fn attempt(n: Int) -> Int {
+  Exit.attempt(|| fail Boom)
+  Exit.attempt(|| [n, n + 1])
+  a = Exit.attempt(|| [n, n + 1])
+  a match {
+    Success(xs) -> List.length(xs) + 40
+    Failure(_)  -> -1
+  }
+}

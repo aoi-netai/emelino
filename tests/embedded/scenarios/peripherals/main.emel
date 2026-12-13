@@ -19,10 +19,10 @@ pub fn main() -> () {
     with BoardUart {
       with BoardSpi {
         with BoardI2c {
-          gpio = use Gpio.Gpio
-          uart = use Uart.Uart
-          spi = use Spi.Spi
-          i2c = use I2c.I2c
+          gpio <- Gpio.Gpio
+          uart <- Uart.Uart
+          spi <- Spi.Spi
+          i2c <- I2c.I2c
           check(1, claim_rollback() == 1)
           uart.configure(Uart.Uart2, uart_config(Uart.Both))
           spi_config = Spi.SpiConfig(Spi.Master, Spi.TwoLine, Spi.Bits8,

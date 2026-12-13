@@ -7,6 +7,10 @@
 
 | 資料 | 用途 |
 | --- | --- |
+| [Emela v0.29.1](compiler-v0.29.1.md) | ソース移行、再生成、Core 最適化、現在の検証結果 |
+| [IR 対応表](ir-v0.29.1.md) | 現行の462項目、旧版との差分、対応先と拒否条件 |
+| [Core 最適化と移行前後の実測](runtime-v0.29.1.md) | 6ケースの速度、ヒープ、Arm オブジェクトサイズ |
+| [組み込み試験](embedded-v0.29.1.md) | 5ボードのビルドとエミュレーター検証 |
 | [collections-state-optimization-2026-11-12](collections-state-optimization-2026-11-12.md) | Array.map・Recur・Stateの実装、448テスト、前後の速度・最大heap比較 |
 | [local-closure-optimization-2026-11-12](local-closure-optimization-2026-11-12.md) | 局所クロージャの確保除去の実装、前後の交互計測、Armオブジェクト比較 |
 | [runtime-performance-2026-11-12](runtime-performance-2026-11-12.md) | 生成Cと手書きCの実行性能、確保・参照操作の観測、最適化候補の限定実験 |

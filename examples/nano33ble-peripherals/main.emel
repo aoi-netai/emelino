@@ -7,7 +7,8 @@ import Embedded.I2c
 # Native nRF pins: P0.n = n, P1.n = 32 + n. The green LED is active-low.
 fn edge(event: Gpio.GpioEvent) -> () {
   with BoardGpio {
-    (use Gpio.Gpio).toggle(Gpio.GpioPin(16))
+    gpio <- Gpio.Gpio
+    gpio.toggle(Gpio.GpioPin(16))
   } escape { Gpio.GpioError(_) -> () }
 }
 
@@ -16,15 +17,17 @@ pub fn main() -> Int {
     with BoardUart {
       with BoardSpi {
         with BoardI2c {
-          gpio = use Gpio.Gpio
+          gpio <- Gpio.Gpio
           gpio.configure(Gpio.GpioPin(16), Gpio.OutputPushPull(initial: Gpio.High))
           gpio.configure(Gpio.GpioPin(43), Gpio.Input(Gpio.Up))
           gpio.enable_interrupt(Gpio.GpioPin(43), Gpio.Falling, on_event: edge)
-          uart = use Uart.Uart
+          uart <- Uart.Uart
           uart.configure(Uart.Uart0, Uart.UartConfig(115200))
-          (use Spi.Spi).create_device(Spi.SpiDeviceConfig(Spi.Spi1,
+          spi <- Spi.Spi
+          spi.create_device(Spi.SpiDeviceConfig(Spi.Spi1,
             Spi.SpiConfig(max_frequency_hz: 1000000), cs: Gpio.GpioPin(34)))
-          (use I2c.I2c).configure(I2c.I2c1)
+          i2c <- I2c.I2c
+          i2c.configure(I2c.I2c1)
           uart.transmit(Uart.Uart0, [82, 69, 65, 68, 89, 10], 20)
           0
         }

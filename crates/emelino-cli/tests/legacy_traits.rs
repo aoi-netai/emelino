@@ -10,7 +10,7 @@ fn fixture() -> Output {
     let original = include_str!(
         "compat/legacy-corpus/sources/c2cacb8eb0a458543a2c75f44e74015be514f14c24db2ca938af34204d514b74.emel"
     );
-    let mut source = original.to_owned();
+    let mut source = support::migrate::source(original);
     for name in [
         "traits",
         "quoted",

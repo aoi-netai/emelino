@@ -80,8 +80,8 @@ checksum = "a31eee39dddec8330830986fcd7625edb5a24ec90ea038215273bbc3adb08ac6"
 
 [[package]]
 name = "emela-core"
-version = "0.27.0"
-source = "git+https://github.com/emela-lang/emela.git?rev=e2f46917939ea5a3479807e04f89a16d04457868#e2f46917939ea5a3479807e04f89a16d04457868"
+version = "0.29.1"
+source = "git+https://github.com/emela-lang/emela.git?rev=2ab6892a176ba81993d152083c062cc4febcfa05#2ab6892a176ba81993d152083c062cc4febcfa05"
 dependencies = [
  "emela-resolve",
  "emela-types",
@@ -91,8 +91,8 @@ dependencies = [
 
 [[package]]
 name = "emela-lir"
-version = "0.27.0"
-source = "git+https://github.com/emela-lang/emela.git?rev=e2f46917939ea5a3479807e04f89a16d04457868#e2f46917939ea5a3479807e04f89a16d04457868"
+version = "0.29.1"
+source = "git+https://github.com/emela-lang/emela.git?rev=2ab6892a176ba81993d152083c062cc4febcfa05#2ab6892a176ba81993d152083c062cc4febcfa05"
 dependencies = [
  "emela-core",
  "la-arena",
@@ -101,8 +101,8 @@ dependencies = [
 
 [[package]]
 name = "emela-resolve"
-version = "0.27.0"
-source = "git+https://github.com/emela-lang/emela.git?rev=e2f46917939ea5a3479807e04f89a16d04457868#e2f46917939ea5a3479807e04f89a16d04457868"
+version = "0.29.1"
+source = "git+https://github.com/emela-lang/emela.git?rev=2ab6892a176ba81993d152083c062cc4febcfa05#2ab6892a176ba81993d152083c062cc4febcfa05"
 dependencies = [
  "emela-syntax",
  "indexmap",
@@ -114,8 +114,8 @@ dependencies = [
 
 [[package]]
 name = "emela-syntax"
-version = "0.27.0"
-source = "git+https://github.com/emela-lang/emela.git?rev=e2f46917939ea5a3479807e04f89a16d04457868#e2f46917939ea5a3479807e04f89a16d04457868"
+version = "0.29.1"
+source = "git+https://github.com/emela-lang/emela.git?rev=2ab6892a176ba81993d152083c062cc4febcfa05#2ab6892a176ba81993d152083c062cc4febcfa05"
 dependencies = [
  "logos",
  "rowan",
@@ -123,8 +123,8 @@ dependencies = [
 
 [[package]]
 name = "emela-types"
-version = "0.27.0"
-source = "git+https://github.com/emela-lang/emela.git?rev=e2f46917939ea5a3479807e04f89a16d04457868#e2f46917939ea5a3479807e04f89a16d04457868"
+version = "0.29.1"
+source = "git+https://github.com/emela-lang/emela.git?rev=2ab6892a176ba81993d152083c062cc4febcfa05#2ab6892a176ba81993d152083c062cc4febcfa05"
 dependencies = [
  "emela-resolve",
  "ena",

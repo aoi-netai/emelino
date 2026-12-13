@@ -16,6 +16,7 @@ fn gpio_factory_does_not_specialize_a_loop_carried_handler_on_the_false_branch()
         ret: TypeId::UNIT,
         fails: false,
         suspends: false,
+        uses: false,
         ev: false,
         sets: None,
     }));
@@ -25,10 +26,12 @@ fn gpio_factory_does_not_specialize_a_loop_carried_handler_on_the_false_branch()
         ret: TypeId::INT,
         fails: false,
         suspends: false,
+        uses: false,
         ev: false,
         sets: None,
     }));
     let effect = p.core.effects.alloc(EffectDef {
+        display: None,
         name: "Embedded.Gpio.Gpio".into(),
         decl: "Embedded.Gpio.Gpio".into(),
         args: vec![],

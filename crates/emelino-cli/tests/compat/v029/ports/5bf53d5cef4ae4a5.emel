@@ -1,0 +1,22 @@
+import Std.Task.{Task, TaskGroup}
+import Std.Deferred.{Deferred}
+pub fn wide(n: Int64) -> Int64 uses { Async } {
+  with d = Deferred, Task.Group {
+    (use TaskGroup).start(|| d.complete(n))
+    first = d.await()
+    d.poll() match {
+      Some(x) -> x
+      None    -> first
+    }
+  }
+}
+pub fn real(n: Float) -> Float uses { Async } {
+  with d = Deferred, Task.Group {
+    (use TaskGroup).start(|| d.complete(n))
+    first = d.await()
+    d.poll() match {
+      Some(x) -> x
+      None    -> first
+    }
+  }
+}

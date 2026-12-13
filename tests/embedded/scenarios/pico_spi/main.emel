@@ -26,7 +26,7 @@ fn spi_config(bits: Spi.SpiDataSize) -> Spi.SpiConfig {
 }
 pub fn main() -> () {
   with BoardGpio { with BoardUart { with BoardSpi { with BoardI2c {
-        spi = use Spi.Spi
+        spi <- Spi.Spi
         spi.configure(Spi.Spi1, spi_config(Spi.Bits8))
         check(20, spi.transfer(Spi.Spi1, [18, 52], 20) == [18, 52])
         device = spi.create_device(Spi.SpiDeviceConfig(Spi.Spi1, spi_config(Spi.Bits8),

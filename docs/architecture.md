@@ -10,7 +10,7 @@ emelinoはEmelaの公開frontend APIが生成するFlowを受け取り、固定�
 
 ```text
 明示したEmelaソース群 + 固定版本体のcore/std
-  → CLI frontend: parse → resolve → check → lower(target=c, Roots::Public)
+  → CLI frontend: parse → resolve → check → lower_with(language="c", Roots::Public, optimize)
   → verify_monomorphic → from_core → Flow verifier
   → CLI upstream_adapter: Stage::Flow → 所有するProgram
   → BackendInput schema 1: 保存・復元・同一の入力検証
@@ -18,14 +18,26 @@ emelinoはEmelaの公開frontend APIが生成するFlowを受け取り、固定�
   → C実装・公開header・board hook・生成物manifest
 ```
 
-本体のsyntax/resolve/types/core/lirはすべて公式v0.27.0のcommit
-`e2f46917939ea5a3479807e04f89a16d04457868`に固定する。
+本体のsyntax/resolve/types/core/lirはすべて公式v0.29.1のcommit
+`2ab6892a176ba81993d152083c062cc4febcfa05`に固定する。
 名前解決、型検査、標準単相化、汎用core/stdは本体の責任とし、本体へのpatch、
 独自frontend、兄弟checkoutへのpath依存を設けない。
 CLIは[組み込みAPIの省略引数](embedded/default-arguments.md)に限り、名前解決済みHIRへ
 省略分を追加する。effect操作の識別と補完後の型検査は本体APIを使い、宣言とC ABIは維持する。
 本体crateに依存する処理はCLIに閉じ込め、compilerはメモリー上のProgramとOptionsから生成物を返す。
 compilerにソース探索、ファイルI/O、board探索、外部process実行を持たせない。
+
+Emela v0.29 では公式 CLI から C ビルドターゲットが削除された。
+emelino は公開 API の `language: Some("c")` で外部宣言を選択し、独自の C 生成器を使う。
+副作用のある外部関数では `uses {}` を付けず、同じモジュールに定義したハンドラー内で
+`External` を閉じる。参照例は `Embedded.Board` と `examples/lsm9ds1/delay.emel`。
+
+Core 最適化は [上流の既知の問題](upstream-known-issues.md#upstream-002) のため既定で無効にする。
+ソース入力の `emelino build` と `emelino flow` に `--core-opt` を指定すると有効になる。
+保存済み入力の再生では Core を通らない。許可する IR と拒否する残存命令は
+[現行 IR 対応表](reports/ir-v0.29.1.md)に記録する。複数の `Case.keys` が同じ本体を共有でき、
+空・重複・型違いは拒否する。`FnType.uses` を保存し、C の証拠引数の有無は `ev` で決める。
+コールバック呼び出しには再生成した C ヘッダーの型を使う。
 
 raw Flowを所有IRへ投影した後にclosure・handler・suspendのlowerを一度だけ行う。
 Coreの型・宣言表は参照するが、Core関数本体の再解析・書換え・独自再単相化を行わない。
@@ -137,6 +149,10 @@ pathは`crates/emelino-compiler/src/`からの相対指定である。
 <a id="numeric-text-bytes"></a>
 ## 数値・String・Unicode・Bytes（PR3）
 
+`String.to_ascii_lowercase` と `String.to_ascii_uppercase` は該当する ASCII の英字のみを変える。
+`RuntimeOp::Concat` では複数の文字列をまとめて連結する。
+NUL を含む文字列の長さ、重なるビュー、容量超過は `source_v029_builtins` で検査する。
+
 Int、Int64、Floatの演算・比較・parse・表示は型ごとの表現を保つ。
 Intは符号付き32 bit、Int64は符号付き64 bitとし、加減乗算とnegateはその幅でwrapする。
 Cの符号付きoverflowや不定な`long`幅へ意味を依存させない。
@@ -159,7 +175,7 @@ scalar変換・grapheme分割・Unicodeを含むList変換は各演算の意味�
 不正UTF-8のStringをgrapheme走査へ渡した場合はdefectとする。
 Unicode graphemeの期待値はrepo内の公式test vectorでも検査する。
 
-Bytesのソース・型・8個のbuiltinはv0.27.0の`Std.Bytes`を使う。
+Bytesのソース・型・8個のbuiltinはv0.29.1の`Std.Bytes`を使う。
 独自の`Emelino.Bytes`やexternal名によるmarker、Bytes専用の型ID振り直しは設けない。
 本体のcanonical型IDと同名のユーザー型を区別し、8 builtinを所有IRへ直接投影する。
 要素はunsigned byte、viewの長さはu32で保持し、Stringへ変換する前に長さとUTF-8を検証する。
@@ -176,9 +192,12 @@ source観測は`crates/emelino-cli/tests/source_semantics.rs`、`legacy_strings.
 Unicode vectorは`crates/emelino-compiler/tests/data/GraphemeBreakTest-18.0.0.txt`に保持する。
 
 <a id="arrays"></a>
-## Array（Emela v0.27.0）
+## Array（Emela v0.29.1）
 
-`Std.Array.Array[A]`と7個のbuiltinを本体Flowから所有IRへ投影する。
+`Std.Array.Array[A]`と10個のbuiltinを本体Flowから所有IRへ投影する。
+最適化された `ArrayGetOr` は既に評価された既定値を使い、`ArrayLoadUnchecked` も
+保存入力の改変に備えて範囲を検査する。`ArrayMapRange` は Int の範囲と純粋な関数を受け取り、
+要素ごとの変換結果を直接配列へ格納する。
 `from_list`、`to_list`、`size`、`get`、`set`、`slice`、`concat`はCで実装し、
 map・fold・sort・検索・Eq/Ord/Showは本体のEmela実装を使う。
 Int→Intのmapでは、map・走査・reverseを構成する4関数のIR全体が既知の構造に一致し、
@@ -243,7 +262,7 @@ defectは設定されたboard停止hookへ直行し、`Std.Exit.attempt`でもre
 公開C境界まで届いた未処理failureも停止方針に従う。
 Causeのkind参照は値を消費せず、表示はerrorのShowとcallerの出力bufferを使う。
 
-本体v0.27.0の標準Flowにはbackendが必要とするCause.raiseの失敗伝播と、
+本体v0.29.1の標準Flowにはbackendが必要とするCause.raiseの失敗伝播と、
 Unit→Any callbackのUnit box補完が含まれないため、
 `crates/emelino-cli/src/upstream_adapter/{cause.rs,unit_any.rs}`で補う。
 空String placeholderをUnit値として扱う箇所を区別し、一般の空Stringを書き換えない。
@@ -263,23 +282,30 @@ panic/todo/assertのboard停止を観測する。
 `legacy_runtime.rs`の`legacy_cause_*`と`legacy_aggregate_*`はCause・所有capture・間接callを確認する。
 
 <a id="async-runtime"></a>
-## 中断・task・Scope・Fiber・Deferred（PR5）
+## 中断・Task・Deferred・Queue・Semaphore（PR5）
 
 suspendするcallは生存変数をframeに保持して戻り、完了eventをmain側schedulerが処理して再開する。
 handlerの即時resumeではoperation本体の終了順を保ち、遅延resumeではcallerが次の中断まで進む。
 同じcontinuationの重複resumeは定義された診断を行う。
 値とerrorの所有をframe・task context・callerの間で移し、成功・失敗・取消のいずれでも回収する。
 
-Scopeは子の寿命を囲む。終了時は未開始の子を取消し、進行中の子とoperation tailのcleanupを待つ。
-Fiberのjoin/awaitは完了済み結果を再利用でき、複数waiterは完了側の処理が終わってからFIFOで再開する。
-interruptは子のcleanup完了を待つ。中断したcleanupを途中で捨てて外へescapeしない。
-終了したScope由来のcallbackはslot再利用後も古いscopeとして拒否する。
-取消後の古いtask通知やready eventを、新しいslotの結果へ誤配信しない。
+ソースでは `with tasks = Task.Group` の中で `tasks.start` を使い、`Task.join` で結果を受け取る。
+複数の待機者には完了した値を共有する。グループ終了時に未完了の子を取り消し、解放処理を待つ。
+`Task.Background` は本体の終了後も子が完了するまで待ち、子の失敗は `on_failure` に通知する。
+取り消した処理の古い通知を再利用後のスロットへ渡さない。旧 `Fiber.await` と
+`Fiber.interrupt` の回帰試験は、固定した所有 IR に限定する。
 
-Deferredは最初のcompleteで値を保存し、pollはyieldせず、awaitは実際のresume境界になる。
-String/List/tuple等はscope終了後も必要な所有を保つ。
-Scopeの終了はcapture経由の循環参照を切り、waiterの連結をhead・middle・tailそれぞれで解除する。
-Deferredを使わないプログラムにはそのpoolを生成しない。
+`with d = Deferred[Int]` はグループから独立して値を保持する。最初の `complete` のみ成功する。
+`Queue` は項目、送信待ち、受信待ちを FIFO 順に扱い、close 後も確定済みの項目を取り出せる。
+`Semaphore` は要求した許可数を先着順に割り当てる。取り消し時は待機列と所有値を片付ける。
+両者の格納領域には固定ヒープを使い、待機にはフレームを使う。
+Queue、Semaphore、Deferred のハンドラーを引数に取り、待機を含まないことを確認できる
+ヘルパーは同期呼び出し用の本体も作る。実際の中断を含む別関数の直接呼び出しには
+中断可能な呼び出し元が必要である。
+Immediate な処理で値や許可を即座に受け取れない場合、実行中の処理に割り込み、release を実行する。
+単独の同期 C 入口には割り込みを返す ABI がないため、解放後に
+`emela_board_defect(EMELA_DEFECT_PANIC, ...)` でホストに通知する。
+試験は `source_tasks` と `source_synchronization` で、保存・再生、実行結果、解放と容量の境界を確認する。
 
 | 容量設定 | 既定値 | 境界 |
 | --- | ---: | --- |

@@ -1,0 +1,7 @@
+import Std.Task
+import Std.Deferred.{Deferred}
+pub fn full() -> Bool uses { Async } {
+  with a = Deferred, b = Deferred, Task.Group {
+    a.complete(1) && b.complete(2)
+  }
+}

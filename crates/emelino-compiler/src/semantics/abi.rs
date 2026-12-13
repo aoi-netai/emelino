@@ -14,6 +14,8 @@ pub(crate) trait LayoutRead: Sized {
     fn type_repr(&self, ty: TypeId) -> Repr;
     fn c_type(&self, ty: TypeId) -> String;
     fn is_named_external(&self, ty: TypeId, name: &str) -> bool;
+    fn is_task_handle(&self, ty: TypeId) -> bool;
+    fn has_legacy_scopes(&self) -> bool;
     fn is_runtime_handle(&self, ty: TypeId) -> bool;
     fn is_cause(&self, ty: TypeId) -> bool;
     fn error_enum(&self, ty: TypeId) -> Option<EnumId>;
@@ -44,6 +46,9 @@ pub(crate) trait LayoutRead: Sized {
     fn scope_kind(&self) -> u32;
     fn child_kind(&self) -> u32;
     fn deferred_kind(&self) -> u32;
+    fn semaphore_kind(&self) -> u32;
+    fn queue_kind(&self) -> u32;
+    fn queue_item_kind(&self) -> u32;
     fn cause_kind(&self) -> u32;
     fn evidence_node_kind(&self) -> u32;
     fn handler_kind(&self, effect: EffectId) -> u32;
@@ -120,9 +125,23 @@ impl LayoutRead for LayoutBuilder<'_> {
         matches ! (& self.shapes.types [ty] , Type :: Enum (id , _) if self.shapes.core . enums [* id] . external && self.shapes.core . enums [* id] . name == name)
     }
 
+    fn is_task_handle(&self, ty: TypeId) -> bool {
+        self.is_named_external(ty, "Std.Task.Task") || self.is_named_external(ty, "Std.Fiber.Fiber")
+    }
+
+    fn has_legacy_scopes(&self) -> bool {
+        self.shapes
+            .core
+            .effects
+            .iter()
+            .any(|(_, e)| e.decl == "Std.Fiber.Scope")
+    }
+
     fn is_runtime_handle(&self, ty: TypeId) -> bool {
-        self.is_named_external(ty, "Std.Fiber.Fiber")
+        self.is_task_handle(ty)
             || self.is_named_external(ty, "Std.Deferred.Deferred")
+            || self.is_named_external(ty, "Std.Queue.Queue")
+            || self.is_named_external(ty, "Std.Semaphore.Semaphore")
             || self.is_cause(ty)
     }
 
@@ -156,12 +175,18 @@ impl LayoutRead for LayoutBuilder<'_> {
         if let Some(properties) = &self.properties {
             return properties.cell_cycles;
         }
-        self.shapes.cell_types.iter().any(|&ty| {
-            let Type::Cell(content) = self.shapes.types[ty] else {
-                unreachable!()
-            };
-            self.cell_content_can_cycle(content, &mut HashSet::new())
-        })
+        // Stored closures can capture a Queue or Deferred through its capability.
+        self.runtime
+            .queue_offer_types
+            .iter()
+            .chain(&self.runtime.deferred_complete_types)
+            .any(|&ty| self.cell_content_can_cycle(ty, &mut HashSet::new()))
+            || self.shapes.cell_types.iter().any(|&ty| {
+                let Type::Cell(content) = self.shapes.types[ty] else {
+                    unreachable!()
+                };
+                self.cell_content_can_cycle(content, &mut HashSet::new())
+            })
     }
 
     fn cell_content_can_cycle(&self, ty: TypeId, seen: &mut HashSet<TypeId>) -> bool {
@@ -428,6 +453,18 @@ impl LayoutRead for LayoutBuilder<'_> {
 
     fn deferred_kind(&self) -> u32 {
         self.resume_kind() + 3
+    }
+
+    fn semaphore_kind(&self) -> u32 {
+        self.error_note_kind() + 1
+    }
+
+    fn queue_kind(&self) -> u32 {
+        self.error_note_kind() + 2
+    }
+
+    fn queue_item_kind(&self) -> u32 {
+        self.error_note_kind() + 3
     }
 
     fn cause_kind(&self) -> u32 {

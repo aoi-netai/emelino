@@ -1,0 +1,805 @@
+{
+  "before_revision": "9a418ec7d7e11c766216702453390e821c933540",
+  "after_revision": "9a418ec7d7e11c766216702453390e821c933540",
+  "before_compiler": "emelino 0.1.0 (emela 2ab6892a176ba81993d152083c062cc4febcfa05)",
+  "after_compiler": "emelino 0.1.0 (emela 2ab6892a176ba81993d152083c062cc4febcfa05)",
+  "before_core_opt": false,
+  "after_core_opt": true,
+  "cpu_model": "AMD Ryzen 9 3900X 12-Core Processor",
+  "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.35",
+  "common_c_flags": [
+    "-std=c11",
+    "-Wall",
+    "-Wextra",
+    "-Werror",
+    "-Wno-type-limits",
+    "-pedantic"
+  ],
+  "heap_bytes": 65536,
+  "cc_version": "cc (Ubuntu 11.4.0-1ubuntu1~22.04.4) 11.4.0",
+  "cpu_affinity": 10,
+  "samples": 7,
+  "calibration_target_ms": 150.0,
+  "cases": [
+    {
+      "name": "array_pipeline",
+      "optimization": "Os",
+      "n": 256,
+      "source_sha256": "3a4fec678263d3d78cd28c07b51a2c472caec716c5e3ea077c9bb527ad5b97cc",
+      "before_audit": {
+        "allocations": 259,
+        "requested_bytes": 6156,
+        "retains": 516,
+        "releases": 775,
+        "array_copies": 0,
+        "live_blocks_after": 0,
+        "peak_heap_bytes": 17536,
+        "live_heap_bytes_after": 0
+      },
+      "after_audit": {
+        "allocations": 259,
+        "requested_bytes": 6156,
+        "retains": 516,
+        "releases": 775,
+        "array_copies": 0,
+        "live_blocks_after": 0,
+        "peak_heap_bytes": 17536,
+        "live_heap_bytes_after": 0
+      },
+      "before": {
+        "median_ns": 19086.80450439453,
+        "min_ns": 18421.904357910156,
+        "max_ns": 20974.005432128906,
+        "mad_ns": 664.900146484375
+      },
+      "after": {
+        "median_ns": 18478.834228515625,
+        "min_ns": 17888.803283691406,
+        "max_ns": 21954.056091308594,
+        "mad_ns": 301.50299072265625
+      },
+      "iterations": {
+        "before": 16384,
+        "after": 16384
+      },
+      "samples_ns_per_call": {
+        "before": [
+          20974.005432128906,
+          18801.305419921875,
+          18421.904357910156,
+          19858.996520996094,
+          20052.20330810547,
+          19086.80450439453,
+          18635.867553710938
+        ],
+        "after": [
+          18478.834228515625,
+          21954.056091308594,
+          18363.982788085938,
+          18780.33721923828,
+          19781.606567382812,
+          17888.803283691406,
+          18332.467407226562
+        ]
+      },
+      "before_c_sha256": "dcfae784bd23ca8c13b18c74a5f22353292abd073f73f440cab891d5e2518dc1",
+      "after_c_sha256": "dcfae784bd23ca8c13b18c74a5f22353292abd073f73f440cab891d5e2518dc1",
+      "speedup": 1.0329008999355986
+    },
+    {
+      "name": "array_pipeline",
+      "optimization": "O2",
+      "n": 256,
+      "source_sha256": "3a4fec678263d3d78cd28c07b51a2c472caec716c5e3ea077c9bb527ad5b97cc",
+      "before_audit": {
+        "allocations": 259,
+        "requested_bytes": 6156,
+        "retains": 516,
+        "releases": 775,
+        "array_copies": 0,
+        "live_blocks_after": 0,
+        "peak_heap_bytes": 17536,
+        "live_heap_bytes_after": 0
+      },
+      "after_audit": {
+        "allocations": 259,
+        "requested_bytes": 6156,
+        "retains": 516,
+        "releases": 775,
+        "array_copies": 0,
+        "live_blocks_after": 0,
+        "peak_heap_bytes": 17536,
+        "live_heap_bytes_after": 0
+      },
+      "before": {
+        "median_ns": 12680.895263671875,
+        "min_ns": 12301.477457682291,
+        "max_ns": 13575.381754557291,
+        "mad_ns": 343.945068359375
+      },
+      "after": {
+        "median_ns": 12374.923177083334,
+        "min_ns": 11875.606323242188,
+        "max_ns": 12595.199544270834,
+        "mad_ns": 188.34903971354106
+      },
+      "iterations": {
+        "before": 24576,
+        "after": 24576
+      },
+      "samples_ns_per_call": {
+        "before": [
+          12765.478759765625,
+          12301.477457682291,
+          12336.9501953125,
+          12933.108642578125,
+          12307.700561523438,
+          12680.895263671875,
+          13575.381754557291
+        ],
+        "after": [
+          12563.272216796875,
+          12169.29345703125,
+          11875.606323242188,
+          12335.503133138021,
+          12595.199544270834,
+          12526.452189127604,
+          12374.923177083334
+        ]
+      },
+      "before_c_sha256": "dcfae784bd23ca8c13b18c74a5f22353292abd073f73f440cab891d5e2518dc1",
+      "after_c_sha256": "dcfae784bd23ca8c13b18c74a5f22353292abd073f73f440cab891d5e2518dc1",
+      "speedup": 1.0247251705897584
+    },
+    {
+      "name": "array_read",
+      "optimization": "Os",
+      "n": 256,
+      "source_sha256": "17e336cc35a26511535958ab02d84f4ed94b267781bd13d7c469c9426337b893",
+      "before_audit": {
+        "allocations": 257,
+        "requested_bytes": 5124,
+        "retains": 578,
+        "releases": 835,
+        "array_copies": 0,
+        "live_blocks_after": 0,
+        "peak_heap_bytes": 17472,
+        "live_heap_bytes_after": 0
+      },
+      "after_audit": {
+        "allocations": 257,
+        "requested_bytes": 5124,
+        "retains": 578,
+        "releases": 835,
+        "array_copies": 0,
+        "live_blocks_after": 0,
+        "peak_heap_bytes": 17472,
+        "live_heap_bytes_after": 0
+      },
+      "before": {
+        "median_ns": 25390.685668945312,
+        "min_ns": 24510.569458007812,
+        "max_ns": 26696.308349609375,
+        "mad_ns": 444.481201171875
+      },
+      "after": {
+        "median_ns": 24879.028930664062,
+        "min_ns": 24519.028442382812,
+        "max_ns": 27488.291137695312,
+        "mad_ns": 360.00048828125
+      },
+      "iterations": {
+        "before": 8192,
+        "after": 8192
+      },
+      "samples_ns_per_call": {
+        "before": [
+          24510.569458007812,
+          25776.082275390625,
+          24641.785278320312,
+          26696.308349609375,
+          24946.204467773438,
+          25597.9189453125,
+          25390.685668945312
+        ],
+        "after": [
+          24879.028930664062,
+          24822.796875,
+          24519.028442382812,
+          24806.476928710938,
+          27488.291137695312,
+          25618.894409179688,
+          25736.87841796875
+        ]
+      },
+      "before_c_sha256": "ac976bcf0ba0d85911615ed2be9113bb3963e50e7bbad982e7e62443333aeedf",
+      "after_c_sha256": "ac976bcf0ba0d85911615ed2be9113bb3963e50e7bbad982e7e62443333aeedf",
+      "speedup": 1.0205657841271538
+    },
+    {
+      "name": "array_read",
+      "optimization": "O2",
+      "n": 256,
+      "source_sha256": "17e336cc35a26511535958ab02d84f4ed94b267781bd13d7c469c9426337b893",
+      "before_audit": {
+        "allocations": 257,
+        "requested_bytes": 5124,
+        "retains": 578,
+        "releases": 835,
+        "array_copies": 0,
+        "live_blocks_after": 0,
+        "peak_heap_bytes": 17472,
+        "live_heap_bytes_after": 0
+      },
+      "after_audit": {
+        "allocations": 257,
+        "requested_bytes": 5124,
+        "retains": 578,
+        "releases": 835,
+        "array_copies": 0,
+        "live_blocks_after": 0,
+        "peak_heap_bytes": 17472,
+        "live_heap_bytes_after": 0
+      },
+      "before": {
+        "median_ns": 18734.290893554688,
+        "min_ns": 18606.52099609375,
+        "max_ns": 19289.239990234375,
+        "mad_ns": 94.861083984375
+      },
+      "after": {
+        "median_ns": 18821.04656982422,
+        "min_ns": 18289.086181640625,
+        "max_ns": 19214.327270507812,
+        "mad_ns": 280.7567138671875
+      },
+      "iterations": {
+        "before": 8192,
+        "after": 16384
+      },
+      "samples_ns_per_call": {
+        "before": [
+          19289.239990234375,
+          18639.429809570312,
+          18665.500366210938,
+          18606.52099609375,
+          18734.290893554688,
+          18787.552490234375,
+          19001.914672851562
+        ],
+        "after": [
+          19214.327270507812,
+          18857.740356445312,
+          18754.589111328125,
+          18821.04656982422,
+          19163.496948242188,
+          18289.086181640625,
+          18540.28985595703
+        ]
+      },
+      "before_c_sha256": "ac976bcf0ba0d85911615ed2be9113bb3963e50e7bbad982e7e62443333aeedf",
+      "after_c_sha256": "ac976bcf0ba0d85911615ed2be9113bb3963e50e7bbad982e7e62443333aeedf",
+      "speedup": 0.9953904967001874
+    },
+    {
+      "name": "array_update",
+      "optimization": "Os",
+      "n": 10000,
+      "source_sha256": "5273770bb5d8a9b94431478f88364d30c5e8fac83f7b100d4a55240c3602cad7",
+      "before_audit": {
+        "allocations": 65,
+        "requested_bytes": 1284,
+        "retains": 20133,
+        "releases": 20198,
+        "array_copies": 0,
+        "live_blocks_after": 0,
+        "peak_heap_bytes": 4416,
+        "live_heap_bytes_after": 0
+      },
+      "after_audit": {
+        "allocations": 65,
+        "requested_bytes": 1284,
+        "retains": 20133,
+        "releases": 20198,
+        "array_copies": 0,
+        "live_blocks_after": 0,
+        "peak_heap_bytes": 4416,
+        "live_heap_bytes_after": 0
+      },
+      "before": {
+        "median_ns": 158996.2939453125,
+        "min_ns": 150444.9541015625,
+        "max_ns": 175600.4658203125,
+        "mad_ns": 1841.9248046875
+      },
+      "after": {
+        "median_ns": 159328.271484375,
+        "min_ns": 153900.15234375,
+        "max_ns": 167042.7001953125,
+        "mad_ns": 3717.095703125
+      },
+      "iterations": {
+        "before": 1024,
+        "after": 1024
+      },
+      "samples_ns_per_call": {
+        "before": [
+          158055.9072265625,
+          175600.4658203125,
+          150444.9541015625,
+          157518.86328125,
+          163966.0576171875,
+          160838.21875,
+          158996.2939453125
+        ],
+        "after": [
+          155611.17578125,
+          158374.0185546875,
+          153900.15234375,
+          163695.294921875,
+          159328.271484375,
+          167042.7001953125,
+          162670.537109375
+        ]
+      },
+      "before_c_sha256": "df6660e72e175f0bfbf63e3a87af00006294da90c2cc54af3eff740dc243f18b",
+      "after_c_sha256": "5f495b06ee29049f9b69d031e91d1e3eed09074ef6a60573ad48604dee9f8378",
+      "speedup": 0.9979163927658937
+    },
+    {
+      "name": "array_update",
+      "optimization": "O2",
+      "n": 10000,
+      "source_sha256": "5273770bb5d8a9b94431478f88364d30c5e8fac83f7b100d4a55240c3602cad7",
+      "before_audit": {
+        "allocations": 65,
+        "requested_bytes": 1284,
+        "retains": 20133,
+        "releases": 20198,
+        "array_copies": 0,
+        "live_blocks_after": 0,
+        "peak_heap_bytes": 4416,
+        "live_heap_bytes_after": 0
+      },
+      "after_audit": {
+        "allocations": 65,
+        "requested_bytes": 1284,
+        "retains": 20133,
+        "releases": 20198,
+        "array_copies": 0,
+        "live_blocks_after": 0,
+        "peak_heap_bytes": 4416,
+        "live_heap_bytes_after": 0
+      },
+      "before": {
+        "median_ns": 87494.49441964286,
+        "min_ns": 85906.62276785714,
+        "max_ns": 95340.76841517857,
+        "mad_ns": 1265.7885044642899
+      },
+      "after": {
+        "median_ns": 87122.61216517857,
+        "min_ns": 86068.015625,
+        "max_ns": 94271.45033482143,
+        "mad_ns": 668.9045758928551
+      },
+      "iterations": {
+        "before": 1792,
+        "after": 1792
+      },
+      "samples_ns_per_call": {
+        "before": [
+          87494.49441964286,
+          86228.70591517857,
+          85906.62276785714,
+          95340.76841517857,
+          88190.07645089286,
+          88880.54408482143,
+          86823.41350446429
+        ],
+        "after": [
+          86453.70758928571,
+          86068.015625,
+          86578.58984375,
+          87122.61216517857,
+          94271.45033482143,
+          89335.22600446429,
+          87168.15066964286
+        ]
+      },
+      "before_c_sha256": "df6660e72e175f0bfbf63e3a87af00006294da90c2cc54af3eff740dc243f18b",
+      "after_c_sha256": "5f495b06ee29049f9b69d031e91d1e3eed09074ef6a60573ad48604dee9f8378",
+      "speedup": 1.0042684929345234
+    },
+    {
+      "name": "list_pipeline",
+      "optimization": "Os",
+      "n": 256,
+      "source_sha256": "c8bcd6d9ff70c7bce01f0a484061ac419d13567e25f521cf35709701ac8db1d1",
+      "before_audit": {
+        "allocations": 770,
+        "requested_bytes": 12308,
+        "retains": 3330,
+        "releases": 4100,
+        "array_copies": 0,
+        "live_blocks_after": 0,
+        "peak_heap_bytes": 49280,
+        "live_heap_bytes_after": 0
+      },
+      "after_audit": {
+        "allocations": 770,
+        "requested_bytes": 12308,
+        "retains": 3330,
+        "releases": 4100,
+        "array_copies": 0,
+        "live_blocks_after": 0,
+        "peak_heap_bytes": 49280,
+        "live_heap_bytes_after": 0
+      },
+      "before": {
+        "median_ns": 66497.55397727272,
+        "min_ns": 60335.23863636364,
+        "max_ns": 75025.35227272728,
+        "mad_ns": 2613.939630681809
+      },
+      "after": {
+        "median_ns": 65065.245703125,
+        "min_ns": 60471.929296875,
+        "max_ns": 69187.498046875,
+        "mad_ns": 1971.4230468749956
+      },
+      "iterations": {
+        "before": 2816,
+        "after": 2560
+      },
+      "samples_ns_per_call": {
+        "before": [
+          66497.55397727272,
+          66829.89630681818,
+          75025.35227272728,
+          63883.61434659091,
+          68022.37926136363,
+          60335.23863636364,
+          62629.09481534091
+        ],
+        "after": [
+          69187.498046875,
+          65810.50078125,
+          60784.822265625,
+          64226.880859375,
+          67036.66875,
+          60471.929296875,
+          65065.245703125
+        ]
+      },
+      "before_c_sha256": "3174e2eea081929d9dc0f0aaed377905ea399a62fe246bab68e25ab9d8d0f197",
+      "after_c_sha256": "3174e2eea081929d9dc0f0aaed377905ea399a62fe246bab68e25ab9d8d0f197",
+      "speedup": 1.022013415282914
+    },
+    {
+      "name": "list_pipeline",
+      "optimization": "O2",
+      "n": 256,
+      "source_sha256": "c8bcd6d9ff70c7bce01f0a484061ac419d13567e25f521cf35709701ac8db1d1",
+      "before_audit": {
+        "allocations": 770,
+        "requested_bytes": 12308,
+        "retains": 3330,
+        "releases": 4100,
+        "array_copies": 0,
+        "live_blocks_after": 0,
+        "peak_heap_bytes": 49280,
+        "live_heap_bytes_after": 0
+      },
+      "after_audit": {
+        "allocations": 770,
+        "requested_bytes": 12308,
+        "retains": 3330,
+        "releases": 4100,
+        "array_copies": 0,
+        "live_blocks_after": 0,
+        "peak_heap_bytes": 49280,
+        "live_heap_bytes_after": 0
+      },
+      "before": {
+        "median_ns": 50934.62109375,
+        "min_ns": 48307.40234375,
+        "max_ns": 53930.684895833336,
+        "mad_ns": 1725.4983723958358
+      },
+      "after": {
+        "median_ns": 50921.8984375,
+        "min_ns": 49497.50390625,
+        "max_ns": 53496.62109375,
+        "mad_ns": 338.50570913461706
+      },
+      "iterations": {
+        "before": 3072,
+        "after": 3328
+      },
+      "samples_ns_per_call": {
+        "before": [
+          48307.40234375,
+          52660.119466145836,
+          49643.1025390625,
+          50934.62109375,
+          48428.979166666664,
+          52648.694661458336,
+          53930.684895833336
+        ],
+        "after": [
+          49497.50390625,
+          50292.592247596156,
+          50921.8984375,
+          51260.40414663462,
+          50930.46484375,
+          50812.47986778846,
+          53496.62109375
+        ]
+      },
+      "before_c_sha256": "3174e2eea081929d9dc0f0aaed377905ea399a62fe246bab68e25ab9d8d0f197",
+      "after_c_sha256": "3174e2eea081929d9dc0f0aaed377905ea399a62fe246bab68e25ab9d8d0f197",
+      "speedup": 1.0002498464637097
+    },
+    {
+      "name": "state",
+      "optimization": "Os",
+      "n": 10000,
+      "source_sha256": "96a21b58d0c1e79f098b7ca598b9472be37baa1491edced237a526e27e1495c7",
+      "before_audit": {
+        "allocations": 6,
+        "requested_bytes": 124,
+        "retains": 10008,
+        "releases": 10014,
+        "array_copies": 0,
+        "live_blocks_after": 0,
+        "peak_heap_bytes": 464,
+        "live_heap_bytes_after": 0
+      },
+      "after_audit": {
+        "allocations": 6,
+        "requested_bytes": 124,
+        "retains": 10008,
+        "releases": 10014,
+        "array_copies": 0,
+        "live_blocks_after": 0,
+        "peak_heap_bytes": 464,
+        "live_heap_bytes_after": 0
+      },
+      "before": {
+        "median_ns": 105751.380078125,
+        "min_ns": 104295.29453125,
+        "max_ns": 107182.219140625,
+        "mad_ns": 481.8386718749971
+      },
+      "after": {
+        "median_ns": 105487.697265625,
+        "min_ns": 101256.755859375,
+        "max_ns": 107468.898828125,
+        "mad_ns": 1245.9261718750058
+      },
+      "iterations": {
+        "before": 2560,
+        "after": 2560
+      },
+      "samples_ns_per_call": {
+        "before": [
+          105269.54140625,
+          105526.7734375,
+          107159.76875,
+          105751.380078125,
+          107182.219140625,
+          104295.29453125,
+          106169.751171875
+        ],
+        "after": [
+          106733.6234375,
+          105632.90859375,
+          101256.755859375,
+          104789.605078125,
+          105487.697265625,
+          102572.320703125,
+          107468.898828125
+        ]
+      },
+      "before_c_sha256": "1109a838415c3923c5529b3aee7435097b3e1593d1a29bea3ec2cb70e1c41cfd",
+      "after_c_sha256": "1109a838415c3923c5529b3aee7435097b3e1593d1a29bea3ec2cb70e1c41cfd",
+      "speedup": 1.0024996546453757
+    },
+    {
+      "name": "state",
+      "optimization": "O2",
+      "n": 10000,
+      "source_sha256": "96a21b58d0c1e79f098b7ca598b9472be37baa1491edced237a526e27e1495c7",
+      "before_audit": {
+        "allocations": 6,
+        "requested_bytes": 124,
+        "retains": 10008,
+        "releases": 10014,
+        "array_copies": 0,
+        "live_blocks_after": 0,
+        "peak_heap_bytes": 464,
+        "live_heap_bytes_after": 0
+      },
+      "after_audit": {
+        "allocations": 6,
+        "requested_bytes": 124,
+        "retains": 10008,
+        "releases": 10014,
+        "array_copies": 0,
+        "live_blocks_after": 0,
+        "peak_heap_bytes": 464,
+        "live_heap_bytes_after": 0
+      },
+      "before": {
+        "median_ns": 66585.09765625,
+        "min_ns": 64674.8046875,
+        "max_ns": 69168.46614583333,
+        "mad_ns": 1321.9500868055547
+      },
+      "after": {
+        "median_ns": 65564.8359375,
+        "min_ns": 64328.35199652778,
+        "max_ns": 68349.15277777778,
+        "mad_ns": 1169.835503472219
+      },
+      "iterations": {
+        "before": 2304,
+        "after": 2304
+      },
+      "samples_ns_per_call": {
+        "before": [
+          69168.46614583333,
+          65156.479600694445,
+          65263.147569444445,
+          67547.09071180556,
+          64674.8046875,
+          66742.92795138889,
+          66585.09765625
+        ],
+        "after": [
+          68349.15277777778,
+          66734.67144097222,
+          66735.97265625,
+          65418.03125,
+          65564.8359375,
+          64328.35199652778,
+          64766.70355902778
+        ]
+      },
+      "before_c_sha256": "1109a838415c3923c5529b3aee7435097b3e1593d1a29bea3ec2cb70e1c41cfd",
+      "after_c_sha256": "1109a838415c3923c5529b3aee7435097b3e1593d1a29bea3ec2cb70e1c41cfd",
+      "speedup": 1.0155611114427643
+    },
+    {
+      "name": "array_map_range",
+      "optimization": "Os",
+      "n": 256,
+      "source_sha256": "b6439278c610229c94f997b44bf7133584cda508ff9e64517e8ee3ba7960376e",
+      "before_audit": {
+        "allocations": 771,
+        "requested_bytes": 13336,
+        "retains": 2820,
+        "releases": 3591,
+        "array_copies": 0,
+        "live_blocks_after": 0,
+        "peak_heap_bytes": 49280,
+        "live_heap_bytes_after": 0
+      },
+      "after_audit": {
+        "allocations": 2,
+        "requested_bytes": 1032,
+        "retains": 1,
+        "releases": 3,
+        "array_copies": 0,
+        "live_blocks_after": 0,
+        "peak_heap_bytes": 1152,
+        "live_heap_bytes_after": 0
+      },
+      "before": {
+        "median_ns": 54814.564778645836,
+        "min_ns": 52744.901692708336,
+        "max_ns": 55631.40234375,
+        "mad_ns": 544.634765625
+      },
+      "after": {
+        "median_ns": 481.6524627685547,
+        "min_ns": 466.0754028320313,
+        "max_ns": 501.3558685302734,
+        "mad_ns": 4.601138305664051
+      },
+      "iterations": {
+        "before": 3072,
+        "after": 327680
+      },
+      "samples_ns_per_call": {
+        "before": [
+          55361.684895833336,
+          54814.564778645836,
+          55631.40234375,
+          54269.930013020836,
+          54463.3125,
+          54819.540690104164,
+          52744.901692708336
+        ],
+        "after": [
+          478.7195678710938,
+          488.7218475341797,
+          501.3558685302734,
+          486.25360107421875,
+          466.0754028320313,
+          481.6524627685547,
+          480.740234375
+        ]
+      },
+      "before_c_sha256": "a4b5680a27b82a898990c6c1d7049e9d652681b37a56f82394497212719766d5",
+      "after_c_sha256": "5d81130677d25a0e4e6581206ef9e2a1d0b4edb7dfd52e023cfc968662edf7dc",
+      "speedup": 113.80522060153052
+    },
+    {
+      "name": "array_map_range",
+      "optimization": "O2",
+      "n": 256,
+      "source_sha256": "b6439278c610229c94f997b44bf7133584cda508ff9e64517e8ee3ba7960376e",
+      "before_audit": {
+        "allocations": 771,
+        "requested_bytes": 13336,
+        "retains": 2820,
+        "releases": 3591,
+        "array_copies": 0,
+        "live_blocks_after": 0,
+        "peak_heap_bytes": 49280,
+        "live_heap_bytes_after": 0
+      },
+      "after_audit": {
+        "allocations": 2,
+        "requested_bytes": 1032,
+        "retains": 1,
+        "releases": 3,
+        "array_copies": 0,
+        "live_blocks_after": 0,
+        "peak_heap_bytes": 1152,
+        "live_heap_bytes_after": 0
+      },
+      "before": {
+        "median_ns": 50833.82310267857,
+        "min_ns": 43784.533203125,
+        "max_ns": 53314.40122767857,
+        "mad_ns": 2480.578125
+      },
+      "after": {
+        "median_ns": 371.1785583496094,
+        "min_ns": 326.93593978881836,
+        "max_ns": 405.0555896759033,
+        "mad_ns": 29.550270080566406
+      },
+      "iterations": {
+        "before": 3584,
+        "after": 524288
+      },
+      "samples_ns_per_call": {
+        "before": [
+          53007.05078125,
+          52439.95396205357,
+          53314.40122767857,
+          50833.82310267857,
+          45455.69838169643,
+          43784.533203125,
+          44784.851841517855
+        ],
+        "after": [
+          384.5433712005615,
+          400.7288284301758,
+          405.0555896759033,
+          371.1785583496094,
+          358.594913482666,
+          327.95753288269043,
+          326.93593978881836
+        ]
+      },
+      "before_c_sha256": "a4b5680a27b82a898990c6c1d7049e9d652681b37a56f82394497212719766d5",
+      "after_c_sha256": "5d81130677d25a0e4e6581206ef9e2a1d0b4edb7dfd52e023cfc968662edf7dc",
+      "speedup": 136.95247734325943
+    }
+  ]
+}

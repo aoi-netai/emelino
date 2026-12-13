@@ -19,19 +19,15 @@ pub(in crate::backend::plan) fn lower(
         unreachable!("graph dispatch")
     };
     Ok({
-        let cases = cases
-            .iter()
-            .map(|case| {
-                Ok((
-                    case.key.clone(),
-                    graph.sequence(function, case.body, *dst, entry)?,
-                ))
-            })
-            .collect::<Result<_, Vec<Error>>>()?;
+        let mut labels = Vec::new();
+        for case in cases {
+            let pc = graph.sequence(function, case.body, *dst, entry)?;
+            labels.extend(case.keys.iter().cloned().map(|key| (key, pc)));
+        }
         let default = default
             .map(|seq| graph.sequence(function, seq, *dst, entry))
             .transpose()?;
-        graph.add(Node::Switch(*on, cases, default))
+        graph.add(Node::Switch(*on, labels, default))
     })
 }
 

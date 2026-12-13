@@ -294,7 +294,7 @@ fn interrupt_masks_are_rejected_from_nested_isr_entries_with_or_without_unwind_r
 }
 
 #[test]
-fn structured_fiber_waits_accept_suspending_and_reject_native_callers() {
+fn structured_waits_require_suspending_callers_except_immediate_deferred_reads() {
     for case in ["scope", "join", "await", "interrupt", "deferred_await"] {
         let mut p = program(vec![]);
         let child = p.core.enums.alloc(EnumDef {
@@ -345,6 +345,7 @@ fn structured_fiber_waits_accept_suspending_and_reject_native_callers() {
             ret: TypeId::UNIT,
             fails: false,
             suspends: true,
+            uses: false,
             ev: false,
             sets: None,
         }));
@@ -359,7 +360,10 @@ fn structured_fiber_waits_accept_suspending_and_reject_native_callers() {
         let argument = aggregate_variable(&mut f, ty);
         f.params.push(argument);
         let op = match case {
-            "scope" => FiberOp::Scope { fails: false },
+            "scope" => FiberOp::Scope {
+                fails: false,
+                background: false,
+            },
             "join" => FiberOp::Join,
             "await" => FiberOp::Await { exit },
             "interrupt" => FiberOp::Interrupt,
@@ -381,6 +385,10 @@ fn structured_fiber_waits_accept_suspending_and_reject_native_callers() {
         let id = p.functions.alloc(f);
         lower_program(p.clone()).unwrap();
         p.functions[id].suspends = false;
+        if case == "deferred_await" {
+            lower_program(p).unwrap();
+            continue;
+        }
         let errors = lower_program(p).unwrap_err();
         assert!(
             errors

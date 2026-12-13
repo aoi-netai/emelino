@@ -14,7 +14,7 @@ pub struct Source<'a> {
 
 /// Embedded.* is supplied by emelino. Excluding the upstream copy makes this
 /// route independent of whether a future Emela release still bundles it.
-pub(crate) fn upstream_sources() -> impl Iterator<Item = (&'static str, &'static str)> {
+pub fn upstream_sources() -> impl Iterator<Item = (&'static str, &'static str)> {
     emela_core::core_sources()
         .iter()
         .copied()
@@ -35,11 +35,22 @@ pub struct Diagnostic {
 
 impl Diagnostic {
     fn resolved(stage: &'static str, diagnostic: &emela_resolve::Diagnostic) -> Self {
+        use emela_resolve::DiagnosticKind as D;
+        let code = match &diagnostic.kind {
+            D::DeprecatedUse { .. } => Some("W4401"),
+            D::HandlerNameAsValue { deprecated, .. } => {
+                Some(if *deprecated { "W4001" } else { "E4014" })
+            }
+            D::HandlerNamePattern { deprecated, .. } => {
+                Some(if *deprecated { "W4002" } else { "E4015" })
+            }
+            _ => None,
+        };
         Self {
             file: diagnostic.file.clone(),
             range: diagnostic.range,
             stage,
-            code: None,
+            code: code.map(str::to_owned),
             message: diagnostic.to_string(),
             compiler_message: None,
             error: !diagnostic.kind.is_warning(),
@@ -183,7 +194,7 @@ pub fn analyze_sources(inputs: &[Source<'_>], entry_name: &str) -> Result<Analys
 
     for (id, text) in sources.iter() {
         let parsed = emela_syntax::parse(text);
-        for diagnostic in parsed.diagnostics() {
+        for diagnostic in parsed.diagnostics().iter().chain(parsed.warnings()) {
             diagnostics_out.push(Diagnostic {
                 file: modules[id].file.clone(),
                 range: Some(diagnostic.range),
@@ -191,7 +202,7 @@ pub fn analyze_sources(inputs: &[Source<'_>], entry_name: &str) -> Result<Analys
                 code: Some(diagnostic.code.to_string()),
                 message: diagnostic.message.to_string(),
                 compiler_message: Some(format!("{}: {}", diagnostic.code, diagnostic.message)),
-                error: true,
+                error: !diagnostic.code.is_warning(),
             });
         }
         if user_modules.contains(&id) {
@@ -268,6 +279,8 @@ pub fn analyze_sources(inputs: &[Source<'_>], entry_name: &str) -> Result<Analys
     let defaults = crate::peripheral_defaults::Defaults::new(&hir);
     defaults.complete(&mut hir, None);
     let check_options = emela_types::CheckOptions {
+        // No JS launcher is emitted, so its export names are not reserved.
+        entry: None,
         main,
         tests: Vec::new(),
     };
@@ -312,7 +325,7 @@ fn type_message(
     use emela_types::DiagnosticKind as D;
     match kind {
         D::Mismatch(error) => (
-            Some("E0301"),
+            Some("E3001"),
             format!(
                 "Type mismatch: expected {}, found {}",
                 error.expected.display_with(cons, &[]),
@@ -324,26 +337,26 @@ fn type_message(
             expected,
             found,
         } => (
-            Some("E0305"),
+            Some("E3101"),
             format!(
                 "{} expects {expected} arguments, found {found}",
                 callee.as_deref().unwrap_or("function")
             ),
         ),
         D::UnknownLabel { callee, label } => (
-            Some("E0306"),
+            Some("E3103"),
             format!("{callee} has no argument named `{label}`"),
         ),
         D::DuplicateArg { label } => (
-            Some("E0307"),
+            Some("E3104"),
             format!("Argument `{label}` is supplied more than once"),
         ),
         D::UnknownOperation { effect, op } => (
-            Some("E0401"),
+            Some("E4401"),
             format!("Effect {effect} has no operation `{op}`"),
         ),
         D::UnhandledEffects { effects, .. } => (
-            Some("E0402"),
+            Some("E4301"),
             format!(
                 "Unhandled effects: {}",
                 effects
@@ -354,7 +367,7 @@ fn type_message(
             ),
         ),
         D::UnhandledErrors { errors, .. } => (
-            Some("E0318"),
+            Some("E3201"),
             format!(
                 "Unhandled errors: {}",
                 errors
@@ -365,14 +378,14 @@ fn type_message(
             ),
         ),
         D::NoFieldOrFunction { ty, name } => (
-            Some("E0312"),
+            Some("E3106"),
             format!(
                 "{} has no field or method `{name}`",
                 ty.display_with(cons, &[])
             ),
         ),
         D::NoFields { ty, field } | D::NoField { ty, field } => (
-            Some("E0312"),
+            Some("E3106"),
             format!("{} has no field `{field}`", ty.display_with(cons, &[])),
         ),
         _ => (None, format!("{kind:?}")),

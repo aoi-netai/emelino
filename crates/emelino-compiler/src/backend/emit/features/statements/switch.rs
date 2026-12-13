@@ -68,8 +68,11 @@ pub(in crate::backend::emit) fn emit_switch(
 
     writer.begin_block(&format!("switch ({scrutinee})"));
     for case in cases {
-        let label = features::case_keys::label(layouts, function, &case.key, on)?;
-        writer.begin_block(&format!("case {label}:"));
+        for key in &case.keys {
+            let label = features::case_keys::label(layouts, function, key, on)?;
+            writer.line(&format!("case {label}:"));
+        }
+        writer.begin_block("");
         emit_compound_sequence(
             layouts,
             function,

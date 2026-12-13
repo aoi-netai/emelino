@@ -63,7 +63,7 @@ pub(in crate::backend::emit) fn emit_statement(
             emit_release_if_owned(layouts, function, dst, writer);
         }
     }
-    if layouts.runtime.has_cause_raise
+    if (layouts.runtime.has_cause_raise || layouts.runtime.has_immediate_wait)
         && layouts.runtime.has_unwind
         && !function.suspends
         && matches!(
@@ -320,6 +320,33 @@ pub(in crate::backend::emit) fn emit_return(
     features::terms::emit_function(layouts, function, term, string_buffers, writer)
 }
 
+/// A wait in an Immediate context cannot yield. If it would block, the
+/// continuation is interrupted and its releases run before returning to C.
+pub(super) fn emit_immediate_wait(
+    context: &mut features::Context<'_, '_>,
+    blocked: &str,
+) -> Result<(), Vec<Error>> {
+    context.writer.begin_block(&format!("if ({blocked})"));
+    context
+        .writer
+        .line("if (emela_current_fiber != NULL) emela_force_interrupt(emela_current_fiber);");
+    context.writer.line("else emela_host_interrupted = 1;");
+    emit_sync_interrupt_exit(
+        context.layouts,
+        context.function,
+        context.writer,
+        context.names,
+        context.string_buffers,
+        context.loops,
+        context.blocks,
+        context.protects,
+        context.next_temp,
+        context.next_label,
+    )?;
+    context.writer.end_block();
+    Ok(())
+}
+
 #[allow(clippy::too_many_arguments)]
 pub(in crate::backend::emit) fn emit_sync_interrupt_exit(
     layouts: &TypeLayouts<'_>,
@@ -333,14 +360,28 @@ pub(in crate::backend::emit) fn emit_sync_interrupt_exit(
     next_temp: &mut usize,
     next_label: &mut usize,
 ) -> Result<(), Vec<Error>> {
-    writer.begin_block("if (emela_current_fiber != NULL && emela_current_fiber->forced)");
-    writer.line("emela_current_fiber->forced = 0;");
-    writer.line("emela_interrupt_hold(emela_current_fiber);");
+    if layouts.runtime.has_immediate_wait {
+        writer.begin_block("if (emela_current_fiber != NULL ? emela_current_fiber->forced : emela_host_interrupted)");
+        writer.line("if (emela_current_fiber == NULL) emela_host_interrupted = 0;");
+        writer.begin_block("else");
+        writer.line("emela_current_fiber->forced = 0;");
+        writer.line("emela_interrupt_hold(emela_current_fiber);");
+        writer.end_block();
+    } else {
+        writer.begin_block("if (emela_current_fiber != NULL && emela_current_fiber->forced)");
+        writer.line("emela_current_fiber->forced = 0;");
+        writer.line("emela_interrupt_hold(emela_current_fiber);");
+    }
     emit_pending_cleanups(
         layouts, function, 0, writer, names, strings, loops, blocks, protects, next_temp,
         next_label,
     )?;
-    writer.line("emela_current_fiber->forced = 1;");
+    if layouts.runtime.has_immediate_wait {
+        writer.line("if (emela_current_fiber == NULL) emela_host_interrupted = 1;");
+        writer.line("else emela_current_fiber->forced = 1;");
+    } else {
+        writer.line("emela_current_fiber->forced = 1;");
+    }
     if function.fails {
         writer.line("emela_error_clear(emela_error_out);");
     }

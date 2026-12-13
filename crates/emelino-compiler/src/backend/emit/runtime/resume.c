@@ -29,6 +29,9 @@ static void emela_resume_wake(emela_resume *resume) {
   emela_ready_push(caller);
 }
 static void emela_resume_boundary(emela_fiber *fiber) {
+#ifdef EMELA_SYNC_RUNTIME
+  if (fiber != NULL) fiber->sync_served = 0;
+#endif
   /* Propagate a real suspension through the initial phases of enclosing operations. */
   while (fiber != NULL && fiber->perform != NULL && fiber->perform->initial) {
     emela_resume *resume = fiber->perform;

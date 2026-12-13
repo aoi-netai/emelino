@@ -28,6 +28,10 @@ def main():
         raise RuntimeError("C compiler changed")
     old = {(item["name"], item["optimization"]): item for item in before["cases"]}
     result = {"before_revision": before["git_revision"], "after_revision": after["git_revision"],
+              "before_compiler": before["compiler_version"], "after_compiler": after["compiler_version"],
+              "before_core_opt": before.get("core_opt"), "after_core_opt": after.get("core_opt"),
+              "cpu_model": after["cpu_model"], "platform": after["platform"],
+              "common_c_flags": after["common_c_flags"], "heap_bytes": after["heap_bytes"],
               "cc_version": after["cc_version"], "cpu_affinity": after["cpu_affinity"],
               "samples": after["samples"], "calibration_target_ms": after["minimum_sample_ms"],
               "cases": []}
@@ -66,6 +70,8 @@ def main():
                 samples[mode].append(sample["elapsed_ns"] / iterations[mode])
         first, last = benchmark.stats(samples["before"]), benchmark.stats(samples["after"])
         result["cases"].append({"name": name, "optimization": opt, "n": n,
+                                "source_sha256": current["source_sha256"],
+                                "before_audit": previous["audit"], "after_audit": current["audit"],
                                 "before": first, "after": last, "iterations": iterations,
                                 "samples_ns_per_call": samples,
                                 "before_c_sha256": previous["generated_c_sha256"],

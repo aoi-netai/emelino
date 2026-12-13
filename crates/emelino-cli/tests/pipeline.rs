@@ -266,7 +266,7 @@ fn invalid_saved_function_sets_are_diagnosed_without_outputs() {
         let callback = types.len();
         let mut function = json!({"Fn": {
             "params": [], "ret": 0,
-            "fails": false, "suspends": false, "ev": false,
+            "fails": false, "suspends": false, "ev": false, "uses": false,
             "sets": {"errors": empty_set, "effects": empty_set}
         }});
         function["Fn"]["sets"][field] = json!(0); // Int is not a set.
@@ -394,4 +394,55 @@ fn saved_raw_evidence_input_cannot_bypass_the_cli_entry_contract() {
         "{diagnostic}"
     );
     assert!(!scratch.0.join("out").exists());
+}
+
+#[test]
+fn core_optimization_is_selected_at_source_lowering_and_replays_without_the_flag() {
+    let dir = Scratch::new();
+    let path = &dir.0;
+    config(path, "answer", "answer");
+    std::fs::write(
+        path.join("main.emel"),
+        "fn plus(x: Int) -> Int { x + 2 }\npub fn answer() -> Int { plus(40) }",
+    )
+    .unwrap();
+    for command in ["flow", "build"] {
+        success(cli(
+            path,
+            &[
+                command,
+                "main.emel",
+                "--config",
+                "config.json",
+                "--core-opt",
+                "--out-dir",
+                command,
+            ],
+        ));
+    }
+    std::fs::remove_file(path.join("main.emel")).unwrap();
+    let args = [
+        "build",
+        "--input",
+        "flow/program.backend.json",
+        "--config",
+        "flow/program.config.json",
+        "--out-dir",
+        "replay",
+    ];
+    success(cli(path, &args));
+    let mut invalid = args.to_vec();
+    invalid.push("--core-opt");
+    let output = cli(path, &invalid);
+    assert!(!output.status.success());
+    assert!(String::from_utf8_lossy(&output.stderr).contains("--core-opt requires source input"));
+    assert_eq!(
+        std::fs::read(path.join("build/emela_embedded.c")).unwrap(),
+        std::fs::read(path.join("replay/emela_embedded.c")).unwrap()
+    );
+    run_c(
+        path,
+        "replay",
+        "#include \"emela_embedded.h\"\nint main(void) {return answer() == 42 ? 0 : 1;}\n",
+    );
 }

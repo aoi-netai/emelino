@@ -93,6 +93,7 @@ fn malformed_spi(case: &str) -> Program {
         ),
     };
     p.core.effects.alloc(EffectDef {
+        display: None,
         name: "Embedded.Spi.Spi".into(),
         decl: "Embedded.Spi.Spi".into(),
         args: vec![],

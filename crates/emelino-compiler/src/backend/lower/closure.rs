@@ -523,9 +523,9 @@ fn remap_statement(
             },
             cases: cases
                 .into_iter()
-                .map(|Case { key, body }| {
+                .map(|Case { keys, body }| {
                     Ok(Case {
-                        key,
+                        keys,
                         body: mapped_id(sequences, body, owner)?,
                     })
                 })

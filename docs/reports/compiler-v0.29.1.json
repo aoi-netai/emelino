@@ -1,0 +1,366 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-14",
+  "status": "passed_with_documented_limits",
+  "upstream_release": "v0.29.1",
+  "upstream_revision": "2ab6892a176ba81993d152083c062cc4febcfa05",
+  "upstream_tag_object": "8396d3141a1e99f088fa36800544d879dec813a8",
+  "implementation_and_test_revision": "680c366334ceb2e864f7e5c6416d139e67617749",
+  "implementation_and_test_trees": {
+    "crates/emelino-cli": "1b43773ca5333a194a21539040228f2e0250ba05",
+    "crates/emelino-compiler": "30c177a3e1bd677826d3078efe73f07e549e05dd",
+    "examples": "29511192c2b412357b9fffe27a2994d79b1ff67a",
+    "tests": "a7057a84a5a63e00d3c33499558e2a0e104ff815",
+    "benchmarks/runtime": "4bbf617ac0a2a7b0dc0d2fe55ee5a1581553aded"
+  },
+  "ir_inventory": "docs/reports/ir-v0.29.1.json",
+  "ir_counts": {
+    "legacy": 428,
+    "previous": 437,
+    "current": 462,
+    "added_vs_legacy": 38,
+    "added_vs_previous": 29,
+    "retired": 4,
+    "kinds": {
+      "type_alias": 5,
+      "struct": 18,
+      "field": 197,
+      "enum": 21,
+      "variant": 221
+    },
+    "handling": {
+      "project": 411,
+      "require_flow": 3,
+      "reject_stage": 4,
+      "reject_metadata": 7,
+      "reject_if_present": 6,
+      "reject_if_true": 1,
+      "omitted": 2,
+      "reject_residual": 25,
+      "normalize_raw": 3
+    },
+    "owned": 472,
+    "owned_only": 24
+  },
+  "historical_ledger": {
+    "definitions": 428,
+    "contexts": 226,
+    "test_ids": 115,
+    "source_programs": 169,
+    "source_files": 170,
+    "current_source": 121,
+    "current_source_with_concrete_wrapper": 1,
+    "retired_source_diagnostic_and_owned_ir": 46,
+    "old_peripheral_api_diagnostic": 1
+  },
+  "workspace_counts": {
+    "passed": 491,
+    "failed": 0,
+    "ignored": 0,
+    "measured": 0,
+    "filtered": 0
+  },
+  "commands": {
+    "workspace": "cargo test --workspace --locked --offline --no-fail-fast",
+    "clippy": "cargo clippy --workspace --all-targets --locked --offline -- -D warnings && cargo clippy --manifest-path tools/ir-inventory/Cargo.toml --locked --offline --target-dir target/ir-inventory -- -D warnings",
+    "format": "cargo fmt --all -- --check && cargo fmt --manifest-path tools/ir-inventory/Cargo.toml -- --check",
+    "ir": "python3 tools/check_ir_coverage.py --previous-root ../emela",
+    "ir_offline": "python3 tools/check_ir_coverage.py",
+    "fixed_ledger": "cargo test --locked --offline -p emelino-cli --test reused_pipeline retains_every",
+    "archived_owned_ir": "CARGO_NET_OFFLINE=true CARGO_PROFILE_DEV_DEBUG=0 python3 crates/emelino-cli/tests/compat/v029/regenerate.py",
+    "python_firmware": "python3 -B -m unittest discover -s tests/firmware",
+    "python_setup": "python3 -B -m unittest discover -s tests/setup",
+    "python_support": "python3 -B -m unittest discover -s tests/embedded/support",
+    "python_stm32f4": "python3 -B -m unittest discover -s tests/embedded/ports/stm32f4",
+    "nrf52_uart": "python3 tests/embedded/ports/nrf52/test_uart.py --cc \"$ARM_GCC\" --renode \"$RENODE\"",
+    "nrf52_recovery": "python3 tests/embedded/ports/nrf52/test_recovery.py --cc \"$ARM_GCC\" --renode \"$RENODE\"",
+    "firmware": "python3 tools/test_embedded.py --board <board>"
+  },
+  "checks": {
+    "workspace": {
+      "status": "passed",
+      "log_sha256": "95e63bd6fcab7d886f235a9f9f60791200f6d1b038fad75b074b24896abdeef9"
+    },
+    "clippy": {
+      "status": "passed",
+      "log_sha256": "b1ce6b0479766875c2179979bf91a8fd2fdf989ce814f45696fe5ad0cb3df9e8"
+    },
+    "format": {
+      "status": "passed",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "ir": {
+      "status": "passed",
+      "log_sha256": "b63bd6dd2cbe297d2b8e9fb31a69715fa18ed641b9ba051502bfb331a486a9c9"
+    },
+    "ir_offline": {
+      "status": "passed",
+      "log_sha256": "b63bd6dd2cbe297d2b8e9fb31a69715fa18ed641b9ba051502bfb331a486a9c9"
+    },
+    "fixed_ledger": {
+      "status": "passed",
+      "log_sha256": "9485bebccde8b90a2d3dd85d7338a11dc4ad6c2bb478bae6b2ed49e2411b8dea"
+    },
+    "archived_owned_ir": {
+      "status": "passed",
+      "log_sha256": "0b716abe879a8c4e3da0dad52751e44b9a7b156bbf13ca49a3685ae13ba6723b"
+    },
+    "python_firmware": {
+      "status": "passed",
+      "passed": 58,
+      "log_sha256": "35d24f6e51d1c7be169f6be40ed66fdcddc7e6aefad26c4632ea99bfe6f81a33"
+    },
+    "python_setup": {
+      "status": "passed",
+      "passed": 13,
+      "log_sha256": "f09abc61a72e5e5683897a40078e1efc6113241752e259b9f6dd53362ec333ea"
+    },
+    "python_support": {
+      "status": "passed",
+      "passed": 12,
+      "log_sha256": "a75a65c1ee52129e89b49b2ee63919893410d91b9e160095495231d8d3564c24"
+    },
+    "python_stm32f4": {
+      "status": "passed",
+      "passed": 2,
+      "log_sha256": "d8e44d52509e8b4406c962d3e8d930d40c1c01f4f4c4cfef084698af560d0e61"
+    },
+    "nrf52_uart": {
+      "status": "passed",
+      "report_sha256": "adbd9ab69773d3561b807b5ffa36b9cc4c49438bde2c10a8664824806fa2746a"
+    },
+    "nrf52_recovery": {
+      "status": "passed",
+      "report_sha256": "7a8346a6a19937d7ecd3392a1b2c9a398c315526289fbb88054f9a08cbf255ed"
+    }
+  },
+  "known_limits": [
+    "UPSTREAM-001",
+    "UPSTREAM-002",
+    "UPSTREAM-003",
+    "Pico/Pico 2 emulator model limits",
+    "No physical hardware test",
+    "ESP32-C3 ELF bootstrap only"
+  ],
+  "documentation": {
+    "release": "docs/reports/compiler-v0.29.1.md",
+    "boards": "docs/reports/embedded-v0.29.1.md",
+    "performance": "docs/reports/runtime-v0.29.1.md"
+  },
+  "firmware_scenarios": {
+    "nucleo-f446re": [
+      {
+        "scenario": "gpio",
+        "simulator": "renode",
+        "optimization": "Os",
+        "build_status": "passed",
+        "runtime_status": "passed",
+        "firmware_sha256": "5f20ea8eb1364d10ed3373e307fc16a7930952d5fe6193b80df9194f3880029e"
+      },
+      {
+        "scenario": "uart",
+        "simulator": "renode",
+        "optimization": "Os",
+        "build_status": "passed",
+        "runtime_status": "passed",
+        "firmware_sha256": "898e4c089daa792aeb59a6a233bfc4d55368a5a8ce2e08c7a74280ec970eb436"
+      },
+      {
+        "scenario": "spi",
+        "simulator": "renode",
+        "optimization": "Os",
+        "build_status": "passed",
+        "runtime_status": "passed",
+        "firmware_sha256": "954e952bf18d06da7e386c9c00460bcdaf63af70df9b8815bcf71fe9ed5b3945"
+      },
+      {
+        "scenario": "i2c",
+        "simulator": "renode",
+        "optimization": "Os",
+        "build_status": "passed",
+        "runtime_status": "passed",
+        "firmware_sha256": "724be368c2496b2a32d5c6de56ca4c0d745c267440cf0790bc01de8bce75da69"
+      },
+      {
+        "scenario": "peripherals",
+        "simulator": "renode",
+        "optimization": "Os",
+        "build_status": "passed",
+        "runtime_status": "passed",
+        "firmware_sha256": "41279aa9f944092be72abfbafa107cfd9f3f5eddd1be40bf2f55d537f676363b"
+      },
+      {
+        "scenario": "bmp180",
+        "simulator": "renode",
+        "optimization": "Os",
+        "build_status": "passed",
+        "runtime_status": "passed",
+        "firmware_sha256": "ffd77fa203446a920ab2fff9b237f8a5c1e97047720c90a72d5ad6f06d335a2a"
+      },
+      {
+        "scenario": "mt25q",
+        "simulator": "renode",
+        "optimization": "Os",
+        "build_status": "passed",
+        "runtime_status": "passed",
+        "firmware_sha256": "049474c5f0affc02e01b76f9c018e05eb1944e8667e5708af8d269447b7b390f"
+      }
+    ],
+    "arduino-nano-33-ble": [
+      {
+        "scenario": "gpio_callbacks",
+        "simulator": "renode",
+        "optimization": "Os",
+        "build_status": "passed",
+        "runtime_status": "passed",
+        "firmware_sha256": "1c584cb079f85379b8928f04c10140e0da249041bed1a9f221d9a1fa1e7a4775"
+      },
+      {
+        "scenario": "peripheral_contract",
+        "simulator": "renode",
+        "optimization": "Os",
+        "build_status": "passed",
+        "runtime_status": "passed",
+        "firmware_sha256": "91cc8f4229fe01a1773dd15c7c3a73a9739457260e6d0a3039d0d8636fcccfc9"
+      },
+      {
+        "scenario": "bmp180",
+        "simulator": "renode",
+        "optimization": "Os",
+        "build_status": "passed",
+        "runtime_status": "passed",
+        "firmware_sha256": "932d23f5d73632ab9004fdb390fa6e07cf925b68a0e400df3998a2cef13a24cc"
+      },
+      {
+        "scenario": "mt25q",
+        "simulator": "renode",
+        "optimization": "Os",
+        "build_status": "passed",
+        "runtime_status": "passed",
+        "firmware_sha256": "67c56bed37ac49b3b5364fb99a5f1f589416ab133e6701c83cdd83a3847c15cf"
+      }
+    ],
+    "raspberry-pi-pico": [
+      {
+        "scenario": "pico_gpio",
+        "simulator": "rp2350js",
+        "optimization": "Os",
+        "build_status": "passed",
+        "runtime_status": "passed",
+        "firmware_sha256": "07e830218848363b24be4f47d11c4a0fd9741938edbf28c54b1fa83d09db7fe2"
+      },
+      {
+        "scenario": "pico_uart",
+        "simulator": "rp2350js",
+        "optimization": "Os",
+        "build_status": "passed",
+        "runtime_status": "model_limited",
+        "firmware_sha256": "39f71bfa9f4dde0076beb1b6a9adaa92281933a277f7be2ac6e45899ca3712aa"
+      },
+      {
+        "scenario": "pico_spi",
+        "simulator": "rp2350js",
+        "optimization": "Os",
+        "build_status": "passed",
+        "runtime_status": "passed",
+        "firmware_sha256": "0d034d41f4393c73ecf01e637042183455da87c4c65b5d26598cf0281111c6f5"
+      },
+      {
+        "scenario": "pico_i2c",
+        "simulator": "rp2350js",
+        "optimization": "Os",
+        "build_status": "passed",
+        "runtime_status": "model_limited",
+        "firmware_sha256": "9242916a48dc862e8a3f749922e0763a9e3b090cd80588b042408187da4c78fa"
+      },
+      {
+        "scenario": "pico_peripherals",
+        "simulator": "rp2350js",
+        "optimization": "Os",
+        "build_status": "passed",
+        "runtime_status": "model_limited",
+        "firmware_sha256": "240f7ef39344cea64a530186e94d61796759d4532f83f61ef9191ffddd5b1499"
+      }
+    ],
+    "raspberry-pi-pico-2": [
+      {
+        "scenario": "pico_gpio",
+        "simulator": "rp2350js",
+        "optimization": "Os",
+        "build_status": "passed",
+        "runtime_status": "model_limited",
+        "firmware_sha256": "39278d25af2dc98ce11423a1ab7be615cfcf51e169416fbb765829a93d5aa186"
+      },
+      {
+        "scenario": "pico_uart",
+        "simulator": "rp2350js",
+        "optimization": "Os",
+        "build_status": "passed",
+        "runtime_status": "model_limited",
+        "firmware_sha256": "0b40c64a968f744ffe82ef7f4c6423ada125c93e989c5bf810ccb4f385c2d781"
+      },
+      {
+        "scenario": "pico_spi",
+        "simulator": "rp2350js",
+        "optimization": "Os",
+        "build_status": "passed",
+        "runtime_status": "model_limited",
+        "firmware_sha256": "6541081c42110bc17060b41b00583ed71eae38b9a5595b1eeafe19d0d38f02c9"
+      },
+      {
+        "scenario": "pico_i2c",
+        "simulator": "rp2350js",
+        "optimization": "Os",
+        "build_status": "passed",
+        "runtime_status": "model_limited",
+        "firmware_sha256": "508ca227fa9527485bc96c6f9362cdb00530d868fb83731ec2620067ef763749"
+      },
+      {
+        "scenario": "pico_peripherals",
+        "simulator": "rp2350js",
+        "optimization": "Os",
+        "build_status": "passed",
+        "runtime_status": "model_limited",
+        "firmware_sha256": "bb4c1344b764a88aa0c8395c9f20c9475737ffc777b683827737cce0446738bc"
+      }
+    ],
+    "esp32-c3-devkitm-1-n4x": [
+      {
+        "scenario": "esp32c3_smoke",
+        "simulator": "renode",
+        "optimization": "Os",
+        "build_status": "passed",
+        "runtime_status": "passed",
+        "firmware_sha256": "1569b8ea59faa828affd23e4ee6f68c56911dc8a1f7de53f35da3ed559352c3a"
+      }
+    ]
+  },
+  "firmware_counts": {
+    "built": 22,
+    "runtime": {
+      "passed": 14,
+      "model_limited": 8
+    }
+  },
+  "lsm9ds1": {
+    "i2c_firmware": "passed",
+    "spi_firmware": "passed",
+    "i2c_renode": "passed",
+    "samples": 5,
+    "metrics": {
+      "emela_board_completed": 1,
+      "emela_board_failures": 0,
+      "emela_board_boot_initialized": 1
+    },
+    "firmware_sha256": "5487e8f13d8f487493b3595babd2f00339d4355a3c9cc06d2314c6e3f2385ded"
+  },
+  "examples": {
+    "source_builds_per_mode": 10,
+    "modes": [
+      "default",
+      "--core-opt"
+    ],
+    "equal_replays": 20
+  },
+  "log_note": "SHA-256 values identify the local verification run. Timings, temporary directories and build paths vary. Logs are not bundled."
+}

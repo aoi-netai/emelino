@@ -54,7 +54,7 @@ pub(in crate::backend::emit) fn emit(
         .and_then(|a| operand_type(function, a))
         .ok_or_else(|| invalid_flow_ir(&function.name, "Array operation needs a typed input"))?;
     let array_ty = match op {
-        Builtin::ArrayFromList => function.vars[dst].ty,
+        Builtin::ArrayFromList | Builtin::ArrayMapRange => function.vars[dst].ty,
         Builtin::ArrayConcat => match layouts.shapes.types[first] {
             Type::List(t) => t,
             _ => return Err(invalid_flow_ir(&function.name, "Array.concat input")),
@@ -108,6 +108,53 @@ pub(in crate::backend::emit) fn emit(
             writer.assign(&out, &some);
             layouts.emit_own_value_in_place(function.vars[dst].ty, &out, writer);
             writer.end_block();
+        }
+        Builtin::ArrayGetOr | Builtin::ArrayLoadUnchecked => {
+            writer.line(&format!(
+                "const {name} *input = {}; int32_t index = {};",
+                expressions[0], expressions[1]
+            ));
+            writer
+                .begin_block("if (input == NULL || index < 0 || (uint32_t)index >= input->length)");
+            if op == Builtin::ArrayGetOr {
+                // Flow evaluates the default even when the index is in range.
+                writer.assign(&out, &expressions[2]);
+            } else {
+                // The original Core pass proved the bound, but persisted input may be edited.
+                writer.line("emela_board_defect(EMELA_DEFECT_PANIC, \"invalid Array index\", UINT16_C(19));");
+            }
+            writer.end_block();
+            writer.begin_block("else");
+            writer.assign(&out, "input->values[index]");
+            writer.end_block();
+            layouts.emit_own_value_in_place(element, &out, writer);
+        }
+        Builtin::ArrayMapRange => {
+            let callback = &expressions[2];
+            writer.line(&format!(
+                "int32_t lo = {}, hi = {};",
+                expressions[0], expressions[1]
+            ));
+            // Unsigned subtraction covers every pair of Int endpoints. The allocator
+            // rejects lengths greater than INT32_MAX before any callback runs.
+            writer.line("uint32_t length = lo < hi ? (uint32_t)hi - (uint32_t)lo : 0;");
+            writer.line(&format!("{name} *result = {name}_new(length);"));
+            writer.begin_block("if (result != NULL)");
+            writer.line(&format!("if ({callback}.call == NULL) emela_board_defect(EMELA_DEFECT_PANIC, \"null function value\", UINT16_C(19));"));
+            // The callback transfers its result to the array. During the next call
+            // the cycle collector must see only the already initialized elements.
+            writer.line("result->length = 0;");
+            writer.begin_block("for (int32_t i = lo; i < hi; ++i)");
+            let call = format!("{callback}.call({callback}.env, i)");
+            if layouts.type_repr(element) == Repr::Void {
+                writer.line(&format!("{call};"));
+            } else {
+                writer.assign("result->values[result->length]", &call);
+            }
+            writer.line("++result->length;");
+            writer.end_block();
+            writer.end_block();
+            writer.assign(&out, "result");
         }
         Builtin::ArrayFromList | Builtin::ArrayConcat => {
             let node = layouts.list_node_name(first);

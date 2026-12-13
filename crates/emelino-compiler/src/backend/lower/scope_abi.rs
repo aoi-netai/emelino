@@ -343,7 +343,10 @@ fn unsupported(function: &str, detail: &str) -> Vec<Error> {
 
 /// Scope's row arguments are erased from its trusted evidence key by frontend synthesis.
 pub(super) fn is_scope(effect: &crate::contract::ir::EffectDef) -> bool {
-    effect.decl == "Std.Fiber.Scope" || effect.name.starts_with("Std.Fiber.Scope[")
+    matches!(
+        effect.decl.as_str(),
+        "Std.Task.TaskGroup" | "Std.Task.Spawn" | "Std.Fiber.Scope"
+    ) || effect.name.starts_with("Std.Fiber.Scope[")
 }
 
 pub(super) fn normalize_calls(module: &mut Module) -> Result<(), Vec<Error>> {
@@ -413,7 +416,9 @@ pub(super) fn normalize_calls(module: &mut Module) -> Result<(), Vec<Error>> {
                 .ops
                 .get(*op)
                 .ok_or_else(|| super::invalid(&f.name, "operation index is out of bounds"))?;
-            if !is_scope(definition) || !matches!(operation.name.as_str(), "fork" | "deferred") {
+            if !is_scope(definition)
+                || !matches!(operation.name.as_str(), "start" | "fork" | "deferred")
+            {
                 continue;
             }
             if let Some(Type::Fn(ft)) = operations
@@ -522,6 +527,10 @@ pub(super) fn normalize_calls(module: &mut Module) -> Result<(), Vec<Error>> {
                         args[i] = adapted.into();
                     }
                 }
+            }
+            // Spawn.start invokes a Unit-returning callback and produces no task handle.
+            if operation.ret == TypeId::UNIT {
+                continue;
             }
             let Some(dst) = dst.filter(|v| f.vars[*v].ty != TypeId::ANY) else {
                 continue;

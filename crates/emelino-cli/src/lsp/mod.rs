@@ -313,7 +313,9 @@ impl Server {
             match CheckedProject::check(project, &overlay) {
                 Ok(checked) => {
                     for (module, _) in checked.analysis.texts.iter() {
-                        if let Some(path) = checked.module_path(module) {
+                        if !checked.analysis.modules.is_core(module)
+                            && let Some(path) = checked.module_path(module)
+                        {
                             diagnostics.entry(path).or_default();
                         }
                     }

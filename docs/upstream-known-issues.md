@@ -12,7 +12,7 @@
 | 判定 | 既知の本体差分として受入済み・未修正 |
 | 確認日 | 2026-11-10 |
 | 初回確認revision | `ec1031cb0b98386baf0e9b0ced67e8829bb2c529` |
-| 現在の本体revision | v0.27.0 `e2f46917939ea5a3479807e04f89a16d04457868` |
+| 現在の本体revision | v0.29.1 `2ab6892a176ba81993d152083c062cc4febcfa05` |
 | 初回の実行確認 | 旧pinの本体公開APIによるJS生成、Node v24.21.0で実行 |
 | emelinoへの方針 | 本体を変更せず、受信したFlowのconst単位を維持する |
 
@@ -124,3 +124,34 @@ S5で `upstream_known_issues::upstream_001_specialized_consts_keep_two_initializ
 既存のC実行試験で特殊化ごとの初期化が続くことを再確認した。
 UPSTREAM-001と影響する8観測は継続する。新版でのJS再実行は行っていない。
 検証の詳細は[0.27.0更新報告](reports/compiler-v0.27.0.md)を参照する。
+
+<a id="upstream-002"></a>
+## UPSTREAM-002　Core 最適化と State の証拠引数
+
+v0.29.1 で `legacy_state` の `nested` を `lower_with(..., true)` に渡すと、
+最適化後の `let result` の引数が `expected evidence, found ()` になり、
+デバッグビルドでは本体 `emela-core/src/opt/mod.rs` の型検証が panic する。
+既定では `lower_with(..., false)` を使う。`--core-opt` は評価用とし、
+既知の型検証 panic はビルドエラーとして返す。生成した Core と Flow は常に検証する。
+実測値は[更新報告](reports/compiler-v0.29.1.md)から参照できる。
+
+<a id="upstream-003"></a>
+## UPSTREAM-003　Queue と Deferred の自己参照を含む型推論
+
+v0.29.1 の `emela_types::check_program_with` で、次のようにキュー自身を捕捉する
+コールバックを同じキューに入れると、Flow 構築前にスタックを使い切ることがある。
+
+```emel
+import Std.Queue.{Queue}
+pub fn answer() -> Bool {
+  with calls = Queue[fn() -> Int](capacity: 1) {
+    calls.try_offer(|| calls.size())
+  }
+}
+```
+
+`with d = Deferred[fn() -> Bool]` の中で、`d.complete` を呼ぶクロージャを
+同じ `d` に格納する場合にも再現する。上流の型検査を共有するビルドと LSP の両方に影響する。
+
+Queue の例では `fn() -> Int uses {}` と明示すると、捕捉した操作の効果が合わないため
+型検査が `EffectSetMismatch` を返す。自己参照を作らず、必要な値を先に取得して渡す。

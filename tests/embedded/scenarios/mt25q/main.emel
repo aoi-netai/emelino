@@ -14,7 +14,7 @@ fn check(number: Int, success: Bool) -> () {
 
 pub fn main() -> () {
   with BoardSpi {
-    spi = use Spi.Spi
+    spi <- Spi.Spi
     flash = spi.create_device(Spi.SpiDeviceConfig(Target.spi(),
       Spi.SpiConfig(Spi.Master, Spi.TwoLine, Spi.Bits8, Spi.IdleLow,
         Spi.FirstEdge, 1000000, Spi.MostSignificantFirst),

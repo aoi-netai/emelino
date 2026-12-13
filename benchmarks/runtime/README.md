@@ -28,6 +28,10 @@ python3 benchmarks/runtime/run.py --case closure array_pipeline --opt Os O2 \
 ```
 
 `--emelino`と`--cc`（または`CC`）でツールを選べる。
+`--core-opt`を指定するとソースのビルド時に Emela Core の実験的な最適化を有効にする。
+範囲を List.map で変換して Array にする `array_map_range` を含む比較と、
+保存した生成 C を `object_sizes.py` で Arm 向けにコンパイルする手順は
+[v0.29.1 の計測記録](../../docs/reports/runtime-v0.29.1.md)を参照。
 LinuxのCPU affinityを使用する。今回の検証環境はWSL2 Ubuntu。
 生成CのArray容量検査には64bitホストでGCCの`-Wtype-limits`が出るため、
 両実装に同じ`-Wno-type-limits`を指定する。他の`-Wall -Wextra -Werror -pedantic`は有効。

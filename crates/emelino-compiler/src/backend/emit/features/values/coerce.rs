@@ -43,8 +43,12 @@ pub(in crate::backend::emit) fn emit_coerce(
                 &format!("(EmelaAny){{.payload.any_box = {source_name}}}"),
             );
         } else {
-            let kind = if layouts.is_named_external(destination_ty, "Std.Fiber.Fiber") {
+            let kind = if layouts.is_task_handle(destination_ty) {
                 layouts.child_kind()
+            } else if layouts.is_named_external(destination_ty, "Std.Queue.Queue") {
+                layouts.queue_kind()
+            } else if layouts.is_named_external(destination_ty, "Std.Semaphore.Semaphore") {
+                layouts.semaphore_kind()
             } else if layouts.is_cause(destination_ty) {
                 layouts.cause_kind()
             } else {

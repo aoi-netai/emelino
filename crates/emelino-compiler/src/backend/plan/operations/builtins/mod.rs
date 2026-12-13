@@ -12,6 +12,15 @@ pub(in crate::backend::plan) fn string_behavior(op: Builtin, args: &[Operand]) -
         | Builtin::BytesEncodeUtf8
         | Builtin::BytesDecodeValidUtf8 => bytes::string_behavior(op),
         Builtin::StringAppend => string_append::string_behavior(args),
+        Builtin::StringAsciiLower | Builtin::StringAsciiUpper => StringBehavior {
+            output: if matches!(args, [Operand::Var(_)]) {
+                StringOutput::Buffer
+            } else {
+                StringOutput::None
+            },
+            input_use: InputUse::ReadOnly,
+            ..StringBehavior::default()
+        },
         Builtin::StringByteSize => string_byte_size::string_behavior(args),
         Builtin::StringContains => string_contains::string_behavior(args),
         Builtin::StringStartsWith => string_starts_with::string_behavior(args),
@@ -25,6 +34,9 @@ pub(in crate::backend::plan) fn string_behavior(op: Builtin, args: &[Operand]) -
         | Builtin::ArrayToList
         | Builtin::ArraySize
         | Builtin::ArrayGet
+        | Builtin::ArrayGetOr
+        | Builtin::ArrayLoadUnchecked
+        | Builtin::ArrayMapRange
         | Builtin::ArraySet
         | Builtin::ArraySlice
         | Builtin::ArrayConcat
@@ -79,7 +91,9 @@ pub(in crate::backend::plan) fn string_bound(
     match op {
         Builtin::BytesDecodeValidUtf8 => Some(usize::from(bounds.capacity)),
         Builtin::StringAppend => string_append::string_bound(args, bounds),
-        Builtin::StringTrim => string_trim::string_bound(args, bounds),
+        Builtin::StringTrim | Builtin::StringAsciiLower | Builtin::StringAsciiUpper => {
+            string_trim::string_bound(args, bounds)
+        }
         Builtin::StringJoin => string_join::string_bound(args, bounds),
         Builtin::IntToString => int_to_string::string_bound(args, bounds),
         Builtin::Int64ToString => int64_to_string::string_bound(args, bounds),
@@ -89,6 +103,9 @@ pub(in crate::backend::plan) fn string_bound(
         | Builtin::ArrayToList
         | Builtin::ArraySize
         | Builtin::ArrayGet
+        | Builtin::ArrayGetOr
+        | Builtin::ArrayLoadUnchecked
+        | Builtin::ArrayMapRange
         | Builtin::ArraySet
         | Builtin::ArraySlice
         | Builtin::ArrayConcat
@@ -149,10 +166,15 @@ pub(in crate::backend::plan) fn result_ownership(op: Builtin, args: &[Operand]) 
     match op {
         Builtin::StringTrim => string_trim::result_ownership(),
         Builtin::StringAppend => string_append::result_ownership(args),
-        Builtin::ArrayFromList
+        Builtin::StringAsciiLower
+        | Builtin::StringAsciiUpper
+        | Builtin::ArrayFromList
         | Builtin::ArrayToList
         | Builtin::ArraySize
         | Builtin::ArrayGet
+        | Builtin::ArrayGetOr
+        | Builtin::ArrayLoadUnchecked
+        | Builtin::ArrayMapRange
         | Builtin::ArraySet
         | Builtin::ArraySlice
         | Builtin::ArrayConcat
@@ -225,6 +247,9 @@ pub(in crate::backend::plan) fn require_runtime(
         | Builtin::ArrayToList
         | Builtin::ArraySize
         | Builtin::ArrayGet
+        | Builtin::ArrayGetOr
+        | Builtin::ArrayLoadUnchecked
+        | Builtin::ArrayMapRange
         | Builtin::ArraySet
         | Builtin::ArraySlice
         | Builtin::ArrayConcat => {
@@ -239,6 +264,12 @@ pub(in crate::backend::plan) fn require_runtime(
         | Builtin::BytesEncodeUtf8
         | Builtin::BytesDecodeValidUtf8 => bytes::require_runtime(op, requirements),
         Builtin::StringAppend => string_append::require_runtime(args, requirements),
+        Builtin::StringAsciiLower | Builtin::StringAsciiUpper => {
+            if matches!(args, [Operand::Var(_)]) {
+                requirements.require(crate::contract::runtime::RuntimeHelper::StringOutput);
+                requirements.defects = true;
+            }
+        }
         Builtin::IntToString => int_to_string::require_runtime(args, requirements),
         Builtin::Int64ToString => int64_to_string::require_runtime(args, requirements),
         Builtin::FloatToString => float_to_string::require_runtime(args, requirements),
@@ -304,6 +335,9 @@ pub(in crate::backend::plan) fn needs_heap(op: Builtin) -> bool {
         | Builtin::ArrayToList
         | Builtin::ArraySize
         | Builtin::ArrayGet
+        | Builtin::ArrayGetOr
+        | Builtin::ArrayLoadUnchecked
+        | Builtin::ArrayMapRange
         | Builtin::ArraySet
         | Builtin::ArraySlice
         | Builtin::ArrayConcat => op != Builtin::ArraySize,
@@ -311,6 +345,8 @@ pub(in crate::backend::plan) fn needs_heap(op: Builtin) -> bool {
         Builtin::StringLength
         | Builtin::StringByteSize
         | Builtin::StringAppend
+        | Builtin::StringAsciiLower
+        | Builtin::StringAsciiUpper
         | Builtin::StringContains
         | Builtin::StringStartsWith
         | Builtin::StringEndsWith

@@ -39,7 +39,7 @@ pub(super) fn normalize(program: &mut Program) -> Result<()> {
         concrete.params = 0;
         for variant in &mut concrete.variants {
             for field in &mut variant.tys {
-                *field = program.core.types.subst(*field, args);
+                *field = program.core.types.subst_abi(*field, args);
             }
         }
         let concrete_id = program.core.enums.alloc(concrete);

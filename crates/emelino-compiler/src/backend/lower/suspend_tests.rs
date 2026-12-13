@@ -139,6 +139,7 @@ fn suspending_closures_keep_managed_captures_and_return_owned_strings() {
         ret: TypeId::STRING,
         fails: false,
         suspends: true,
+        uses: false,
         ev: false,
         sets: None,
     }));
@@ -211,6 +212,7 @@ fn suspending_closures_keep_managed_captures_and_return_owned_strings() {
 fn operation_program(delayed: bool, duplicate: bool) -> Program {
     let mut p = program(vec![]);
     let effect = p.core.effects.alloc(EffectDef {
+        display: None,
         name: "Wait".into(),
         decl: "Wait".into(),
         args: vec![],
@@ -229,6 +231,7 @@ fn operation_program(delayed: bool, duplicate: bool) -> Program {
         ret: TypeId::UNIT,
         fails: false,
         suspends: false,
+        uses: false,
         ev: false,
         sets: None,
     }));
@@ -237,6 +240,7 @@ fn operation_program(delayed: bool, duplicate: bool) -> Program {
         ret: TypeId::UNIT,
         fails: false,
         suspends: delayed,
+        uses: false,
         ev: false,
         sets: None,
     }));
@@ -516,6 +520,7 @@ fn typed_task_success_and_error_notifications_share_main_context_ownership() {
             ret: TypeId::STRING,
             fails: true,
             suspends: true,
+            uses: false,
             ev: false,
             sets: None,
         }));
@@ -1080,6 +1085,7 @@ fn scalar_function_type(p: &mut Program, ret: TypeId, suspends: bool, ev: bool) 
         fails: false,
         suspends,
         ev,
+        uses: ev,
         sets: None,
     }))
 }

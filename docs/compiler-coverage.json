@@ -30215,7 +30215,7 @@
         {
           "kind": "diagnostic_test",
           "path": "crates/emelino-compiler/src/backend/lower/p7_contract_tests.rs",
-          "symbol": "structured_fiber_waits_accept_suspending_and_reject_native_callers"
+          "symbol": "structured_waits_require_suspending_callers_except_immediate_deferred_reads"
         }
       ],
       "reason": "Current named tests retain the original operation/context observations and passed in this checkout. Success paths run saved-input artifact equality and C; input contexts are diagnostic assertions.",
@@ -30466,7 +30466,7 @@
         {
           "kind": "diagnostic_test",
           "path": "crates/emelino-compiler/src/backend/lower/p7_contract_tests.rs",
-          "symbol": "structured_fiber_waits_accept_suspending_and_reject_native_callers"
+          "symbol": "structured_waits_require_suspending_callers_except_immediate_deferred_reads"
         }
       ],
       "reason": "Current named tests retain the original operation/context observations and passed in this checkout. Success paths run saved-input artifact equality and C; input contexts are diagnostic assertions.",
@@ -30538,7 +30538,7 @@
         {
           "kind": "diagnostic_test",
           "path": "crates/emelino-compiler/src/backend/lower/p7_contract_tests.rs",
-          "symbol": "structured_fiber_waits_accept_suspending_and_reject_native_callers"
+          "symbol": "structured_waits_require_suspending_callers_except_immediate_deferred_reads"
         }
       ],
       "reason": "Current named tests retain the original operation/context observations and passed in this checkout. Success paths run saved-input artifact equality and C; input contexts are diagnostic assertions.",
@@ -30610,7 +30610,7 @@
         {
           "kind": "diagnostic_test",
           "path": "crates/emelino-compiler/src/backend/lower/p7_contract_tests.rs",
-          "symbol": "structured_fiber_waits_accept_suspending_and_reject_native_callers"
+          "symbol": "structured_waits_require_suspending_callers_except_immediate_deferred_reads"
         }
       ],
       "reason": "Current named tests retain the original operation/context observations and passed in this checkout. Success paths run saved-input artifact equality and C; input contexts are diagnostic assertions.",
@@ -30841,7 +30841,7 @@
         {
           "kind": "diagnostic_test",
           "path": "crates/emelino-compiler/src/backend/lower/p7_contract_tests.rs",
-          "symbol": "structured_fiber_waits_accept_suspending_and_reject_native_callers"
+          "symbol": "structured_waits_require_suspending_callers_except_immediate_deferred_reads"
         }
       ],
       "reason": "Current named tests retain the original operation/context observations and passed in this checkout. Success paths run saved-input artifact equality and C; input contexts are diagnostic assertions.",
@@ -34988,7 +34988,7 @@
     }
   ],
   "reuse_revision": "b0a367bc0a29227fae62cee2def75ed925a5218f",
-  "upstream_revision": "e2f46917939ea5a3479807e04f89a16d04457868",
+  "upstream_revision": "2ab6892a176ba81993d152083c062cc4febcfa05",
   "known_upstream_issues": [
     {
       "id": "UPSTREAM-001",
@@ -35071,7 +35071,7 @@
     "implementation_and_test_revision": "fce69bbb87e7c18ca556e099ae16c8ae828a550d",
     "classification_decision": "Existing observation classifications are retained after all 377 workspace tests passed on v0.26.1 with no failures, ignored or filtered tests; UPSTREAM-001 retains its eight affected source observations. Full command and environment evidence is in validation_report."
   },
-  "upstream_release": "v0.27.0",
+  "upstream_release": "v0.29.1",
   "baseline_completion": {
     "finalized": true,
     "date": "2026-11-03",
@@ -35189,7 +35189,8 @@
       },
       "test_paths": [
         "crates/emelino-cli/tests/pipeline.rs",
-        "crates/emelino-compiler/tests/backend_input.rs"
+        "crates/emelino-compiler/tests/backend_input.rs",
+        "crates/emelino-cli/tests/source_v029.rs"
       ],
       "interpretation": "機能全体の入口。個々の定義・文脈・観測の根拠は各行のnew_implementation/evidence/reasonで照合する。"
     },
@@ -35203,7 +35204,8 @@
       "test_paths": [
         "crates/emelino-cli/tests/legacy_ownership.rs",
         "crates/emelino-cli/tests/reused_pipeline.rs",
-        "crates/emelino-cli/tests/legacy_collections_helpers.rs"
+        "crates/emelino-cli/tests/legacy_collections_helpers.rs",
+        "crates/emelino-cli/tests/source_v029_builtins.rs"
       ],
       "interpretation": "機能全体の入口。個々の定義・文脈・観測の根拠は各行のnew_implementation/evidence/reasonで照合する。"
     },
@@ -35220,7 +35222,8 @@
         "crates/emelino-cli/tests/legacy_bytes_runtime.rs",
         "crates/emelino-cli/tests/legacy_strings.rs",
         "crates/emelino-cli/tests/legacy_string_alias.rs",
-        "crates/emelino-cli/tests/legacy_static_strings.rs"
+        "crates/emelino-cli/tests/legacy_static_strings.rs",
+        "crates/emelino-cli/tests/source_v029_builtins.rs"
       ],
       "interpretation": "機能全体の入口。個々の定義・文脈・観測の根拠は各行のnew_implementation/evidence/reasonで照合する。"
     },
@@ -35250,7 +35253,9 @@
         "crates/emelino-cli/tests/reused_concurrency.rs",
         "crates/emelino-cli/tests/legacy_runtime.rs",
         "crates/emelino-cli/tests/legacy_more.rs",
-        "crates/emelino-cli/tests/source_clock.rs"
+        "crates/emelino-cli/tests/source_clock.rs",
+        "crates/emelino-cli/tests/source_tasks.rs",
+        "crates/emelino-cli/tests/source_synchronization.rs"
       ],
       "interpretation": "機能全体の入口。個々の定義・文脈・観測の根拠は各行のnew_implementation/evidence/reasonで照合する。"
     },
@@ -35295,11 +35300,27 @@
     "literal_boundary": "emela_lir::Const/Operand::Constはliteral表現。Value::Const/Function.constantはconst評価・cacheの契約として分ける。",
     "cross_cutting": "各行は最初に読む契約を一つ選ぶ。所有権、数値、failure、C境界などにまたがる観測の全根拠は既存new_implementation/new_tests/evidence/reasonを参照する。"
   },
-  "current_release_migration": {
+  "v027_release_migration": {
     "from_upstream_revision": "6021115103dd830e0efd9bb96a56a0ca97859329",
     "to_release": "v0.27.0",
     "to_upstream_revision": "e2f46917939ea5a3479807e04f89a16d04457868",
     "validation_report": "docs/reports/compiler-v0.27.0.json",
     "interpretation": "v0.27.0の新規Arrayと構文・Std.Exitの検証は追加報告へ記録する。固定旧台帳のID・件数・completionと既存release_migration等の実行履歴は保持する。"
+  },
+  "current_release_migration": {
+    "from_upstream_revision": "e2f46917939ea5a3479807e04f89a16d04457868",
+    "to_release": "v0.29.1",
+    "to_upstream_revision": "2ab6892a176ba81993d152083c062cc4febcfa05",
+    "validation_report": "docs/reports/compiler-v0.29.1.json",
+    "ir_inventory": "docs/reports/ir-v0.29.1.json",
+    "ir_check": "python3 tools/check_ir_coverage.py",
+    "counts": {
+      "legacy": 428,
+      "previous": 437,
+      "current": 462,
+      "added_vs_previous": 29,
+      "retired": 4
+    },
+    "interpretation": "上流の現行定義とアダプターの対応を別表に記録する。後段専用・拒否・省略を含む。固定旧台帳の各行と過去の実行履歴は保持する。"
   }
 }

@@ -1,0 +1,11 @@
+# The board delay is a blocking host operation. Keep External inside BoardDelay.
+@external(c, "lsm9ds1_delay_ms")
+fn delay_ms(ms: Int) -> ()
+
+pub effect Delay {
+  fn sleep(ms: Int) -> ()
+}
+
+pub handler BoardDelay: Delay {
+  fn sleep(ms) { delay_ms(ms) }
+}

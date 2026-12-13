@@ -104,7 +104,7 @@ pub(super) fn erase(
                     Value::Call { on_fail, .. } => *on_fail = None,
                     Value::Fiber { op, on_fail, .. } => {
                         *on_fail = None;
-                        if let FiberOp::Scope { fails } = op {
+                        if let FiberOp::Scope { fails, .. } = op {
                             *fails = false;
                         }
                     }

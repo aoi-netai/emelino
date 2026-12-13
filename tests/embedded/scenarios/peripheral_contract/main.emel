@@ -30,10 +30,10 @@ pub fn main() -> () {
     with BoardUart {
       with BoardSpi {
         with BoardI2c {
-          gpio = use Gpio.Gpio
-          uart = use Uart.Uart
-          spi = use Spi.Spi
-          i2c = use I2c.I2c
+          gpio <- Gpio.Gpio
+          uart <- Uart.Uart
+          spi <- Spi.Spi
+          i2c <- I2c.I2c
           uart.configure(Target.uart(), uart_config(Uart.Both))
           spi.configure(Target.spi(), spi_config())
           i2c.configure(Target.i2c(), I2c.I2cConfig(100000, I2c.Standard))

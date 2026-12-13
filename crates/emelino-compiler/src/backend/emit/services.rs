@@ -442,7 +442,10 @@ pub(super) fn emit_gpio_runtime(
         writer.line("event.payload.v0.f0.payload.v0.f0 = pin.id;");
         writer.line("event.payload.v0.f1 = level;");
         writer.line("/* Borrow the registration: no allocation, retain or release in the ISR. */");
-        writer.line("emela_gpio_subscriptions[slot].callback.call(emela_gpio_subscriptions[slot].callback.env, event);");
+        // The ISR cannot capture an effect context. Language-level functions
+        // still have an evidence slot even for a closed, pure callback.
+        let evidence = if callback.ev { ", NULL" } else { "" };
+        writer.line(&format!("emela_gpio_subscriptions[slot].callback.call(emela_gpio_subscriptions[slot].callback.env, event{evidence});"));
     } else {
         writer.line("(void)pin;");
         writer.line("(void)level;");

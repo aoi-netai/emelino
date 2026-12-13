@@ -1,0 +1,5068 @@
+{
+  "schema_version": 1,
+  "status": "mapped",
+  "upstream_release": "v0.29.1",
+  "upstream_revision": "2ab6892a176ba81993d152083c062cc4febcfa05",
+  "previous_release": "v0.27.0",
+  "previous_revision": "e2f46917939ea5a3479807e04f89a16d04457868",
+  "scope": [
+    {
+      "path": "crates/emela-lir/src/ir.rs",
+      "namespace": "emela_lir",
+      "include": null,
+      "sha256": "54b5205c5563ef502236f786e93524eadfbccd6b2995eb883ec712c083f31f9b"
+    },
+    {
+      "path": "crates/emela-lir/src/repr.rs",
+      "namespace": "emela_lir",
+      "include": null,
+      "sha256": "13146b1ee37da950eca1f678faaca5934e134da9690b48a7188575227ad6e8ab"
+    },
+    {
+      "path": "crates/emela-core/src/intrinsics.rs",
+      "namespace": "emela_core",
+      "include": [
+        "Builtin"
+      ],
+      "sha256": "7fbd0ab1170ddd1325436e3a0fd5016774e2aa7d37835f984f04ef6fcc932d85"
+    },
+    {
+      "path": "crates/emela-core/src/ir.rs",
+      "namespace": "emela_core",
+      "include": [
+        "FiberOp",
+        "Type",
+        "FnType",
+        "FnSets",
+        "SetSummary",
+        "EnumDef",
+        "VariantDef",
+        "VariantFields",
+        "CtorRef",
+        "EffectDef",
+        "OpDef",
+        "External",
+        "ExternalBinding",
+        "HostRef",
+        "HostModule"
+      ],
+      "sha256": "ae4245c48c17cb8dbcaf4b061ce6c7f736f19cd8c8a927530cba5c5745206cc6"
+    }
+  ],
+  "legacy_inventory": "docs/reference/legacy-flow/flow-ir-inventory.json",
+  "ledger": "docs/compiler-coverage.json",
+  "adapter": "crates/emelino-cli/src/upstream_adapter.rs",
+  "target": "crates/emelino-compiler/src/contract/ir.rs",
+  "counts": {
+    "legacy": 428,
+    "previous": 437,
+    "current": 462,
+    "added_vs_legacy": 38,
+    "added_vs_previous": 29,
+    "retired": 4,
+    "kinds": {
+      "type_alias": 5,
+      "struct": 18,
+      "field": 197,
+      "enum": 21,
+      "variant": 221
+    },
+    "handling": {
+      "project": 411,
+      "require_flow": 3,
+      "reject_stage": 4,
+      "reject_metadata": 7,
+      "reject_if_present": 6,
+      "reject_if_true": 1,
+      "omitted": 2,
+      "reject_residual": 25,
+      "normalize_raw": 3
+    },
+    "owned": 472,
+    "owned_only": 24
+  },
+  "evidence": {
+    "array": {
+      "implementation": [
+        "crates/emelino-compiler/src/backend/emit/features/builtins/arrays.rs#emit"
+      ],
+      "tests": [
+        "crates/emelino-cli/tests/source_arrays.rs#arrays_preserve_values_ownership_and_standard_helpers"
+      ]
+    },
+    "ascii": {
+      "implementation": [
+        "crates/emelino-compiler/src/backend/emit/features/builtins/string_ascii.rs#emit"
+      ],
+      "tests": [
+        "crates/emelino-cli/tests/source_v029_builtins.rs#ascii_conversion_and_interpolation_are_byte_exact_and_handle_overlapping_views"
+      ]
+    },
+    "concat": {
+      "implementation": [
+        "crates/emelino-compiler/src/backend/emit/features/runtime.rs#emit_concat"
+      ],
+      "tests": [
+        "crates/emelino-cli/tests/source_v029_builtins.rs#ascii_conversion_and_interpolation_are_byte_exact_and_handle_overlapping_views",
+        "crates/emelino-cli/tests/source_v029_builtins.rs#invalid_fused_operands_are_rejected_before_emission"
+      ]
+    },
+    "array_optimized": {
+      "implementation": [
+        "crates/emelino-compiler/src/backend/lower/values.rs#builtin_type",
+        "crates/emelino-compiler/src/backend/emit/features/builtins/arrays.rs#emit"
+      ],
+      "tests": [
+        "crates/emelino-cli/tests/source_v029_builtins.rs#fused_range_and_array_reads_keep_managed_results_and_reclaim_storage",
+        "crates/emelino-cli/tests/source_v029_builtins.rs#fused_range_preserves_order_and_eager_default_evaluation",
+        "crates/emelino-cli/tests/source_v029_builtins.rs#invalid_fused_operands_are_rejected_before_emission"
+      ]
+    },
+    "queue": {
+      "implementation": [
+        "crates/emelino-compiler/src/backend/lower/fibers.rs#value_type",
+        "crates/emelino-compiler/src/backend/emit/synchronization.rs#emit",
+        "crates/emelino-compiler/src/backend/emit/synchronization.rs#emit_suspend"
+      ],
+      "tests": [
+        "crates/emelino-cli/tests/source_synchronization.rs#nonblocking_queue_preserves_order_and_owns_strings_until_drain_or_drop",
+        "crates/emelino-cli/tests/source_synchronization.rs#queue_waits_close_and_direct_delivery",
+        "crates/emelino-cli/tests/source_synchronization.rs#interrupted_offers_and_takes_leave_no_waiters_or_payloads"
+      ]
+    },
+    "semaphore": {
+      "implementation": [
+        "crates/emelino-compiler/src/backend/lower/fibers.rs#value_type",
+        "crates/emelino-compiler/src/backend/emit/synchronization.rs#emit",
+        "crates/emelino-compiler/src/backend/emit/synchronization.rs#emit_suspend"
+      ],
+      "tests": [
+        "crates/emelino-cli/tests/source_synchronization.rs#permit_count_and_release_on_success_or_failure",
+        "crates/emelino-cli/tests/source_synchronization.rs#cancelling_a_large_permit_request_unblocks_the_next_waiter"
+      ]
+    },
+    "background": {
+      "implementation": [
+        "crates/emelino-compiler/src/backend/lower/fibers.rs#value_type",
+        "crates/emelino-compiler/src/backend/emit/features/fibers/scope.rs#emit_suspend"
+      ],
+      "tests": [
+        "crates/emelino-cli/tests/source_tasks.rs#background_drains_children_started_after_the_body_and_reports_failures",
+        "crates/emelino-cli/tests/source_tasks.rs#raw_background_keeps_the_first_task_failure_while_the_body_releases",
+        "crates/emelino-cli/tests/source_tasks.rs#interrupting_a_waiting_background_cancels_its_tasks_without_on_failure"
+      ]
+    },
+    "effect_metadata": {
+      "implementation": [
+        "crates/emelino-cli/src/upstream_adapter.rs#adapt_effect_def",
+        "crates/emelino-cli/src/upstream_adapter.rs#adapt_fn_type",
+        "crates/emelino-compiler/src/backend/lower/effects.rs#normalize"
+      ],
+      "tests": [
+        "crates/emelino-cli/src/upstream_adapter/tests.rs#effect_display_and_function_uses_survive_saved_input",
+        "crates/emelino-compiler/tests/backend_input.rs#substituted_callback_fields_keep_evidence_and_match_the_projected_abi",
+        "crates/emelino-cli/tests/array_map_optimization.rs#total_scalar_maps_use_one_output_allocation_and_keep_unknown_callbacks_ordered"
+      ]
+    },
+    "switch": {
+      "implementation": [
+        "crates/emelino-compiler/src/backend/emit/features/statements/switch.rs#emit_switch",
+        "crates/emelino-compiler/src/backend/plan/operations/statements/switch.rs#lower"
+      ],
+      "tests": [
+        "crates/emelino-cli/src/upstream_adapter/tests.rs#multiple_case_keys_survive_saved_input_and_share_one_body",
+        "crates/emelino-compiler/src/backend/lower/p7_switch_frame_tests.rs#literal_i32_and_i64_switches_resume_into_cases_and_default"
+      ]
+    },
+    "heap_metadata": {
+      "implementation": [
+        "crates/emelino-cli/src/upstream_adapter.rs#adapt_function"
+      ],
+      "tests": [
+        "crates/emelino-cli/src/upstream_adapter/tests.rs#raw_flow_rejects_heap_ownership_metadata"
+      ]
+    },
+    "legacy_fiber": {
+      "implementation": [
+        "crates/emelino-compiler/src/backend/emit/features/fibers/await.rs#emit_suspend",
+        "crates/emelino-compiler/src/backend/emit/features/fibers/interrupt.rs#emit_suspend"
+      ],
+      "tests": [
+        "crates/emelino-compiler/src/backend/lower/fiber_tests.rs#interruption_waits_for_nested_suspending_cleanup_before_await_reports_its_cause",
+        "crates/emelino-compiler/src/backend/lower/p7_contract_tests.rs#structured_waits_require_suspending_callers_except_immediate_deferred_reads"
+      ]
+    },
+    "stage": {
+      "implementation": [
+        "crates/emelino-cli/src/upstream_adapter.rs#adapt"
+      ],
+      "tests": [
+        "crates/emelino-cli/src/upstream_adapter/tests.rs#later_ir_stages_are_rejected_before_backend_lowering"
+      ]
+    },
+    "raw_handler": {
+      "implementation": [
+        "crates/emelino-compiler/src/backend/lower.rs#validate_sequence"
+      ],
+      "tests": [
+        "crates/emelino-compiler/src/backend/lower/p7_contract_tests.rs#local_failure_handlers_are_validated_and_normalized_in_sync_and_suspend_calls"
+      ]
+    },
+    "source_builtin": {
+      "implementation": [
+        "crates/emelino-compiler/src/backend/lower/values.rs#builtin_type"
+      ],
+      "tests": [
+        "crates/emelino-compiler/src/backend/lower/source_builtin_tests.rs#rejects_all_eight_residual_source_builtins_before_emission"
+      ]
+    },
+    "heap_runtime": {
+      "implementation": [
+        "crates/emelino-compiler/src/backend/lower/values.rs#value_type"
+      ],
+      "tests": [
+        "crates/emelino-compiler/src/backend/lower/p7_input_tests.rs#residual_heap_runtime_operations_are_rejected_in_native_and_suspending_input"
+      ]
+    },
+    "heap_input": {
+      "implementation": [
+        "crates/emelino-compiler/src/backend/lower.rs#validate_sequence",
+        "crates/emelino-compiler/src/backend/lower/values.rs#value_type"
+      ],
+      "tests": [
+        "crates/emelino-compiler/src/backend/lower/p7_contract_tests.rs#unwind_environment_values_and_refcount_statements_are_rejected_as_input"
+      ]
+    },
+    "landing": {
+      "implementation": [
+        "crates/emelino-compiler/src/backend/lower.rs#validate_sequence"
+      ],
+      "tests": [
+        "crates/emelino-compiler/src/backend/lower/p7_input_tests.rs#explicit_defect_and_suspension_landing_edges_are_rejected_before_planning"
+      ]
+    }
+  },
+  "records": [
+    {
+      "id": "emela_lir::FnId",
+      "kind": "type_alias",
+      "signature": "Idx<Function>",
+      "target": "FnId",
+      "adapter": "id",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "schema"
+    },
+    {
+      "id": "emela_lir::VarId",
+      "kind": "type_alias",
+      "signature": "Idx<VarData>",
+      "target": "VarId",
+      "adapter": "id",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "schema"
+    },
+    {
+      "id": "emela_lir::StmtId",
+      "kind": "type_alias",
+      "signature": "Idx<Stmt>",
+      "target": "StmtId",
+      "adapter": "id",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "schema"
+    },
+    {
+      "id": "emela_lir::SeqId",
+      "kind": "type_alias",
+      "signature": "Idx<Seq>",
+      "target": "SeqId",
+      "adapter": "id",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "schema"
+    },
+    {
+      "id": "emela_lir::LabelId",
+      "kind": "type_alias",
+      "signature": "Idx<LabelData>",
+      "target": "LabelId",
+      "adapter": "id",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "schema"
+    },
+    {
+      "id": "emela_lir::Module",
+      "kind": "struct",
+      "signature": "named",
+      "target": "Program",
+      "adapter": "adapt",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "schema"
+    },
+    {
+      "id": "emela_lir::Module.core",
+      "kind": "field",
+      "signature": "emela_core::Module",
+      "target": "Program.core",
+      "adapter": "adapt",
+      "handling": "project",
+      "target_signature": "Definitions",
+      "legacy_scope": "schema",
+      "legacy_role": "schema"
+    },
+    {
+      "id": "emela_lir::Module.functions",
+      "kind": "field",
+      "signature": "Arena<Function>",
+      "target": "Program.functions",
+      "adapter": "adapt",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "schema"
+    },
+    {
+      "id": "emela_lir::Module.stage",
+      "kind": "field",
+      "signature": "Stage",
+      "target": null,
+      "adapter": "adapt",
+      "handling": "require_flow",
+      "legacy_scope": "input_only",
+      "legacy_role": "schema",
+      "evidence": "stage"
+    },
+    {
+      "id": "emela_lir::Module.error_shows",
+      "kind": "field",
+      "signature": "Vec<(EnumId,FnId)>",
+      "target": "Program.error_shows",
+      "adapter": "adapt",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "schema"
+    },
+    {
+      "id": "emela_lir::Stage",
+      "kind": "enum",
+      "signature": "",
+      "target": null,
+      "adapter": "adapt",
+      "handling": "require_flow",
+      "legacy_scope": "input_only",
+      "legacy_role": "schema",
+      "evidence": "stage"
+    },
+    {
+      "id": "emela_lir::Stage::Flow",
+      "kind": "variant",
+      "signature": "unit",
+      "target": null,
+      "adapter": "adapt",
+      "handling": "require_flow",
+      "legacy_scope": "input_only",
+      "legacy_role": "input",
+      "evidence": "stage"
+    },
+    {
+      "id": "emela_lir::Stage::ClosuresConverted",
+      "kind": "variant",
+      "signature": "unit",
+      "target": null,
+      "adapter": "adapt",
+      "handling": "reject_stage",
+      "legacy_scope": "input_only",
+      "legacy_role": "reject",
+      "evidence": "stage"
+    },
+    {
+      "id": "emela_lir::Stage::DefectsExplicit",
+      "kind": "variant",
+      "signature": "unit",
+      "target": null,
+      "adapter": "adapt",
+      "handling": "reject_stage",
+      "legacy_scope": "input_only",
+      "legacy_role": "reject",
+      "evidence": "stage"
+    },
+    {
+      "id": "emela_lir::Stage::StateMachines",
+      "kind": "variant",
+      "signature": "unit",
+      "target": null,
+      "adapter": "adapt",
+      "handling": "reject_stage",
+      "legacy_scope": "input_only",
+      "legacy_role": "reject",
+      "evidence": "stage"
+    },
+    {
+      "id": "emela_lir::Stage::RefCounted",
+      "kind": "variant",
+      "signature": "unit",
+      "target": null,
+      "adapter": "adapt",
+      "handling": "reject_stage",
+      "legacy_scope": "input_only",
+      "legacy_role": "reject",
+      "evidence": "stage"
+    },
+    {
+      "id": "emela_lir::Function",
+      "kind": "struct",
+      "signature": "named",
+      "target": "Function",
+      "adapter": "adapt_function",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "schema"
+    },
+    {
+      "id": "emela_lir::Function.name",
+      "kind": "field",
+      "signature": "String",
+      "target": "Function.name",
+      "adapter": "adapt_function",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "schema"
+    },
+    {
+      "id": "emela_lir::Function.exported",
+      "kind": "field",
+      "signature": "bool",
+      "target": "Function.exported",
+      "adapter": "adapt_function",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "schema"
+    },
+    {
+      "id": "emela_lir::Function.params",
+      "kind": "field",
+      "signature": "Vec<VarId>",
+      "target": "Function.params",
+      "adapter": "adapt_function",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "schema"
+    },
+    {
+      "id": "emela_lir::Function.borrowed",
+      "kind": "field",
+      "signature": "Vec<bool>",
+      "target": null,
+      "adapter": "adapt_function",
+      "handling": "reject_metadata",
+      "added_since": "v0.27.0",
+      "evidence": "heap_metadata"
+    },
+    {
+      "id": "emela_lir::Function.ret",
+      "kind": "field",
+      "signature": "TypeId",
+      "target": "Function.ret",
+      "adapter": "adapt_function",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "schema"
+    },
+    {
+      "id": "emela_lir::Function.fails",
+      "kind": "field",
+      "signature": "bool",
+      "target": "Function.fails",
+      "adapter": "adapt_function",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "schema"
+    },
+    {
+      "id": "emela_lir::Function.suspends",
+      "kind": "field",
+      "signature": "bool",
+      "target": "Function.suspends",
+      "adapter": "adapt_function",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "schema"
+    },
+    {
+      "id": "emela_lir::Function.constant",
+      "kind": "field",
+      "signature": "bool",
+      "target": "Function.constant",
+      "adapter": "adapt_function",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "schema"
+    },
+    {
+      "id": "emela_lir::Function.external",
+      "kind": "field",
+      "signature": "Option<External>",
+      "target": "Function.external",
+      "adapter": "adapt_function",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "schema"
+    },
+    {
+      "id": "emela_lir::Function.env",
+      "kind": "field",
+      "signature": "Option<Vec<TypeId>>",
+      "target": "Function.env",
+      "adapter": "adapt_function",
+      "handling": "reject_if_present",
+      "legacy_scope": "schema",
+      "legacy_role": "schema",
+      "evidence": "heap_input"
+    },
+    {
+      "id": "emela_lir::Function.drop_kinds",
+      "kind": "field",
+      "signature": "FxHashMap<StmtId,DropKind>",
+      "target": null,
+      "adapter": "adapt_function",
+      "handling": "reject_metadata",
+      "added_since": "v0.27.0",
+      "evidence": "heap_metadata"
+    },
+    {
+      "id": "emela_lir::Function.reuse",
+      "kind": "field",
+      "signature": "FxHashMap<StmtId,VarId>",
+      "target": null,
+      "adapter": "adapt_function",
+      "handling": "reject_metadata",
+      "added_since": "v0.27.0",
+      "evidence": "heap_metadata"
+    },
+    {
+      "id": "emela_lir::Function.rc_local_bases",
+      "kind": "field",
+      "signature": "FxHashSet<VarId>",
+      "target": null,
+      "adapter": "adapt_function",
+      "handling": "reject_metadata",
+      "added_since": "v0.27.0",
+      "evidence": "heap_metadata"
+    },
+    {
+      "id": "emela_lir::Function.defects",
+      "kind": "field",
+      "signature": "bool",
+      "target": null,
+      "adapter": "adapt_function",
+      "handling": "reject_if_true",
+      "legacy_scope": "schema",
+      "legacy_role": "schema",
+      "evidence": "heap_metadata"
+    },
+    {
+      "id": "emela_lir::Function.body",
+      "kind": "field",
+      "signature": "Option<SeqId>",
+      "target": "Function.body",
+      "adapter": "adapt_function",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "schema"
+    },
+    {
+      "id": "emela_lir::Function.vars",
+      "kind": "field",
+      "signature": "Arena<VarData>",
+      "target": "Function.vars",
+      "adapter": "adapt_function",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "schema"
+    },
+    {
+      "id": "emela_lir::Function.stmts",
+      "kind": "field",
+      "signature": "Arena<Stmt>",
+      "target": "Function.stmts",
+      "adapter": "adapt_function",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "schema"
+    },
+    {
+      "id": "emela_lir::Function.seqs",
+      "kind": "field",
+      "signature": "Arena<Seq>",
+      "target": "Function.seqs",
+      "adapter": "adapt_function",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "schema"
+    },
+    {
+      "id": "emela_lir::Function.labels",
+      "kind": "field",
+      "signature": "Arena<LabelData>",
+      "target": "Function.labels",
+      "adapter": "adapt_function",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "schema"
+    },
+    {
+      "id": "emela_lir::DropKind",
+      "kind": "enum",
+      "signature": "",
+      "target": null,
+      "adapter": "adapt_function",
+      "handling": "reject_metadata",
+      "added_since": "v0.27.0",
+      "evidence": "heap_metadata"
+    },
+    {
+      "id": "emela_lir::DropKind::Generic",
+      "kind": "variant",
+      "signature": "unit",
+      "target": null,
+      "adapter": "adapt_function",
+      "handling": "reject_metadata",
+      "added_since": "v0.27.0",
+      "evidence": "heap_metadata"
+    },
+    {
+      "id": "emela_lir::DropKind::Block",
+      "kind": "variant",
+      "signature": "unit",
+      "target": null,
+      "adapter": "adapt_function",
+      "handling": "reject_metadata",
+      "added_since": "v0.27.0",
+      "evidence": "heap_metadata"
+    },
+    {
+      "id": "emela_lir::VarData",
+      "kind": "struct",
+      "signature": "named",
+      "target": "VarData",
+      "adapter": "adapt_var_data",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "schema"
+    },
+    {
+      "id": "emela_lir::VarData.hint",
+      "kind": "field",
+      "signature": "String",
+      "target": "VarData.hint",
+      "adapter": "adapt_var_data",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "schema"
+    },
+    {
+      "id": "emela_lir::VarData.repr",
+      "kind": "field",
+      "signature": "Repr",
+      "target": "VarData.repr",
+      "adapter": "adapt_var_data",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "schema"
+    },
+    {
+      "id": "emela_lir::VarData.ty",
+      "kind": "field",
+      "signature": "TypeId",
+      "target": "VarData.ty",
+      "adapter": "adapt_var_data",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "schema"
+    },
+    {
+      "id": "emela_lir::LabelData",
+      "kind": "struct",
+      "signature": "named",
+      "target": "LabelData",
+      "adapter": "adapt_label_data",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "schema"
+    },
+    {
+      "id": "emela_lir::LabelData.hint",
+      "kind": "field",
+      "signature": "String",
+      "target": "LabelData.hint",
+      "adapter": "adapt_label_data",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "schema"
+    },
+    {
+      "id": "emela_lir::Seq",
+      "kind": "struct",
+      "signature": "named",
+      "target": "Seq",
+      "adapter": "adapt_seq",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "schema"
+    },
+    {
+      "id": "emela_lir::Seq.stmts",
+      "kind": "field",
+      "signature": "Vec<StmtId>",
+      "target": "Seq.stmts",
+      "adapter": "adapt_seq",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "schema"
+    },
+    {
+      "id": "emela_lir::Seq.term",
+      "kind": "field",
+      "signature": "Term",
+      "target": "Seq.term",
+      "adapter": "adapt_seq",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "schema"
+    },
+    {
+      "id": "emela_lir::Term",
+      "kind": "enum",
+      "signature": "",
+      "target": "Term",
+      "adapter": "adapt_term",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "schema"
+    },
+    {
+      "id": "emela_lir::Term::Yield",
+      "kind": "variant",
+      "signature": "tuple",
+      "target": "Term::Yield",
+      "adapter": "adapt_term",
+      "handling": "project",
+      "legacy_scope": "source",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_lir::Term::Yield.0",
+      "kind": "field",
+      "signature": "Option<Operand>",
+      "target": "Term::Yield.0",
+      "adapter": "adapt_term",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_lir::Term::Return",
+      "kind": "variant",
+      "signature": "tuple",
+      "target": "Term::Return",
+      "adapter": "adapt_term",
+      "handling": "project",
+      "legacy_scope": "source",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_lir::Term::Return.0",
+      "kind": "field",
+      "signature": "Option<Operand>",
+      "target": "Term::Return.0",
+      "adapter": "adapt_term",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_lir::Term::Fail",
+      "kind": "variant",
+      "signature": "tuple",
+      "target": "Term::Fail",
+      "adapter": "adapt_term",
+      "handling": "project",
+      "legacy_scope": "source",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_lir::Term::Fail.0",
+      "kind": "field",
+      "signature": "Operand",
+      "target": "Term::Fail.0",
+      "adapter": "adapt_term",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_lir::Term::Break",
+      "kind": "variant",
+      "signature": "named",
+      "target": "Term::Break",
+      "adapter": "adapt_term",
+      "handling": "project",
+      "legacy_scope": "source",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_lir::Term::Break.label",
+      "kind": "field",
+      "signature": "LabelId",
+      "target": "Term::Break.label",
+      "adapter": "adapt_term",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_lir::Term::Break.value",
+      "kind": "field",
+      "signature": "Option<Operand>",
+      "target": "Term::Break.value",
+      "adapter": "adapt_term",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_lir::Term::Recur",
+      "kind": "variant",
+      "signature": "tuple",
+      "target": "Term::Recur",
+      "adapter": "adapt_term",
+      "handling": "project",
+      "legacy_scope": "source",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_lir::Term::Recur.0",
+      "kind": "field",
+      "signature": "Vec<Operand>",
+      "target": "Term::Recur.0",
+      "adapter": "adapt_term",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_lir::Term::Defect",
+      "kind": "variant",
+      "signature": "tuple",
+      "target": "Term::Defect",
+      "adapter": "adapt_term",
+      "handling": "project",
+      "legacy_scope": "source",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_lir::Term::Defect.0",
+      "kind": "field",
+      "signature": "Operand",
+      "target": "Term::Defect.0",
+      "adapter": "adapt_term",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_lir::Term::Defect.1",
+      "kind": "field",
+      "signature": "Option<String>",
+      "target": null,
+      "adapter": "adapt_term",
+      "handling": "omitted",
+      "legacy_scope": "schema",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_lir::Term::Unwind",
+      "kind": "variant",
+      "signature": "unit",
+      "target": "Term::Unwind",
+      "adapter": "adapt_term",
+      "handling": "reject_residual",
+      "legacy_scope": "input_only",
+      "legacy_role": "reject",
+      "evidence": "heap_input"
+    },
+    {
+      "id": "emela_lir::Term::Unreachable",
+      "kind": "variant",
+      "signature": "unit",
+      "target": "Term::Unreachable",
+      "adapter": "adapt_term",
+      "handling": "project",
+      "legacy_scope": "source",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_lir::Stmt",
+      "kind": "enum",
+      "signature": "",
+      "target": "Stmt",
+      "adapter": "adapt_stmt",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "schema"
+    },
+    {
+      "id": "emela_lir::Stmt::Let",
+      "kind": "variant",
+      "signature": "named",
+      "target": "Stmt::Let",
+      "adapter": "adapt_stmt",
+      "handling": "project",
+      "legacy_scope": "source",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_lir::Stmt::Let.dst",
+      "kind": "field",
+      "signature": "Option<VarId>",
+      "target": "Stmt::Let.dst",
+      "adapter": "adapt_stmt",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_lir::Stmt::Let.value",
+      "kind": "field",
+      "signature": "Value",
+      "target": "Stmt::Let.value",
+      "adapter": "adapt_stmt",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_lir::Stmt::Let.on_defect",
+      "kind": "field",
+      "signature": "Option<SeqId>",
+      "target": "Stmt::Let.on_defect",
+      "adapter": "adapt_stmt",
+      "handling": "reject_if_present",
+      "legacy_scope": "schema",
+      "legacy_role": "emit",
+      "evidence": "landing"
+    },
+    {
+      "id": "emela_lir::Stmt::Let.on_suspend",
+      "kind": "field",
+      "signature": "Option<Suspend>",
+      "target": "Stmt::Let.on_suspend",
+      "adapter": "adapt_stmt",
+      "handling": "reject_if_present",
+      "legacy_scope": "schema",
+      "legacy_role": "emit",
+      "evidence": "landing"
+    },
+    {
+      "id": "emela_lir::Stmt::If",
+      "kind": "variant",
+      "signature": "named",
+      "target": "Stmt::If",
+      "adapter": "adapt_stmt",
+      "handling": "project",
+      "legacy_scope": "source",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_lir::Stmt::If.dst",
+      "kind": "field",
+      "signature": "Option<VarId>",
+      "target": "Stmt::If.dst",
+      "adapter": "adapt_stmt",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_lir::Stmt::If.cond",
+      "kind": "field",
+      "signature": "Operand",
+      "target": "Stmt::If.cond",
+      "adapter": "adapt_stmt",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_lir::Stmt::If.then",
+      "kind": "field",
+      "signature": "SeqId",
+      "target": "Stmt::If.then",
+      "adapter": "adapt_stmt",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_lir::Stmt::If.else_",
+      "kind": "field",
+      "signature": "SeqId",
+      "target": "Stmt::If.else_",
+      "adapter": "adapt_stmt",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_lir::Stmt::Switch",
+      "kind": "variant",
+      "signature": "named",
+      "target": "Stmt::Switch",
+      "adapter": "adapt_stmt",
+      "handling": "project",
+      "legacy_scope": "ir_only",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_lir::Stmt::Switch.dst",
+      "kind": "field",
+      "signature": "Option<VarId>",
+      "target": "Stmt::Switch.dst",
+      "adapter": "adapt_stmt",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_lir::Stmt::Switch.on",
+      "kind": "field",
+      "signature": "SwitchOn",
+      "target": "Stmt::Switch.on",
+      "adapter": "adapt_stmt",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_lir::Stmt::Switch.cases",
+      "kind": "field",
+      "signature": "Vec<Case>",
+      "target": "Stmt::Switch.cases",
+      "adapter": "adapt_stmt",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_lir::Stmt::Switch.default",
+      "kind": "field",
+      "signature": "Option<SeqId>",
+      "target": "Stmt::Switch.default",
+      "adapter": "adapt_stmt",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_lir::Stmt::Loop",
+      "kind": "variant",
+      "signature": "named",
+      "target": "Stmt::Loop",
+      "adapter": "adapt_stmt",
+      "handling": "project",
+      "legacy_scope": "source",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_lir::Stmt::Loop.dst",
+      "kind": "field",
+      "signature": "Option<VarId>",
+      "target": "Stmt::Loop.dst",
+      "adapter": "adapt_stmt",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_lir::Stmt::Loop.vars",
+      "kind": "field",
+      "signature": "Vec<VarId>",
+      "target": "Stmt::Loop.vars",
+      "adapter": "adapt_stmt",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_lir::Stmt::Loop.inits",
+      "kind": "field",
+      "signature": "Vec<Operand>",
+      "target": "Stmt::Loop.inits",
+      "adapter": "adapt_stmt",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_lir::Stmt::Loop.body",
+      "kind": "field",
+      "signature": "SeqId",
+      "target": "Stmt::Loop.body",
+      "adapter": "adapt_stmt",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_lir::Stmt::Block",
+      "kind": "variant",
+      "signature": "named",
+      "target": "Stmt::Block",
+      "adapter": "adapt_stmt",
+      "handling": "project",
+      "legacy_scope": "source",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_lir::Stmt::Block.dst",
+      "kind": "field",
+      "signature": "Option<VarId>",
+      "target": "Stmt::Block.dst",
+      "adapter": "adapt_stmt",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_lir::Stmt::Block.label",
+      "kind": "field",
+      "signature": "LabelId",
+      "target": "Stmt::Block.label",
+      "adapter": "adapt_stmt",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_lir::Stmt::Block.body",
+      "kind": "field",
+      "signature": "SeqId",
+      "target": "Stmt::Block.body",
+      "adapter": "adapt_stmt",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_lir::Stmt::Protect",
+      "kind": "variant",
+      "signature": "named",
+      "target": "Stmt::Protect",
+      "adapter": "adapt_stmt",
+      "handling": "project",
+      "legacy_scope": "source",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_lir::Stmt::Protect.dst",
+      "kind": "field",
+      "signature": "Option<VarId>",
+      "target": "Stmt::Protect.dst",
+      "adapter": "adapt_stmt",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_lir::Stmt::Protect.body",
+      "kind": "field",
+      "signature": "SeqId",
+      "target": "Stmt::Protect.body",
+      "adapter": "adapt_stmt",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_lir::Stmt::Protect.cleanup",
+      "kind": "field",
+      "signature": "SeqId",
+      "target": "Stmt::Protect.cleanup",
+      "adapter": "adapt_stmt",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_lir::Stmt::Dup",
+      "kind": "variant",
+      "signature": "tuple",
+      "target": "Stmt::Dup",
+      "adapter": "adapt_stmt",
+      "handling": "reject_residual",
+      "legacy_scope": "input_only",
+      "legacy_role": "reject",
+      "evidence": "heap_input"
+    },
+    {
+      "id": "emela_lir::Stmt::Dup.0",
+      "kind": "field",
+      "signature": "VarId",
+      "target": "Stmt::Dup.0",
+      "adapter": "adapt_stmt",
+      "handling": "reject_residual",
+      "legacy_scope": "schema",
+      "legacy_role": "reject",
+      "evidence": "heap_input"
+    },
+    {
+      "id": "emela_lir::Stmt::Drop",
+      "kind": "variant",
+      "signature": "tuple",
+      "target": "Stmt::Drop",
+      "adapter": "adapt_stmt",
+      "handling": "reject_residual",
+      "legacy_scope": "input_only",
+      "legacy_role": "reject",
+      "evidence": "heap_input"
+    },
+    {
+      "id": "emela_lir::Stmt::Drop.0",
+      "kind": "field",
+      "signature": "VarId",
+      "target": "Stmt::Drop.0",
+      "adapter": "adapt_stmt",
+      "handling": "reject_residual",
+      "legacy_scope": "schema",
+      "legacy_role": "reject",
+      "evidence": "heap_input"
+    },
+    {
+      "id": "emela_lir::Suspend",
+      "kind": "struct",
+      "signature": "named",
+      "target": "Suspend",
+      "adapter": "adapt_suspend",
+      "handling": "reject_if_present",
+      "legacy_scope": "schema",
+      "legacy_role": "schema",
+      "evidence": "landing"
+    },
+    {
+      "id": "emela_lir::Suspend.state",
+      "kind": "field",
+      "signature": "u32",
+      "target": "Suspend.state",
+      "adapter": "adapt_suspend",
+      "handling": "reject_if_present",
+      "legacy_scope": "schema",
+      "legacy_role": "schema",
+      "evidence": "landing"
+    },
+    {
+      "id": "emela_lir::Suspend.saved",
+      "kind": "field",
+      "signature": "Vec<VarId>",
+      "target": "Suspend.saved",
+      "adapter": "adapt_suspend",
+      "handling": "reject_if_present",
+      "legacy_scope": "schema",
+      "legacy_role": "schema",
+      "evidence": "landing"
+    },
+    {
+      "id": "emela_lir::SwitchOn",
+      "kind": "enum",
+      "signature": "",
+      "target": "SwitchOn",
+      "adapter": "adapt_switch_on",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "schema"
+    },
+    {
+      "id": "emela_lir::SwitchOn::Tag",
+      "kind": "variant",
+      "signature": "tuple",
+      "target": "SwitchOn::Tag",
+      "adapter": "adapt_switch_on",
+      "handling": "project",
+      "legacy_scope": "ir_only",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_lir::SwitchOn::Tag.0",
+      "kind": "field",
+      "signature": "VarId",
+      "target": "SwitchOn::Tag.0",
+      "adapter": "adapt_switch_on",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_lir::SwitchOn::Lit",
+      "kind": "variant",
+      "signature": "tuple",
+      "target": "SwitchOn::Lit",
+      "adapter": "adapt_switch_on",
+      "handling": "project",
+      "legacy_scope": "ir_only",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_lir::SwitchOn::Lit.0",
+      "kind": "field",
+      "signature": "VarId",
+      "target": "SwitchOn::Lit.0",
+      "adapter": "adapt_switch_on",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_lir::Case",
+      "kind": "struct",
+      "signature": "named",
+      "target": "Case",
+      "adapter": "adapt_case",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "schema"
+    },
+    {
+      "id": "emela_lir::Case.keys",
+      "kind": "field",
+      "signature": "Vec<CaseKey>",
+      "target": "Case.keys",
+      "adapter": "adapt_case",
+      "handling": "project",
+      "added_since": "v0.27.0",
+      "evidence": "switch"
+    },
+    {
+      "id": "emela_lir::Case.body",
+      "kind": "field",
+      "signature": "SeqId",
+      "target": "Case.body",
+      "adapter": "adapt_case",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "schema"
+    },
+    {
+      "id": "emela_lir::CaseKey",
+      "kind": "enum",
+      "signature": "",
+      "target": "CaseKey",
+      "adapter": "adapt_case_key",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "schema"
+    },
+    {
+      "id": "emela_lir::CaseKey::Variant",
+      "kind": "variant",
+      "signature": "tuple",
+      "target": "CaseKey::Variant",
+      "adapter": "adapt_case_key",
+      "handling": "project",
+      "legacy_scope": "ir_only",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_lir::CaseKey::Variant.0",
+      "kind": "field",
+      "signature": "usize",
+      "target": "CaseKey::Variant.0",
+      "adapter": "adapt_case_key",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_lir::CaseKey::Lit",
+      "kind": "variant",
+      "signature": "tuple",
+      "target": "CaseKey::Lit",
+      "adapter": "adapt_case_key",
+      "handling": "project",
+      "legacy_scope": "ir_only",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_lir::CaseKey::Lit.0",
+      "kind": "field",
+      "signature": "Const",
+      "target": "CaseKey::Lit.0",
+      "adapter": "adapt_case_key",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_lir::Operand",
+      "kind": "enum",
+      "signature": "",
+      "target": "Operand",
+      "adapter": "adapt_operand",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "schema"
+    },
+    {
+      "id": "emela_lir::Operand::Var",
+      "kind": "variant",
+      "signature": "tuple",
+      "target": "Operand::Var",
+      "adapter": "adapt_operand",
+      "handling": "project",
+      "legacy_scope": "source",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_lir::Operand::Var.0",
+      "kind": "field",
+      "signature": "VarId",
+      "target": "Operand::Var.0",
+      "adapter": "adapt_operand",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_lir::Operand::Const",
+      "kind": "variant",
+      "signature": "tuple",
+      "target": "Operand::Const",
+      "adapter": "adapt_operand",
+      "handling": "project",
+      "legacy_scope": "source",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_lir::Operand::Const.0",
+      "kind": "field",
+      "signature": "Const",
+      "target": "Operand::Const.0",
+      "adapter": "adapt_operand",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_lir::Const",
+      "kind": "enum",
+      "signature": "",
+      "target": "Const",
+      "adapter": "adapt_const",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "schema"
+    },
+    {
+      "id": "emela_lir::Const::Int",
+      "kind": "variant",
+      "signature": "tuple",
+      "target": "Const::Int",
+      "adapter": "adapt_const",
+      "handling": "project",
+      "legacy_scope": "source",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_lir::Const::Int.0",
+      "kind": "field",
+      "signature": "i32",
+      "target": "Const::Int.0",
+      "adapter": "adapt_const",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_lir::Const::Int64",
+      "kind": "variant",
+      "signature": "tuple",
+      "target": "Const::Int64",
+      "adapter": "adapt_const",
+      "handling": "project",
+      "legacy_scope": "source",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_lir::Const::Int64.0",
+      "kind": "field",
+      "signature": "i64",
+      "target": "Const::Int64.0",
+      "adapter": "adapt_const",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_lir::Const::Float",
+      "kind": "variant",
+      "signature": "tuple",
+      "target": "Const::Float",
+      "adapter": "adapt_const",
+      "handling": "project",
+      "legacy_scope": "source",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_lir::Const::Float.0",
+      "kind": "field",
+      "signature": "f64",
+      "target": "Const::Float.0",
+      "adapter": "adapt_const",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_lir::Const::Bool",
+      "kind": "variant",
+      "signature": "tuple",
+      "target": "Const::Bool",
+      "adapter": "adapt_const",
+      "handling": "project",
+      "legacy_scope": "source",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_lir::Const::Bool.0",
+      "kind": "field",
+      "signature": "bool",
+      "target": "Const::Bool.0",
+      "adapter": "adapt_const",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_lir::Const::String",
+      "kind": "variant",
+      "signature": "tuple",
+      "target": "Const::String",
+      "adapter": "adapt_const",
+      "handling": "project",
+      "legacy_scope": "source",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_lir::Const::String.0",
+      "kind": "field",
+      "signature": "String",
+      "target": "Const::String.0",
+      "adapter": "adapt_const",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_lir::Const::Unit",
+      "kind": "variant",
+      "signature": "unit",
+      "target": "Const::Unit",
+      "adapter": "adapt_const",
+      "handling": "project",
+      "legacy_scope": "source",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_lir::Value",
+      "kind": "enum",
+      "signature": "",
+      "target": "Value",
+      "adapter": "adapt_value",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "schema"
+    },
+    {
+      "id": "emela_lir::Value::Const",
+      "kind": "variant",
+      "signature": "tuple",
+      "target": "Value::Const",
+      "adapter": "adapt_value",
+      "handling": "project",
+      "legacy_scope": "source",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_lir::Value::Const.0",
+      "kind": "field",
+      "signature": "Const",
+      "target": "Value::Const.0",
+      "adapter": "adapt_value",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_lir::Value::Prim",
+      "kind": "variant",
+      "signature": "named",
+      "target": "Value::Prim",
+      "adapter": "adapt_value",
+      "handling": "project",
+      "legacy_scope": "source",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_lir::Value::Prim.op",
+      "kind": "field",
+      "signature": "PrimOp",
+      "target": "Value::Prim.op",
+      "adapter": "adapt_value",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_lir::Value::Prim.ty",
+      "kind": "field",
+      "signature": "PrimTy",
+      "target": "Value::Prim.ty",
+      "adapter": "adapt_value",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_lir::Value::Prim.args",
+      "kind": "field",
+      "signature": "Vec<Operand>",
+      "target": "Value::Prim.args",
+      "adapter": "adapt_value",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_lir::Value::Call",
+      "kind": "variant",
+      "signature": "named",
+      "target": "Value::Call",
+      "adapter": "adapt_value",
+      "handling": "project",
+      "legacy_scope": "source",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_lir::Value::Call.callee",
+      "kind": "field",
+      "signature": "Callee",
+      "target": "Value::Call.callee",
+      "adapter": "adapt_value",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_lir::Value::Call.args",
+      "kind": "field",
+      "signature": "Vec<Operand>",
+      "target": "Value::Call.args",
+      "adapter": "adapt_value",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_lir::Value::Call.suspends",
+      "kind": "field",
+      "signature": "bool",
+      "target": "Value::Call.suspends",
+      "adapter": "adapt_value",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_lir::Value::Call.on_fail",
+      "kind": "field",
+      "signature": "Option<OnFail>",
+      "target": "Value::Call.on_fail",
+      "adapter": "adapt_value",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_lir::Value::Builtin",
+      "kind": "variant",
+      "signature": "named",
+      "target": "Value::Builtin",
+      "adapter": "adapt_value",
+      "handling": "project",
+      "legacy_scope": "source",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_lir::Value::Builtin.op",
+      "kind": "field",
+      "signature": "Builtin",
+      "target": "Value::Builtin.op",
+      "adapter": "adapt_value",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_lir::Value::Builtin.args",
+      "kind": "field",
+      "signature": "Vec<Operand>",
+      "target": "Value::Builtin.args",
+      "adapter": "adapt_value",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_lir::Value::Make",
+      "kind": "variant",
+      "signature": "named",
+      "target": "Value::Make",
+      "adapter": "adapt_value",
+      "handling": "project",
+      "legacy_scope": "source",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_lir::Value::Make.ctor",
+      "kind": "field",
+      "signature": "CtorRef",
+      "target": "Value::Make.ctor",
+      "adapter": "adapt_value",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_lir::Value::Make.args",
+      "kind": "field",
+      "signature": "Vec<Operand>",
+      "target": "Value::Make.args",
+      "adapter": "adapt_value",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_lir::Value::Field",
+      "kind": "variant",
+      "signature": "named",
+      "target": "Value::Field",
+      "adapter": "adapt_value",
+      "handling": "project",
+      "legacy_scope": "source",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_lir::Value::Field.base",
+      "kind": "field",
+      "signature": "VarId",
+      "target": "Value::Field.base",
+      "adapter": "adapt_value",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_lir::Value::Field.ctor",
+      "kind": "field",
+      "signature": "CtorRef",
+      "target": "Value::Field.ctor",
+      "adapter": "adapt_value",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_lir::Value::Field.index",
+      "kind": "field",
+      "signature": "usize",
+      "target": "Value::Field.index",
+      "adapter": "adapt_value",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_lir::Value::Tag",
+      "kind": "variant",
+      "signature": "tuple",
+      "target": "Value::Tag",
+      "adapter": "adapt_value",
+      "handling": "project",
+      "legacy_scope": "source",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_lir::Value::Tag.0",
+      "kind": "field",
+      "signature": "VarId",
+      "target": "Value::Tag.0",
+      "adapter": "adapt_value",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_lir::Value::Tuple",
+      "kind": "variant",
+      "signature": "tuple",
+      "target": "Value::Tuple",
+      "adapter": "adapt_value",
+      "handling": "project",
+      "legacy_scope": "source",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_lir::Value::Tuple.0",
+      "kind": "field",
+      "signature": "Vec<Operand>",
+      "target": "Value::Tuple.0",
+      "adapter": "adapt_value",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_lir::Value::TupleGet",
+      "kind": "variant",
+      "signature": "named",
+      "target": "Value::TupleGet",
+      "adapter": "adapt_value",
+      "handling": "project",
+      "legacy_scope": "source",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_lir::Value::TupleGet.base",
+      "kind": "field",
+      "signature": "VarId",
+      "target": "Value::TupleGet.base",
+      "adapter": "adapt_value",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_lir::Value::TupleGet.index",
+      "kind": "field",
+      "signature": "usize",
+      "target": "Value::TupleGet.index",
+      "adapter": "adapt_value",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_lir::Value::List",
+      "kind": "variant",
+      "signature": "named",
+      "target": "Value::List",
+      "adapter": "adapt_value",
+      "handling": "project",
+      "legacy_scope": "source",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_lir::Value::List.elems",
+      "kind": "field",
+      "signature": "Vec<Operand>",
+      "target": "Value::List.elems",
+      "adapter": "adapt_value",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_lir::Value::List.tail",
+      "kind": "field",
+      "signature": "Option<Operand>",
+      "target": "Value::List.tail",
+      "adapter": "adapt_value",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_lir::Value::ListIsEmpty",
+      "kind": "variant",
+      "signature": "tuple",
+      "target": "Value::ListIsEmpty",
+      "adapter": "adapt_value",
+      "handling": "project",
+      "legacy_scope": "source",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_lir::Value::ListIsEmpty.0",
+      "kind": "field",
+      "signature": "VarId",
+      "target": "Value::ListIsEmpty.0",
+      "adapter": "adapt_value",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_lir::Value::ListHead",
+      "kind": "variant",
+      "signature": "tuple",
+      "target": "Value::ListHead",
+      "adapter": "adapt_value",
+      "handling": "project",
+      "legacy_scope": "source",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_lir::Value::ListHead.0",
+      "kind": "field",
+      "signature": "VarId",
+      "target": "Value::ListHead.0",
+      "adapter": "adapt_value",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_lir::Value::ListTail",
+      "kind": "variant",
+      "signature": "tuple",
+      "target": "Value::ListTail",
+      "adapter": "adapt_value",
+      "handling": "project",
+      "legacy_scope": "source",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_lir::Value::ListTail.0",
+      "kind": "field",
+      "signature": "VarId",
+      "target": "Value::ListTail.0",
+      "adapter": "adapt_value",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_lir::Value::FnRef",
+      "kind": "variant",
+      "signature": "tuple",
+      "target": "Value::FnRef",
+      "adapter": "adapt_value",
+      "handling": "project",
+      "legacy_scope": "source",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_lir::Value::FnRef.0",
+      "kind": "field",
+      "signature": "FnId",
+      "target": "Value::FnRef.0",
+      "adapter": "adapt_value",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_lir::Value::Closure",
+      "kind": "variant",
+      "signature": "tuple",
+      "target": "Value::Closure",
+      "adapter": "adapt_value",
+      "handling": "project",
+      "legacy_scope": "source",
+      "legacy_role": "lower"
+    },
+    {
+      "id": "emela_lir::Value::Closure.0",
+      "kind": "field",
+      "signature": "Box<Closure>",
+      "target": "Value::Closure.0",
+      "adapter": "adapt_value",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "lower"
+    },
+    {
+      "id": "emela_lir::Value::MakeClosure",
+      "kind": "variant",
+      "signature": "named",
+      "target": "Value::MakeClosure",
+      "adapter": "adapt_value",
+      "handling": "reject_residual",
+      "legacy_scope": "input_only",
+      "legacy_role": "reject",
+      "evidence": "heap_input"
+    },
+    {
+      "id": "emela_lir::Value::MakeClosure.function",
+      "kind": "field",
+      "signature": "FnId",
+      "target": "Value::MakeClosure.function",
+      "adapter": "adapt_value",
+      "handling": "reject_residual",
+      "legacy_scope": "schema",
+      "legacy_role": "reject",
+      "evidence": "heap_input"
+    },
+    {
+      "id": "emela_lir::Value::MakeClosure.captures",
+      "kind": "field",
+      "signature": "Vec<VarId>",
+      "target": "Value::MakeClosure.captures",
+      "adapter": "adapt_value",
+      "handling": "reject_residual",
+      "legacy_scope": "schema",
+      "legacy_role": "reject",
+      "evidence": "heap_input"
+    },
+    {
+      "id": "emela_lir::Value::EnvGet",
+      "kind": "variant",
+      "signature": "named",
+      "target": "Value::EnvGet",
+      "adapter": "adapt_value",
+      "handling": "reject_residual",
+      "legacy_scope": "input_only",
+      "legacy_role": "reject",
+      "evidence": "heap_input"
+    },
+    {
+      "id": "emela_lir::Value::EnvGet.env",
+      "kind": "field",
+      "signature": "VarId",
+      "target": "Value::EnvGet.env",
+      "adapter": "adapt_value",
+      "handling": "reject_residual",
+      "legacy_scope": "schema",
+      "legacy_role": "reject",
+      "evidence": "heap_input"
+    },
+    {
+      "id": "emela_lir::Value::EnvGet.index",
+      "kind": "field",
+      "signature": "usize",
+      "target": "Value::EnvGet.index",
+      "adapter": "adapt_value",
+      "handling": "reject_residual",
+      "legacy_scope": "schema",
+      "legacy_role": "reject",
+      "evidence": "heap_input"
+    },
+    {
+      "id": "emela_lir::Value::EvLookup",
+      "kind": "variant",
+      "signature": "named",
+      "target": "Value::EvLookup",
+      "adapter": "adapt_value",
+      "handling": "project",
+      "legacy_scope": "source",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_lir::Value::EvLookup.ev",
+      "kind": "field",
+      "signature": "VarId",
+      "target": "Value::EvLookup.ev",
+      "adapter": "adapt_value",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_lir::Value::EvLookup.effect",
+      "kind": "field",
+      "signature": "EffectId",
+      "target": "Value::EvLookup.effect",
+      "adapter": "adapt_value",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_lir::Value::EvExtend",
+      "kind": "variant",
+      "signature": "named",
+      "target": "Value::EvExtend",
+      "adapter": "adapt_value",
+      "handling": "project",
+      "legacy_scope": "source",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_lir::Value::EvExtend.base",
+      "kind": "field",
+      "signature": "Option<VarId>",
+      "target": "Value::EvExtend.base",
+      "adapter": "adapt_value",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_lir::Value::EvExtend.bindings",
+      "kind": "field",
+      "signature": "Vec<(EffectId,VarId)>",
+      "target": "Value::EvExtend.bindings",
+      "adapter": "adapt_value",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_lir::Value::Handler",
+      "kind": "variant",
+      "signature": "named",
+      "target": "Value::Handler",
+      "adapter": "adapt_value",
+      "handling": "project",
+      "legacy_scope": "source",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_lir::Value::Handler.name",
+      "kind": "field",
+      "signature": "String",
+      "target": "Value::Handler.name",
+      "adapter": "adapt_value",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_lir::Value::Handler.effect",
+      "kind": "field",
+      "signature": "EffectId",
+      "target": "Value::Handler.effect",
+      "adapter": "adapt_value",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_lir::Value::Handler.ops",
+      "kind": "field",
+      "signature": "Vec<VarId>",
+      "target": "Value::Handler.ops",
+      "adapter": "adapt_value",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_lir::Value::Fiber",
+      "kind": "variant",
+      "signature": "named",
+      "target": "Value::Fiber",
+      "adapter": "adapt_value",
+      "handling": "project",
+      "legacy_scope": "source",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_lir::Value::Fiber.op",
+      "kind": "field",
+      "signature": "FiberOp",
+      "target": "Value::Fiber.op",
+      "adapter": "adapt_value",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_lir::Value::Fiber.args",
+      "kind": "field",
+      "signature": "Vec<Operand>",
+      "target": "Value::Fiber.args",
+      "adapter": "adapt_value",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_lir::Value::Fiber.on_fail",
+      "kind": "field",
+      "signature": "Option<OnFail>",
+      "target": "Value::Fiber.on_fail",
+      "adapter": "adapt_value",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_lir::Value::IsError",
+      "kind": "variant",
+      "signature": "named",
+      "target": "Value::IsError",
+      "adapter": "adapt_value",
+      "handling": "project",
+      "legacy_scope": "source",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_lir::Value::IsError.error",
+      "kind": "field",
+      "signature": "VarId",
+      "target": "Value::IsError.error",
+      "adapter": "adapt_value",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_lir::Value::IsError.enum_id",
+      "kind": "field",
+      "signature": "EnumId",
+      "target": "Value::IsError.enum_id",
+      "adapter": "adapt_value",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_lir::Value::AsError",
+      "kind": "variant",
+      "signature": "named",
+      "target": "Value::AsError",
+      "adapter": "adapt_value",
+      "handling": "project",
+      "legacy_scope": "source",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_lir::Value::AsError.error",
+      "kind": "field",
+      "signature": "VarId",
+      "target": "Value::AsError.error",
+      "adapter": "adapt_value",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_lir::Value::AsError.enum_id",
+      "kind": "field",
+      "signature": "EnumId",
+      "target": "Value::AsError.enum_id",
+      "adapter": "adapt_value",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_lir::Value::Runtime",
+      "kind": "variant",
+      "signature": "named",
+      "target": "Value::Runtime",
+      "adapter": "adapt_value",
+      "handling": "project",
+      "legacy_scope": "source",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_lir::Value::Runtime.op",
+      "kind": "field",
+      "signature": "RuntimeOp",
+      "target": "Value::Runtime.op",
+      "adapter": "adapt_value",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_lir::Value::Runtime.args",
+      "kind": "field",
+      "signature": "Vec<Operand>",
+      "target": "Value::Runtime.args",
+      "adapter": "adapt_value",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_lir::Value::Coerce",
+      "kind": "variant",
+      "signature": "tuple",
+      "target": "Value::Coerce",
+      "adapter": "adapt_value",
+      "handling": "project",
+      "legacy_scope": "source",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_lir::Value::Coerce.0",
+      "kind": "field",
+      "signature": "VarId",
+      "target": "Value::Coerce.0",
+      "adapter": "adapt_value",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_lir::RuntimeOp",
+      "kind": "enum",
+      "signature": "",
+      "target": "RuntimeOp",
+      "adapter": "adapt_runtime_op",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "schema"
+    },
+    {
+      "id": "emela_lir::RuntimeOp::ShowString",
+      "kind": "variant",
+      "signature": "unit",
+      "target": "RuntimeOp::ShowString",
+      "adapter": "adapt_runtime_op",
+      "handling": "project",
+      "legacy_scope": "source",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_lir::RuntimeOp::Concat",
+      "kind": "variant",
+      "signature": "unit",
+      "target": "RuntimeOp::Concat",
+      "adapter": "adapt_runtime_op",
+      "handling": "project",
+      "added_since": "v0.27.0",
+      "evidence": "concat"
+    },
+    {
+      "id": "emela_lir::RuntimeOp::DebugPrint",
+      "kind": "variant",
+      "signature": "unit",
+      "target": "RuntimeOp::DebugPrint",
+      "adapter": "adapt_runtime_op",
+      "handling": "project",
+      "legacy_scope": "source",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_lir::RuntimeOp::Retire",
+      "kind": "variant",
+      "signature": "unit",
+      "target": "RuntimeOp::Retire",
+      "adapter": "adapt_runtime_op",
+      "handling": "project",
+      "legacy_scope": "source",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_lir::RuntimeOp::Defect",
+      "kind": "variant",
+      "signature": "unit",
+      "target": "RuntimeOp::Defect",
+      "adapter": "adapt_runtime_op",
+      "handling": "reject_residual",
+      "legacy_scope": "input_only",
+      "legacy_role": "reject",
+      "evidence": "heap_runtime"
+    },
+    {
+      "id": "emela_lir::RuntimeOp::DefectAt",
+      "kind": "variant",
+      "signature": "unit",
+      "target": "RuntimeOp::DefectAt",
+      "adapter": "adapt_runtime_op",
+      "handling": "reject_residual",
+      "legacy_scope": "input_only",
+      "legacy_role": "reject",
+      "evidence": "heap_runtime"
+    },
+    {
+      "id": "emela_lir::RuntimeOp::DefectTake",
+      "kind": "variant",
+      "signature": "unit",
+      "target": "RuntimeOp::DefectTake",
+      "adapter": "adapt_runtime_op",
+      "handling": "reject_residual",
+      "legacy_scope": "input_only",
+      "legacy_role": "reject",
+      "evidence": "heap_runtime"
+    },
+    {
+      "id": "emela_lir::RuntimeOp::DefectResume",
+      "kind": "variant",
+      "signature": "unit",
+      "target": "RuntimeOp::DefectResume",
+      "adapter": "adapt_runtime_op",
+      "handling": "reject_residual",
+      "legacy_scope": "input_only",
+      "legacy_role": "reject",
+      "evidence": "heap_runtime"
+    },
+    {
+      "id": "emela_lir::RuntimeOp::Hold",
+      "kind": "variant",
+      "signature": "unit",
+      "target": "RuntimeOp::Hold",
+      "adapter": "adapt_runtime_op",
+      "handling": "project",
+      "legacy_scope": "source",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_lir::RuntimeOp::Unhold",
+      "kind": "variant",
+      "signature": "unit",
+      "target": "RuntimeOp::Unhold",
+      "adapter": "adapt_runtime_op",
+      "handling": "project",
+      "legacy_scope": "source",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_lir::RuntimeOp::Yield",
+      "kind": "variant",
+      "signature": "unit",
+      "target": "RuntimeOp::Yield",
+      "adapter": "adapt_runtime_op",
+      "handling": "reject_residual",
+      "legacy_scope": "input_only",
+      "legacy_role": "reject",
+      "evidence": "heap_runtime"
+    },
+    {
+      "id": "emela_lir::RuntimeOp::YieldPerform",
+      "kind": "variant",
+      "signature": "unit",
+      "target": "RuntimeOp::YieldPerform",
+      "adapter": "adapt_runtime_op",
+      "handling": "reject_residual",
+      "legacy_scope": "input_only",
+      "legacy_role": "reject",
+      "evidence": "heap_runtime"
+    },
+    {
+      "id": "emela_lir::Closure",
+      "kind": "struct",
+      "signature": "named",
+      "target": "Closure",
+      "adapter": "adapt_closure",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "schema"
+    },
+    {
+      "id": "emela_lir::Closure.params",
+      "kind": "field",
+      "signature": "Vec<VarId>",
+      "target": "Closure.params",
+      "adapter": "adapt_closure",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "schema"
+    },
+    {
+      "id": "emela_lir::Closure.captures",
+      "kind": "field",
+      "signature": "Vec<VarId>",
+      "target": "Closure.captures",
+      "adapter": "adapt_closure",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "schema"
+    },
+    {
+      "id": "emela_lir::Closure.body",
+      "kind": "field",
+      "signature": "SeqId",
+      "target": "Closure.body",
+      "adapter": "adapt_closure",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "schema"
+    },
+    {
+      "id": "emela_lir::Closure.suspends",
+      "kind": "field",
+      "signature": "bool",
+      "target": "Closure.suspends",
+      "adapter": "adapt_closure",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "schema"
+    },
+    {
+      "id": "emela_lir::Callee",
+      "kind": "enum",
+      "signature": "",
+      "target": "Callee",
+      "adapter": "adapt_callee",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "schema"
+    },
+    {
+      "id": "emela_lir::Callee::Direct",
+      "kind": "variant",
+      "signature": "tuple",
+      "target": "Callee::Direct",
+      "adapter": "adapt_callee",
+      "handling": "project",
+      "legacy_scope": "source",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_lir::Callee::Direct.0",
+      "kind": "field",
+      "signature": "FnId",
+      "target": "Callee::Direct.0",
+      "adapter": "adapt_callee",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_lir::Callee::Indirect",
+      "kind": "variant",
+      "signature": "tuple",
+      "target": "Callee::Indirect",
+      "adapter": "adapt_callee",
+      "handling": "project",
+      "legacy_scope": "source",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_lir::Callee::Indirect.0",
+      "kind": "field",
+      "signature": "VarId",
+      "target": "Callee::Indirect.0",
+      "adapter": "adapt_callee",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_lir::Callee::Op",
+      "kind": "variant",
+      "signature": "named",
+      "target": "Callee::Op",
+      "adapter": "adapt_callee",
+      "handling": "project",
+      "legacy_scope": "source",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_lir::Callee::Op.handler",
+      "kind": "field",
+      "signature": "VarId",
+      "target": "Callee::Op.handler",
+      "adapter": "adapt_callee",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_lir::Callee::Op.effect",
+      "kind": "field",
+      "signature": "EffectId",
+      "target": "Callee::Op.effect",
+      "adapter": "adapt_callee",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_lir::Callee::Op.op",
+      "kind": "field",
+      "signature": "usize",
+      "target": "Callee::Op.op",
+      "adapter": "adapt_callee",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_lir::OnFail",
+      "kind": "enum",
+      "signature": "",
+      "target": "OnFail",
+      "adapter": "adapt_on_fail",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "schema"
+    },
+    {
+      "id": "emela_lir::OnFail::Break",
+      "kind": "variant",
+      "signature": "tuple",
+      "target": "OnFail::Break",
+      "adapter": "adapt_on_fail",
+      "handling": "project",
+      "legacy_scope": "source",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_lir::OnFail::Break.0",
+      "kind": "field",
+      "signature": "LabelId",
+      "target": "OnFail::Break.0",
+      "adapter": "adapt_on_fail",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_lir::OnFail::Propagate",
+      "kind": "variant",
+      "signature": "unit",
+      "target": "OnFail::Propagate",
+      "adapter": "adapt_on_fail",
+      "handling": "project",
+      "legacy_scope": "source",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_lir::OnFail::Handle",
+      "kind": "variant",
+      "signature": "named",
+      "target": "OnFail::Handle",
+      "adapter": "adapt_on_fail",
+      "handling": "normalize_raw",
+      "legacy_scope": "ir_only",
+      "legacy_role": "reject",
+      "evidence": "raw_handler"
+    },
+    {
+      "id": "emela_lir::OnFail::Handle.error",
+      "kind": "field",
+      "signature": "VarId",
+      "target": "OnFail::Handle.error",
+      "adapter": "adapt_on_fail",
+      "handling": "normalize_raw",
+      "legacy_scope": "schema",
+      "legacy_role": "reject",
+      "evidence": "raw_handler"
+    },
+    {
+      "id": "emela_lir::OnFail::Handle.body",
+      "kind": "field",
+      "signature": "SeqId",
+      "target": "OnFail::Handle.body",
+      "adapter": "adapt_on_fail",
+      "handling": "normalize_raw",
+      "legacy_scope": "schema",
+      "legacy_role": "reject",
+      "evidence": "raw_handler"
+    },
+    {
+      "id": "emela_lir::PrimOp",
+      "kind": "enum",
+      "signature": "",
+      "target": "PrimOp",
+      "adapter": "adapt_prim_op",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "schema"
+    },
+    {
+      "id": "emela_lir::PrimOp::Add",
+      "kind": "variant",
+      "signature": "unit",
+      "target": "PrimOp::Add",
+      "adapter": "adapt_prim_op",
+      "handling": "project",
+      "legacy_scope": "source",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_lir::PrimOp::Sub",
+      "kind": "variant",
+      "signature": "unit",
+      "target": "PrimOp::Sub",
+      "adapter": "adapt_prim_op",
+      "handling": "project",
+      "legacy_scope": "source",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_lir::PrimOp::Mul",
+      "kind": "variant",
+      "signature": "unit",
+      "target": "PrimOp::Mul",
+      "adapter": "adapt_prim_op",
+      "handling": "project",
+      "legacy_scope": "source",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_lir::PrimOp::Div",
+      "kind": "variant",
+      "signature": "unit",
+      "target": "PrimOp::Div",
+      "adapter": "adapt_prim_op",
+      "handling": "project",
+      "legacy_scope": "source",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_lir::PrimOp::Rem",
+      "kind": "variant",
+      "signature": "unit",
+      "target": "PrimOp::Rem",
+      "adapter": "adapt_prim_op",
+      "handling": "project",
+      "legacy_scope": "source",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_lir::PrimOp::Neg",
+      "kind": "variant",
+      "signature": "unit",
+      "target": "PrimOp::Neg",
+      "adapter": "adapt_prim_op",
+      "handling": "project",
+      "legacy_scope": "source",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_lir::PrimOp::Not",
+      "kind": "variant",
+      "signature": "unit",
+      "target": "PrimOp::Not",
+      "adapter": "adapt_prim_op",
+      "handling": "project",
+      "legacy_scope": "source",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_lir::PrimOp::Eq",
+      "kind": "variant",
+      "signature": "unit",
+      "target": "PrimOp::Eq",
+      "adapter": "adapt_prim_op",
+      "handling": "project",
+      "legacy_scope": "source",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_lir::PrimOp::Ne",
+      "kind": "variant",
+      "signature": "unit",
+      "target": "PrimOp::Ne",
+      "adapter": "adapt_prim_op",
+      "handling": "project",
+      "legacy_scope": "source",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_lir::PrimOp::Lt",
+      "kind": "variant",
+      "signature": "unit",
+      "target": "PrimOp::Lt",
+      "adapter": "adapt_prim_op",
+      "handling": "project",
+      "legacy_scope": "source",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_lir::PrimOp::Le",
+      "kind": "variant",
+      "signature": "unit",
+      "target": "PrimOp::Le",
+      "adapter": "adapt_prim_op",
+      "handling": "project",
+      "legacy_scope": "source",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_lir::PrimOp::Gt",
+      "kind": "variant",
+      "signature": "unit",
+      "target": "PrimOp::Gt",
+      "adapter": "adapt_prim_op",
+      "handling": "project",
+      "legacy_scope": "source",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_lir::PrimOp::Ge",
+      "kind": "variant",
+      "signature": "unit",
+      "target": "PrimOp::Ge",
+      "adapter": "adapt_prim_op",
+      "handling": "project",
+      "legacy_scope": "source",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_lir::PrimTy",
+      "kind": "enum",
+      "signature": "",
+      "target": "PrimTy",
+      "adapter": "adapt_prim_ty",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "schema"
+    },
+    {
+      "id": "emela_lir::PrimTy::I32",
+      "kind": "variant",
+      "signature": "unit",
+      "target": "PrimTy::I32",
+      "adapter": "adapt_prim_ty",
+      "handling": "project",
+      "legacy_scope": "source",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_lir::PrimTy::I64",
+      "kind": "variant",
+      "signature": "unit",
+      "target": "PrimTy::I64",
+      "adapter": "adapt_prim_ty",
+      "handling": "project",
+      "legacy_scope": "source",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_lir::PrimTy::F64",
+      "kind": "variant",
+      "signature": "unit",
+      "target": "PrimTy::F64",
+      "adapter": "adapt_prim_ty",
+      "handling": "project",
+      "legacy_scope": "source",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_lir::PrimTy::String",
+      "kind": "variant",
+      "signature": "unit",
+      "target": "PrimTy::String",
+      "adapter": "adapt_prim_ty",
+      "handling": "project",
+      "legacy_scope": "source",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_lir::Repr",
+      "kind": "enum",
+      "signature": "",
+      "target": "Repr",
+      "adapter": "adapt_repr",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "schema"
+    },
+    {
+      "id": "emela_lir::Repr::I32",
+      "kind": "variant",
+      "signature": "unit",
+      "target": "Repr::I32",
+      "adapter": "adapt_repr",
+      "handling": "project",
+      "legacy_scope": "source",
+      "legacy_role": "metadata"
+    },
+    {
+      "id": "emela_lir::Repr::I64",
+      "kind": "variant",
+      "signature": "unit",
+      "target": "Repr::I64",
+      "adapter": "adapt_repr",
+      "handling": "project",
+      "legacy_scope": "source",
+      "legacy_role": "metadata"
+    },
+    {
+      "id": "emela_lir::Repr::F64",
+      "kind": "variant",
+      "signature": "unit",
+      "target": "Repr::F64",
+      "adapter": "adapt_repr",
+      "handling": "project",
+      "legacy_scope": "source",
+      "legacy_role": "metadata"
+    },
+    {
+      "id": "emela_lir::Repr::Ref",
+      "kind": "variant",
+      "signature": "unit",
+      "target": "Repr::Ref",
+      "adapter": "adapt_repr",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "metadata"
+    },
+    {
+      "id": "emela_lir::Repr::Void",
+      "kind": "variant",
+      "signature": "unit",
+      "target": "Repr::Void",
+      "adapter": "adapt_repr",
+      "handling": "project",
+      "legacy_scope": "source",
+      "legacy_role": "metadata"
+    },
+    {
+      "id": "emela_core::Builtin",
+      "kind": "enum",
+      "signature": "",
+      "target": "Builtin",
+      "adapter": "adapt_builtin",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "schema"
+    },
+    {
+      "id": "emela_core::Builtin::StringLength",
+      "kind": "variant",
+      "signature": "unit",
+      "target": "Builtin::StringLength",
+      "adapter": "adapt_builtin",
+      "handling": "project",
+      "legacy_scope": "source",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_core::Builtin::StringByteSize",
+      "kind": "variant",
+      "signature": "unit",
+      "target": "Builtin::StringByteSize",
+      "adapter": "adapt_builtin",
+      "handling": "project",
+      "legacy_scope": "source",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_core::Builtin::StringAppend",
+      "kind": "variant",
+      "signature": "unit",
+      "target": "Builtin::StringAppend",
+      "adapter": "adapt_builtin",
+      "handling": "project",
+      "legacy_scope": "source",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_core::Builtin::StringContains",
+      "kind": "variant",
+      "signature": "unit",
+      "target": "Builtin::StringContains",
+      "adapter": "adapt_builtin",
+      "handling": "project",
+      "legacy_scope": "source",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_core::Builtin::StringStartsWith",
+      "kind": "variant",
+      "signature": "unit",
+      "target": "Builtin::StringStartsWith",
+      "adapter": "adapt_builtin",
+      "handling": "project",
+      "legacy_scope": "source",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_core::Builtin::StringEndsWith",
+      "kind": "variant",
+      "signature": "unit",
+      "target": "Builtin::StringEndsWith",
+      "adapter": "adapt_builtin",
+      "handling": "project",
+      "legacy_scope": "source",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_core::Builtin::StringSplit",
+      "kind": "variant",
+      "signature": "unit",
+      "target": "Builtin::StringSplit",
+      "adapter": "adapt_builtin",
+      "handling": "project",
+      "legacy_scope": "source",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_core::Builtin::StringChars",
+      "kind": "variant",
+      "signature": "unit",
+      "target": "Builtin::StringChars",
+      "adapter": "adapt_builtin",
+      "handling": "project",
+      "legacy_scope": "source",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_core::Builtin::StringJoin",
+      "kind": "variant",
+      "signature": "unit",
+      "target": "Builtin::StringJoin",
+      "adapter": "adapt_builtin",
+      "handling": "project",
+      "legacy_scope": "source",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_core::Builtin::StringTrim",
+      "kind": "variant",
+      "signature": "unit",
+      "target": "Builtin::StringTrim",
+      "adapter": "adapt_builtin",
+      "handling": "project",
+      "legacy_scope": "source",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_core::Builtin::StringCodePoints",
+      "kind": "variant",
+      "signature": "unit",
+      "target": "Builtin::StringCodePoints",
+      "adapter": "adapt_builtin",
+      "handling": "project",
+      "legacy_scope": "source",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_core::Builtin::StringFromCodePoint",
+      "kind": "variant",
+      "signature": "unit",
+      "target": "Builtin::StringFromCodePoint",
+      "adapter": "adapt_builtin",
+      "handling": "project",
+      "legacy_scope": "source",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_core::Builtin::StringAsciiLower",
+      "kind": "variant",
+      "signature": "unit",
+      "target": "Builtin::StringAsciiLower",
+      "adapter": "adapt_builtin",
+      "handling": "project",
+      "added_since": "v0.27.0",
+      "evidence": "ascii"
+    },
+    {
+      "id": "emela_core::Builtin::StringAsciiUpper",
+      "kind": "variant",
+      "signature": "unit",
+      "target": "Builtin::StringAsciiUpper",
+      "adapter": "adapt_builtin",
+      "handling": "project",
+      "added_since": "v0.27.0",
+      "evidence": "ascii"
+    },
+    {
+      "id": "emela_core::Builtin::ShowNested",
+      "kind": "variant",
+      "signature": "unit",
+      "target": "Builtin::ShowNested",
+      "adapter": "adapt_builtin",
+      "handling": "reject_residual",
+      "legacy_scope": "source",
+      "legacy_role": "reject",
+      "evidence": "source_builtin"
+    },
+    {
+      "id": "emela_core::Builtin::IntToString",
+      "kind": "variant",
+      "signature": "unit",
+      "target": "Builtin::IntToString",
+      "adapter": "adapt_builtin",
+      "handling": "project",
+      "legacy_scope": "source",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_core::Builtin::IntParse",
+      "kind": "variant",
+      "signature": "unit",
+      "target": "Builtin::IntParse",
+      "adapter": "adapt_builtin",
+      "handling": "project",
+      "legacy_scope": "source",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_core::Builtin::IntCheckedAdd",
+      "kind": "variant",
+      "signature": "unit",
+      "target": "Builtin::IntCheckedAdd",
+      "adapter": "adapt_builtin",
+      "handling": "project",
+      "legacy_scope": "source",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_core::Builtin::IntBitAnd",
+      "kind": "variant",
+      "signature": "unit",
+      "target": "Builtin::IntBitAnd",
+      "adapter": "adapt_builtin",
+      "handling": "project",
+      "legacy_scope": "source",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_core::Builtin::IntBitOr",
+      "kind": "variant",
+      "signature": "unit",
+      "target": "Builtin::IntBitOr",
+      "adapter": "adapt_builtin",
+      "handling": "project",
+      "legacy_scope": "source",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_core::Builtin::IntBitXor",
+      "kind": "variant",
+      "signature": "unit",
+      "target": "Builtin::IntBitXor",
+      "adapter": "adapt_builtin",
+      "handling": "project",
+      "legacy_scope": "source",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_core::Builtin::IntBitNot",
+      "kind": "variant",
+      "signature": "unit",
+      "target": "Builtin::IntBitNot",
+      "adapter": "adapt_builtin",
+      "handling": "project",
+      "legacy_scope": "source",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_core::Builtin::IntShiftLeft",
+      "kind": "variant",
+      "signature": "unit",
+      "target": "Builtin::IntShiftLeft",
+      "adapter": "adapt_builtin",
+      "handling": "project",
+      "legacy_scope": "source",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_core::Builtin::IntShiftRight",
+      "kind": "variant",
+      "signature": "unit",
+      "target": "Builtin::IntShiftRight",
+      "adapter": "adapt_builtin",
+      "handling": "project",
+      "legacy_scope": "source",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_core::Builtin::IntShiftRightUnsigned",
+      "kind": "variant",
+      "signature": "unit",
+      "target": "Builtin::IntShiftRightUnsigned",
+      "adapter": "adapt_builtin",
+      "handling": "project",
+      "legacy_scope": "source",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_core::Builtin::Int64FromInt",
+      "kind": "variant",
+      "signature": "unit",
+      "target": "Builtin::Int64FromInt",
+      "adapter": "adapt_builtin",
+      "handling": "project",
+      "legacy_scope": "source",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_core::Builtin::Int64ToString",
+      "kind": "variant",
+      "signature": "unit",
+      "target": "Builtin::Int64ToString",
+      "adapter": "adapt_builtin",
+      "handling": "project",
+      "legacy_scope": "source",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_core::Builtin::Int64ToInt",
+      "kind": "variant",
+      "signature": "unit",
+      "target": "Builtin::Int64ToInt",
+      "adapter": "adapt_builtin",
+      "handling": "project",
+      "legacy_scope": "source",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_core::Builtin::Int64BitAnd",
+      "kind": "variant",
+      "signature": "unit",
+      "target": "Builtin::Int64BitAnd",
+      "adapter": "adapt_builtin",
+      "handling": "project",
+      "legacy_scope": "source",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_core::Builtin::Int64BitOr",
+      "kind": "variant",
+      "signature": "unit",
+      "target": "Builtin::Int64BitOr",
+      "adapter": "adapt_builtin",
+      "handling": "project",
+      "legacy_scope": "source",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_core::Builtin::Int64BitXor",
+      "kind": "variant",
+      "signature": "unit",
+      "target": "Builtin::Int64BitXor",
+      "adapter": "adapt_builtin",
+      "handling": "project",
+      "legacy_scope": "source",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_core::Builtin::Int64BitNot",
+      "kind": "variant",
+      "signature": "unit",
+      "target": "Builtin::Int64BitNot",
+      "adapter": "adapt_builtin",
+      "handling": "project",
+      "legacy_scope": "source",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_core::Builtin::Int64ShiftLeft",
+      "kind": "variant",
+      "signature": "unit",
+      "target": "Builtin::Int64ShiftLeft",
+      "adapter": "adapt_builtin",
+      "handling": "project",
+      "legacy_scope": "source",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_core::Builtin::Int64ShiftRight",
+      "kind": "variant",
+      "signature": "unit",
+      "target": "Builtin::Int64ShiftRight",
+      "adapter": "adapt_builtin",
+      "handling": "project",
+      "legacy_scope": "source",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_core::Builtin::Int64ShiftRightUnsigned",
+      "kind": "variant",
+      "signature": "unit",
+      "target": "Builtin::Int64ShiftRightUnsigned",
+      "adapter": "adapt_builtin",
+      "handling": "project",
+      "legacy_scope": "source",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_core::Builtin::FloatToString",
+      "kind": "variant",
+      "signature": "unit",
+      "target": "Builtin::FloatToString",
+      "adapter": "adapt_builtin",
+      "handling": "project",
+      "legacy_scope": "source",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_core::Builtin::FloatFromInt",
+      "kind": "variant",
+      "signature": "unit",
+      "target": "Builtin::FloatFromInt",
+      "adapter": "adapt_builtin",
+      "handling": "project",
+      "legacy_scope": "source",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_core::Builtin::FloatParse",
+      "kind": "variant",
+      "signature": "unit",
+      "target": "Builtin::FloatParse",
+      "adapter": "adapt_builtin",
+      "handling": "project",
+      "legacy_scope": "source",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_core::Builtin::FloatFloor",
+      "kind": "variant",
+      "signature": "unit",
+      "target": "Builtin::FloatFloor",
+      "adapter": "adapt_builtin",
+      "handling": "project",
+      "legacy_scope": "source",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_core::Builtin::FloatCeil",
+      "kind": "variant",
+      "signature": "unit",
+      "target": "Builtin::FloatCeil",
+      "adapter": "adapt_builtin",
+      "handling": "project",
+      "legacy_scope": "source",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_core::Builtin::FloatRound",
+      "kind": "variant",
+      "signature": "unit",
+      "target": "Builtin::FloatRound",
+      "adapter": "adapt_builtin",
+      "handling": "project",
+      "legacy_scope": "source",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_core::Builtin::FloatTruncate",
+      "kind": "variant",
+      "signature": "unit",
+      "target": "Builtin::FloatTruncate",
+      "adapter": "adapt_builtin",
+      "handling": "project",
+      "legacy_scope": "source",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_core::Builtin::BytesFromList",
+      "kind": "variant",
+      "signature": "unit",
+      "target": "Builtin::BytesFromList",
+      "adapter": "adapt_builtin",
+      "handling": "project",
+      "legacy_scope": "source",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_core::Builtin::BytesToList",
+      "kind": "variant",
+      "signature": "unit",
+      "target": "Builtin::BytesToList",
+      "adapter": "adapt_builtin",
+      "handling": "project",
+      "legacy_scope": "source",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_core::Builtin::BytesSize",
+      "kind": "variant",
+      "signature": "unit",
+      "target": "Builtin::BytesSize",
+      "adapter": "adapt_builtin",
+      "handling": "project",
+      "legacy_scope": "source",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_core::Builtin::BytesGet",
+      "kind": "variant",
+      "signature": "unit",
+      "target": "Builtin::BytesGet",
+      "adapter": "adapt_builtin",
+      "handling": "project",
+      "legacy_scope": "source",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_core::Builtin::BytesSlice",
+      "kind": "variant",
+      "signature": "unit",
+      "target": "Builtin::BytesSlice",
+      "adapter": "adapt_builtin",
+      "handling": "project",
+      "legacy_scope": "source",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_core::Builtin::BytesConcat",
+      "kind": "variant",
+      "signature": "unit",
+      "target": "Builtin::BytesConcat",
+      "adapter": "adapt_builtin",
+      "handling": "project",
+      "legacy_scope": "source",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_core::Builtin::BytesEncodeUtf8",
+      "kind": "variant",
+      "signature": "unit",
+      "target": "Builtin::BytesEncodeUtf8",
+      "adapter": "adapt_builtin",
+      "handling": "project",
+      "legacy_scope": "source",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_core::Builtin::BytesDecodeValidUtf8",
+      "kind": "variant",
+      "signature": "unit",
+      "target": "Builtin::BytesDecodeValidUtf8",
+      "adapter": "adapt_builtin",
+      "handling": "project",
+      "legacy_scope": "source",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_core::Builtin::ArrayFromList",
+      "kind": "variant",
+      "signature": "unit",
+      "target": "Builtin::ArrayFromList",
+      "adapter": "adapt_builtin",
+      "handling": "project",
+      "added_since": "legacy",
+      "evidence": "array"
+    },
+    {
+      "id": "emela_core::Builtin::ArrayToList",
+      "kind": "variant",
+      "signature": "unit",
+      "target": "Builtin::ArrayToList",
+      "adapter": "adapt_builtin",
+      "handling": "project",
+      "added_since": "legacy",
+      "evidence": "array"
+    },
+    {
+      "id": "emela_core::Builtin::ArraySize",
+      "kind": "variant",
+      "signature": "unit",
+      "target": "Builtin::ArraySize",
+      "adapter": "adapt_builtin",
+      "handling": "project",
+      "added_since": "legacy",
+      "evidence": "array"
+    },
+    {
+      "id": "emela_core::Builtin::ArrayGet",
+      "kind": "variant",
+      "signature": "unit",
+      "target": "Builtin::ArrayGet",
+      "adapter": "adapt_builtin",
+      "handling": "project",
+      "added_since": "legacy",
+      "evidence": "array"
+    },
+    {
+      "id": "emela_core::Builtin::ArraySet",
+      "kind": "variant",
+      "signature": "unit",
+      "target": "Builtin::ArraySet",
+      "adapter": "adapt_builtin",
+      "handling": "project",
+      "added_since": "legacy",
+      "evidence": "array"
+    },
+    {
+      "id": "emela_core::Builtin::ArraySlice",
+      "kind": "variant",
+      "signature": "unit",
+      "target": "Builtin::ArraySlice",
+      "adapter": "adapt_builtin",
+      "handling": "project",
+      "added_since": "legacy",
+      "evidence": "array"
+    },
+    {
+      "id": "emela_core::Builtin::ArrayConcat",
+      "kind": "variant",
+      "signature": "unit",
+      "target": "Builtin::ArrayConcat",
+      "adapter": "adapt_builtin",
+      "handling": "project",
+      "added_since": "legacy",
+      "evidence": "array"
+    },
+    {
+      "id": "emela_core::Builtin::Panic",
+      "kind": "variant",
+      "signature": "unit",
+      "target": "Builtin::Panic",
+      "adapter": "adapt_builtin",
+      "handling": "reject_residual",
+      "legacy_scope": "source",
+      "legacy_role": "reject",
+      "evidence": "source_builtin"
+    },
+    {
+      "id": "emela_core::Builtin::Todo",
+      "kind": "variant",
+      "signature": "unit",
+      "target": "Builtin::Todo",
+      "adapter": "adapt_builtin",
+      "handling": "reject_residual",
+      "legacy_scope": "source",
+      "legacy_role": "reject",
+      "evidence": "source_builtin"
+    },
+    {
+      "id": "emela_core::Builtin::Dbg",
+      "kind": "variant",
+      "signature": "unit",
+      "target": "Builtin::Dbg",
+      "adapter": "adapt_builtin",
+      "handling": "reject_residual",
+      "legacy_scope": "source",
+      "legacy_role": "reject",
+      "evidence": "source_builtin"
+    },
+    {
+      "id": "emela_core::Builtin::Inspect",
+      "kind": "variant",
+      "signature": "unit",
+      "target": "Builtin::Inspect",
+      "adapter": "adapt_builtin",
+      "handling": "reject_residual",
+      "legacy_scope": "source",
+      "legacy_role": "reject",
+      "evidence": "source_builtin"
+    },
+    {
+      "id": "emela_core::Builtin::CellNew",
+      "kind": "variant",
+      "signature": "unit",
+      "target": "Builtin::CellNew",
+      "adapter": "adapt_builtin",
+      "handling": "project",
+      "legacy_scope": "source",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_core::Builtin::CellGet",
+      "kind": "variant",
+      "signature": "unit",
+      "target": "Builtin::CellGet",
+      "adapter": "adapt_builtin",
+      "handling": "project",
+      "legacy_scope": "source",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_core::Builtin::CellSet",
+      "kind": "variant",
+      "signature": "unit",
+      "target": "Builtin::CellSet",
+      "adapter": "adapt_builtin",
+      "handling": "project",
+      "legacy_scope": "source",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_core::Builtin::ShowString",
+      "kind": "variant",
+      "signature": "unit",
+      "target": "Builtin::ShowString",
+      "adapter": "adapt_builtin",
+      "handling": "reject_residual",
+      "legacy_scope": "source",
+      "legacy_role": "reject",
+      "evidence": "source_builtin"
+    },
+    {
+      "id": "emela_core::Builtin::DebugPrint",
+      "kind": "variant",
+      "signature": "unit",
+      "target": "Builtin::DebugPrint",
+      "adapter": "adapt_builtin",
+      "handling": "reject_residual",
+      "legacy_scope": "source",
+      "legacy_role": "reject",
+      "evidence": "source_builtin"
+    },
+    {
+      "id": "emela_core::Builtin::AssertFail",
+      "kind": "variant",
+      "signature": "unit",
+      "target": "Builtin::AssertFail",
+      "adapter": "adapt_builtin",
+      "handling": "reject_residual",
+      "legacy_scope": "source",
+      "legacy_role": "reject",
+      "evidence": "source_builtin"
+    },
+    {
+      "id": "emela_core::Builtin::ArrayGetOr",
+      "kind": "variant",
+      "signature": "unit",
+      "target": "Builtin::ArrayGetOr",
+      "adapter": "adapt_builtin",
+      "handling": "project",
+      "added_since": "v0.27.0",
+      "evidence": "array_optimized"
+    },
+    {
+      "id": "emela_core::Builtin::ArrayLoadUnchecked",
+      "kind": "variant",
+      "signature": "unit",
+      "target": "Builtin::ArrayLoadUnchecked",
+      "adapter": "adapt_builtin",
+      "handling": "project",
+      "added_since": "v0.27.0",
+      "evidence": "array_optimized"
+    },
+    {
+      "id": "emela_core::Builtin::ArrayMapRange",
+      "kind": "variant",
+      "signature": "unit",
+      "target": "Builtin::ArrayMapRange",
+      "adapter": "adapt_builtin",
+      "handling": "project",
+      "added_since": "v0.27.0",
+      "evidence": "array_optimized"
+    },
+    {
+      "id": "emela_core::External",
+      "kind": "struct",
+      "signature": "named",
+      "target": "External",
+      "adapter": "adapt_external",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "schema"
+    },
+    {
+      "id": "emela_core::External.bindings",
+      "kind": "field",
+      "signature": "Vec<ExternalBinding>",
+      "target": "External.bindings",
+      "adapter": "adapt_external",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "schema"
+    },
+    {
+      "id": "emela_core::ExternalBinding",
+      "kind": "struct",
+      "signature": "named",
+      "target": "ExternalBinding",
+      "adapter": "adapt_external_binding",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "schema"
+    },
+    {
+      "id": "emela_core::ExternalBinding.target",
+      "kind": "field",
+      "signature": "String",
+      "target": "ExternalBinding.target",
+      "adapter": "adapt_external_binding",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "schema"
+    },
+    {
+      "id": "emela_core::ExternalBinding.host",
+      "kind": "field",
+      "signature": "HostRef",
+      "target": "ExternalBinding.host",
+      "adapter": "adapt_external_binding",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "schema"
+    },
+    {
+      "id": "emela_core::HostRef",
+      "kind": "enum",
+      "signature": "",
+      "target": "HostRef",
+      "adapter": "adapt_host_ref",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "schema"
+    },
+    {
+      "id": "emela_core::HostRef::Global",
+      "kind": "variant",
+      "signature": "tuple",
+      "target": "HostRef::Global",
+      "adapter": "adapt_host_ref",
+      "handling": "project",
+      "legacy_scope": "source",
+      "legacy_role": "metadata"
+    },
+    {
+      "id": "emela_core::HostRef::Global.0",
+      "kind": "field",
+      "signature": "String",
+      "target": "HostRef::Global.0",
+      "adapter": "adapt_host_ref",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "metadata"
+    },
+    {
+      "id": "emela_core::HostRef::Import",
+      "kind": "variant",
+      "signature": "named",
+      "target": "HostRef::Import",
+      "adapter": "adapt_host_ref",
+      "handling": "project",
+      "legacy_scope": "ir_only",
+      "legacy_role": "metadata"
+    },
+    {
+      "id": "emela_core::HostRef::Import.module",
+      "kind": "field",
+      "signature": "HostModule",
+      "target": "HostRef::Import.module",
+      "adapter": "adapt_host_ref",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "metadata"
+    },
+    {
+      "id": "emela_core::HostRef::Import.name",
+      "kind": "field",
+      "signature": "String",
+      "target": "HostRef::Import.name",
+      "adapter": "adapt_host_ref",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "metadata"
+    },
+    {
+      "id": "emela_core::HostModule",
+      "kind": "enum",
+      "signature": "",
+      "target": "HostModule",
+      "adapter": "adapt_host_module",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "schema"
+    },
+    {
+      "id": "emela_core::HostModule::Named",
+      "kind": "variant",
+      "signature": "tuple",
+      "target": "HostModule::Named",
+      "adapter": "adapt_host_module",
+      "handling": "project",
+      "legacy_scope": "ir_only",
+      "legacy_role": "metadata"
+    },
+    {
+      "id": "emela_core::HostModule::Named.0",
+      "kind": "field",
+      "signature": "String",
+      "target": "HostModule::Named.0",
+      "adapter": "adapt_host_module",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "metadata"
+    },
+    {
+      "id": "emela_core::HostModule::File",
+      "kind": "variant",
+      "signature": "tuple",
+      "target": "HostModule::File",
+      "adapter": "adapt_host_module",
+      "handling": "project",
+      "legacy_scope": "ir_only",
+      "legacy_role": "metadata"
+    },
+    {
+      "id": "emela_core::HostModule::File.0",
+      "kind": "field",
+      "signature": "String",
+      "target": "HostModule::File.0",
+      "adapter": "adapt_host_module",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "metadata"
+    },
+    {
+      "id": "emela_core::HostModule::Bundled",
+      "kind": "variant",
+      "signature": "tuple",
+      "target": "HostModule::Bundled",
+      "adapter": "adapt_host_module",
+      "handling": "project",
+      "legacy_scope": "ir_only",
+      "legacy_role": "metadata"
+    },
+    {
+      "id": "emela_core::HostModule::Bundled.0",
+      "kind": "field",
+      "signature": "String",
+      "target": "HostModule::Bundled.0",
+      "adapter": "adapt_host_module",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "metadata"
+    },
+    {
+      "id": "emela_core::EffectDef",
+      "kind": "struct",
+      "signature": "named",
+      "target": "EffectDef",
+      "adapter": "adapt_effect_def",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "schema"
+    },
+    {
+      "id": "emela_core::EffectDef.name",
+      "kind": "field",
+      "signature": "String",
+      "target": "EffectDef.name",
+      "adapter": "adapt_effect_def",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "schema"
+    },
+    {
+      "id": "emela_core::EffectDef.decl",
+      "kind": "field",
+      "signature": "String",
+      "target": "EffectDef.decl",
+      "adapter": "adapt_effect_def",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "schema"
+    },
+    {
+      "id": "emela_core::EffectDef.args",
+      "kind": "field",
+      "signature": "Vec<TypeId>",
+      "target": "EffectDef.args",
+      "adapter": "adapt_effect_def",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "schema"
+    },
+    {
+      "id": "emela_core::EffectDef.ops",
+      "kind": "field",
+      "signature": "Vec<OpDef>",
+      "target": "EffectDef.ops",
+      "adapter": "adapt_effect_def",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "schema"
+    },
+    {
+      "id": "emela_core::EffectDef.label_of",
+      "kind": "field",
+      "signature": "Option<EffectId>",
+      "target": "EffectDef.label_of",
+      "adapter": "adapt_effect_def",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "schema"
+    },
+    {
+      "id": "emela_core::EffectDef.display",
+      "kind": "field",
+      "signature": "Option<&'static str>",
+      "target": "EffectDef.display",
+      "adapter": "adapt_effect_def",
+      "handling": "project",
+      "target_signature": "Option<String>",
+      "added_since": "v0.27.0",
+      "evidence": "effect_metadata"
+    },
+    {
+      "id": "emela_core::OpDef",
+      "kind": "struct",
+      "signature": "named",
+      "target": "OpDef",
+      "adapter": "adapt_op_def",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "schema"
+    },
+    {
+      "id": "emela_core::OpDef.name",
+      "kind": "field",
+      "signature": "String",
+      "target": "OpDef.name",
+      "adapter": "adapt_op_def",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "schema"
+    },
+    {
+      "id": "emela_core::OpDef.suspend",
+      "kind": "field",
+      "signature": "bool",
+      "target": "OpDef.suspend",
+      "adapter": "adapt_op_def",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "schema"
+    },
+    {
+      "id": "emela_core::OpDef.type_params",
+      "kind": "field",
+      "signature": "usize",
+      "target": "OpDef.type_params",
+      "adapter": "adapt_op_def",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "schema"
+    },
+    {
+      "id": "emela_core::OpDef.params",
+      "kind": "field",
+      "signature": "Vec<TypeId>",
+      "target": "OpDef.params",
+      "adapter": "adapt_op_def",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "schema"
+    },
+    {
+      "id": "emela_core::OpDef.ret",
+      "kind": "field",
+      "signature": "TypeId",
+      "target": "OpDef.ret",
+      "adapter": "adapt_op_def",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "schema"
+    },
+    {
+      "id": "emela_core::OpDef.fails",
+      "kind": "field",
+      "signature": "bool",
+      "target": "OpDef.fails",
+      "adapter": "adapt_op_def",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "schema"
+    },
+    {
+      "id": "emela_core::EnumDef",
+      "kind": "struct",
+      "signature": "named",
+      "target": "EnumDef",
+      "adapter": "adapt_enum_def",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "schema"
+    },
+    {
+      "id": "emela_core::EnumDef.name",
+      "kind": "field",
+      "signature": "String",
+      "target": "EnumDef.name",
+      "adapter": "adapt_enum_def",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "schema"
+    },
+    {
+      "id": "emela_core::EnumDef.params",
+      "kind": "field",
+      "signature": "usize",
+      "target": "EnumDef.params",
+      "adapter": "adapt_enum_def",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "schema"
+    },
+    {
+      "id": "emela_core::EnumDef.variants",
+      "kind": "field",
+      "signature": "Vec<VariantDef>",
+      "target": "EnumDef.variants",
+      "adapter": "adapt_enum_def",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "schema"
+    },
+    {
+      "id": "emela_core::EnumDef.error",
+      "kind": "field",
+      "signature": "bool",
+      "target": "EnumDef.error",
+      "adapter": "adapt_enum_def",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "schema"
+    },
+    {
+      "id": "emela_core::EnumDef.external",
+      "kind": "field",
+      "signature": "bool",
+      "target": "EnumDef.external",
+      "adapter": "adapt_enum_def",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "schema"
+    },
+    {
+      "id": "emela_core::VariantDef",
+      "kind": "struct",
+      "signature": "named",
+      "target": "VariantDef",
+      "adapter": "adapt_variant_def",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "schema"
+    },
+    {
+      "id": "emela_core::VariantDef.name",
+      "kind": "field",
+      "signature": "String",
+      "target": "VariantDef.name",
+      "adapter": "adapt_variant_def",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "schema"
+    },
+    {
+      "id": "emela_core::VariantDef.fields",
+      "kind": "field",
+      "signature": "VariantFields",
+      "target": "VariantDef.fields",
+      "adapter": "adapt_variant_def",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "schema"
+    },
+    {
+      "id": "emela_core::VariantDef.tys",
+      "kind": "field",
+      "signature": "Vec<TypeId>",
+      "target": "VariantDef.tys",
+      "adapter": "adapt_variant_def",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "schema"
+    },
+    {
+      "id": "emela_core::Type",
+      "kind": "enum",
+      "signature": "",
+      "target": "Type",
+      "adapter": "adapt_type",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "schema"
+    },
+    {
+      "id": "emela_core::Type::Int",
+      "kind": "variant",
+      "signature": "unit",
+      "target": "Type::Int",
+      "adapter": "adapt_type",
+      "handling": "project",
+      "legacy_scope": "source",
+      "legacy_role": "metadata"
+    },
+    {
+      "id": "emela_core::Type::Int64",
+      "kind": "variant",
+      "signature": "unit",
+      "target": "Type::Int64",
+      "adapter": "adapt_type",
+      "handling": "project",
+      "legacy_scope": "source",
+      "legacy_role": "metadata"
+    },
+    {
+      "id": "emela_core::Type::Float",
+      "kind": "variant",
+      "signature": "unit",
+      "target": "Type::Float",
+      "adapter": "adapt_type",
+      "handling": "project",
+      "legacy_scope": "source",
+      "legacy_role": "metadata"
+    },
+    {
+      "id": "emela_core::Type::Bool",
+      "kind": "variant",
+      "signature": "unit",
+      "target": "Type::Bool",
+      "adapter": "adapt_type",
+      "handling": "project",
+      "legacy_scope": "source",
+      "legacy_role": "metadata"
+    },
+    {
+      "id": "emela_core::Type::String",
+      "kind": "variant",
+      "signature": "unit",
+      "target": "Type::String",
+      "adapter": "adapt_type",
+      "handling": "project",
+      "legacy_scope": "source",
+      "legacy_role": "metadata"
+    },
+    {
+      "id": "emela_core::Type::Bytes",
+      "kind": "variant",
+      "signature": "unit",
+      "target": "Type::Bytes",
+      "adapter": "adapt_type",
+      "handling": "project",
+      "legacy_scope": "source",
+      "legacy_role": "metadata"
+    },
+    {
+      "id": "emela_core::Type::Array",
+      "kind": "variant",
+      "signature": "tuple",
+      "target": "Type::Array",
+      "adapter": "adapt_type",
+      "handling": "project",
+      "added_since": "legacy",
+      "evidence": "array"
+    },
+    {
+      "id": "emela_core::Type::Array.0",
+      "kind": "field",
+      "signature": "TypeId",
+      "target": "Type::Array.0",
+      "adapter": "adapt_type",
+      "handling": "project",
+      "added_since": "legacy",
+      "evidence": "array"
+    },
+    {
+      "id": "emela_core::Type::Unit",
+      "kind": "variant",
+      "signature": "unit",
+      "target": "Type::Unit",
+      "adapter": "adapt_type",
+      "handling": "project",
+      "legacy_scope": "source",
+      "legacy_role": "metadata"
+    },
+    {
+      "id": "emela_core::Type::Never",
+      "kind": "variant",
+      "signature": "unit",
+      "target": "Type::Never",
+      "adapter": "adapt_type",
+      "handling": "project",
+      "legacy_scope": "source",
+      "legacy_role": "metadata"
+    },
+    {
+      "id": "emela_core::Type::Tuple",
+      "kind": "variant",
+      "signature": "tuple",
+      "target": "Type::Tuple",
+      "adapter": "adapt_type",
+      "handling": "project",
+      "legacy_scope": "source",
+      "legacy_role": "metadata"
+    },
+    {
+      "id": "emela_core::Type::Tuple.0",
+      "kind": "field",
+      "signature": "Vec<TypeId>",
+      "target": "Type::Tuple.0",
+      "adapter": "adapt_type",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "metadata"
+    },
+    {
+      "id": "emela_core::Type::List",
+      "kind": "variant",
+      "signature": "tuple",
+      "target": "Type::List",
+      "adapter": "adapt_type",
+      "handling": "project",
+      "legacy_scope": "source",
+      "legacy_role": "metadata"
+    },
+    {
+      "id": "emela_core::Type::List.0",
+      "kind": "field",
+      "signature": "TypeId",
+      "target": "Type::List.0",
+      "adapter": "adapt_type",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "metadata"
+    },
+    {
+      "id": "emela_core::Type::Enum",
+      "kind": "variant",
+      "signature": "tuple",
+      "target": "Type::Enum",
+      "adapter": "adapt_type",
+      "handling": "project",
+      "legacy_scope": "source",
+      "legacy_role": "metadata"
+    },
+    {
+      "id": "emela_core::Type::Enum.0",
+      "kind": "field",
+      "signature": "EnumId",
+      "target": "Type::Enum.0",
+      "adapter": "adapt_type",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "metadata"
+    },
+    {
+      "id": "emela_core::Type::Enum.1",
+      "kind": "field",
+      "signature": "Vec<TypeId>",
+      "target": "Type::Enum.1",
+      "adapter": "adapt_type",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "metadata"
+    },
+    {
+      "id": "emela_core::Type::Param",
+      "kind": "variant",
+      "signature": "tuple",
+      "target": "Type::Param",
+      "adapter": "adapt_type",
+      "handling": "project",
+      "legacy_scope": "source_declaration",
+      "legacy_role": "metadata"
+    },
+    {
+      "id": "emela_core::Type::Param.0",
+      "kind": "field",
+      "signature": "usize",
+      "target": "Type::Param.0",
+      "adapter": "adapt_type",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "metadata"
+    },
+    {
+      "id": "emela_core::Type::Fn",
+      "kind": "variant",
+      "signature": "tuple",
+      "target": "Type::Fn",
+      "adapter": "adapt_type",
+      "handling": "project",
+      "legacy_scope": "source",
+      "legacy_role": "metadata"
+    },
+    {
+      "id": "emela_core::Type::Fn.0",
+      "kind": "field",
+      "signature": "FnType",
+      "target": "Type::Fn.0",
+      "adapter": "adapt_type",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "metadata"
+    },
+    {
+      "id": "emela_core::Type::Handler",
+      "kind": "variant",
+      "signature": "tuple",
+      "target": "Type::Handler",
+      "adapter": "adapt_type",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "metadata"
+    },
+    {
+      "id": "emela_core::Type::Handler.0",
+      "kind": "field",
+      "signature": "EffectId",
+      "target": "Type::Handler.0",
+      "adapter": "adapt_type",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "metadata"
+    },
+    {
+      "id": "emela_core::Type::Evidence",
+      "kind": "variant",
+      "signature": "unit",
+      "target": "Type::Evidence",
+      "adapter": "adapt_type",
+      "handling": "project",
+      "legacy_scope": "source",
+      "legacy_role": "metadata"
+    },
+    {
+      "id": "emela_core::Type::Cell",
+      "kind": "variant",
+      "signature": "tuple",
+      "target": "Type::Cell",
+      "adapter": "adapt_type",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "metadata"
+    },
+    {
+      "id": "emela_core::Type::Cell.0",
+      "kind": "field",
+      "signature": "TypeId",
+      "target": "Type::Cell.0",
+      "adapter": "adapt_type",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "metadata"
+    },
+    {
+      "id": "emela_core::Type::FiberScope",
+      "kind": "variant",
+      "signature": "unit",
+      "target": "Type::FiberScope",
+      "adapter": "adapt_type",
+      "handling": "project",
+      "legacy_scope": "source",
+      "legacy_role": "metadata"
+    },
+    {
+      "id": "emela_core::Type::Any",
+      "kind": "variant",
+      "signature": "unit",
+      "target": "Type::Any",
+      "adapter": "adapt_type",
+      "handling": "project",
+      "legacy_scope": "ir_only",
+      "legacy_role": "metadata"
+    },
+    {
+      "id": "emela_core::Type::Set",
+      "kind": "variant",
+      "signature": "tuple",
+      "target": "Type::Set",
+      "adapter": "adapt_type",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "metadata"
+    },
+    {
+      "id": "emela_core::Type::Set.0",
+      "kind": "field",
+      "signature": "SetSummary",
+      "target": "Type::Set.0",
+      "adapter": "adapt_type",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "metadata"
+    },
+    {
+      "id": "emela_core::SetSummary",
+      "kind": "struct",
+      "signature": "named",
+      "target": "SetSummary",
+      "adapter": "adapt_set_summary",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "schema"
+    },
+    {
+      "id": "emela_core::SetSummary.fails",
+      "kind": "field",
+      "signature": "bool",
+      "target": "SetSummary.fails",
+      "adapter": "adapt_set_summary",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "schema"
+    },
+    {
+      "id": "emela_core::SetSummary.suspends",
+      "kind": "field",
+      "signature": "bool",
+      "target": "SetSummary.suspends",
+      "adapter": "adapt_set_summary",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "schema"
+    },
+    {
+      "id": "emela_core::SetSummary.ev",
+      "kind": "field",
+      "signature": "bool",
+      "target": "SetSummary.ev",
+      "adapter": "adapt_set_summary",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "schema"
+    },
+    {
+      "id": "emela_core::SetSummary.params",
+      "kind": "field",
+      "signature": "Vec<TypeId>",
+      "target": "SetSummary.params",
+      "adapter": "adapt_set_summary",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "schema"
+    },
+    {
+      "id": "emela_core::FnSets",
+      "kind": "struct",
+      "signature": "named",
+      "target": "FnSets",
+      "adapter": "adapt_fn_sets",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "schema"
+    },
+    {
+      "id": "emela_core::FnSets.errors",
+      "kind": "field",
+      "signature": "TypeId",
+      "target": "FnSets.errors",
+      "adapter": "adapt_fn_sets",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "schema"
+    },
+    {
+      "id": "emela_core::FnSets.effects",
+      "kind": "field",
+      "signature": "TypeId",
+      "target": "FnSets.effects",
+      "adapter": "adapt_fn_sets",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "schema"
+    },
+    {
+      "id": "emela_core::FnType",
+      "kind": "struct",
+      "signature": "named",
+      "target": "FnType",
+      "adapter": "adapt_fn_type",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "schema"
+    },
+    {
+      "id": "emela_core::FnType.params",
+      "kind": "field",
+      "signature": "Vec<TypeId>",
+      "target": "FnType.params",
+      "adapter": "adapt_fn_type",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "schema"
+    },
+    {
+      "id": "emela_core::FnType.ret",
+      "kind": "field",
+      "signature": "TypeId",
+      "target": "FnType.ret",
+      "adapter": "adapt_fn_type",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "schema"
+    },
+    {
+      "id": "emela_core::FnType.fails",
+      "kind": "field",
+      "signature": "bool",
+      "target": "FnType.fails",
+      "adapter": "adapt_fn_type",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "schema"
+    },
+    {
+      "id": "emela_core::FnType.suspends",
+      "kind": "field",
+      "signature": "bool",
+      "target": "FnType.suspends",
+      "adapter": "adapt_fn_type",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "schema"
+    },
+    {
+      "id": "emela_core::FnType.ev",
+      "kind": "field",
+      "signature": "bool",
+      "target": "FnType.ev",
+      "adapter": "adapt_fn_type",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "schema"
+    },
+    {
+      "id": "emela_core::FnType.uses",
+      "kind": "field",
+      "signature": "bool",
+      "target": "FnType.uses",
+      "adapter": "adapt_fn_type",
+      "handling": "project",
+      "added_since": "v0.27.0",
+      "evidence": "effect_metadata"
+    },
+    {
+      "id": "emela_core::FnType.sets",
+      "kind": "field",
+      "signature": "Option<FnSets>",
+      "target": "FnType.sets",
+      "adapter": "adapt_fn_type",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "schema"
+    },
+    {
+      "id": "emela_core::VariantFields",
+      "kind": "enum",
+      "signature": "",
+      "target": "VariantFields",
+      "adapter": "adapt_variant_fields",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "schema"
+    },
+    {
+      "id": "emela_core::VariantFields::Unit",
+      "kind": "variant",
+      "signature": "unit",
+      "target": "VariantFields::Unit",
+      "adapter": "adapt_variant_fields",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "metadata"
+    },
+    {
+      "id": "emela_core::VariantFields::Positional",
+      "kind": "variant",
+      "signature": "tuple",
+      "target": "VariantFields::Positional",
+      "adapter": "adapt_variant_fields",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "metadata"
+    },
+    {
+      "id": "emela_core::VariantFields::Positional.0",
+      "kind": "field",
+      "signature": "usize",
+      "target": "VariantFields::Positional.0",
+      "adapter": "adapt_variant_fields",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "metadata"
+    },
+    {
+      "id": "emela_core::VariantFields::Named",
+      "kind": "variant",
+      "signature": "tuple",
+      "target": "VariantFields::Named",
+      "adapter": "adapt_variant_fields",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "metadata"
+    },
+    {
+      "id": "emela_core::VariantFields::Named.0",
+      "kind": "field",
+      "signature": "Vec<String>",
+      "target": "VariantFields::Named.0",
+      "adapter": "adapt_variant_fields",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "metadata"
+    },
+    {
+      "id": "emela_core::CtorRef",
+      "kind": "struct",
+      "signature": "named",
+      "target": "CtorRef",
+      "adapter": "adapt_ctor_ref",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "schema"
+    },
+    {
+      "id": "emela_core::CtorRef.enum_id",
+      "kind": "field",
+      "signature": "EnumId",
+      "target": "CtorRef.enum_id",
+      "adapter": "adapt_ctor_ref",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "schema"
+    },
+    {
+      "id": "emela_core::CtorRef.variant",
+      "kind": "field",
+      "signature": "usize",
+      "target": "CtorRef.variant",
+      "adapter": "adapt_ctor_ref",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "schema"
+    },
+    {
+      "id": "emela_core::FiberOp",
+      "kind": "enum",
+      "signature": "",
+      "target": "FiberOp",
+      "adapter": "adapt_fiber_op",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "schema"
+    },
+    {
+      "id": "emela_core::FiberOp::Scope",
+      "kind": "variant",
+      "signature": "named",
+      "target": "FiberOp::Scope",
+      "adapter": "adapt_fiber_op",
+      "handling": "project",
+      "legacy_scope": "source",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_core::FiberOp::Scope.fails",
+      "kind": "field",
+      "signature": "bool",
+      "target": "FiberOp::Scope.fails",
+      "adapter": "adapt_fiber_op",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_core::FiberOp::Scope.background",
+      "kind": "field",
+      "signature": "bool",
+      "target": "FiberOp::Scope.background",
+      "adapter": "adapt_fiber_op",
+      "handling": "project",
+      "added_since": "v0.27.0",
+      "evidence": "background"
+    },
+    {
+      "id": "emela_core::FiberOp::Fork",
+      "kind": "variant",
+      "signature": "unit",
+      "target": "FiberOp::Fork",
+      "adapter": "adapt_fiber_op",
+      "handling": "project",
+      "legacy_scope": "source",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_core::FiberOp::Deferred",
+      "kind": "variant",
+      "signature": "unit",
+      "target": "FiberOp::Deferred",
+      "adapter": "adapt_fiber_op",
+      "handling": "project",
+      "legacy_scope": "source",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_core::FiberOp::Join",
+      "kind": "variant",
+      "signature": "unit",
+      "target": "FiberOp::Join",
+      "adapter": "adapt_fiber_op",
+      "handling": "project",
+      "legacy_scope": "source",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_core::FiberOp::Attempt",
+      "kind": "variant",
+      "signature": "named",
+      "target": "FiberOp::Attempt",
+      "adapter": "adapt_fiber_op",
+      "handling": "project",
+      "legacy_scope": "source",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_core::FiberOp::Attempt.exit",
+      "kind": "field",
+      "signature": "EnumId",
+      "target": "FiberOp::Attempt.exit",
+      "adapter": "adapt_fiber_op",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_core::FiberOp::Attempt.suspends",
+      "kind": "field",
+      "signature": "bool",
+      "target": "FiberOp::Attempt.suspends",
+      "adapter": "adapt_fiber_op",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_core::FiberOp::Complete",
+      "kind": "variant",
+      "signature": "unit",
+      "target": "FiberOp::Complete",
+      "adapter": "adapt_fiber_op",
+      "handling": "project",
+      "legacy_scope": "source",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_core::FiberOp::DeferredAwait",
+      "kind": "variant",
+      "signature": "unit",
+      "target": "FiberOp::DeferredAwait",
+      "adapter": "adapt_fiber_op",
+      "handling": "project",
+      "legacy_scope": "source",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_core::FiberOp::Poll",
+      "kind": "variant",
+      "signature": "unit",
+      "target": "FiberOp::Poll",
+      "adapter": "adapt_fiber_op",
+      "handling": "project",
+      "legacy_scope": "source",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_core::FiberOp::Semaphore",
+      "kind": "variant",
+      "signature": "unit",
+      "target": "FiberOp::Semaphore",
+      "adapter": "adapt_fiber_op",
+      "handling": "project",
+      "added_since": "v0.27.0",
+      "evidence": "semaphore"
+    },
+    {
+      "id": "emela_core::FiberOp::Queue",
+      "kind": "variant",
+      "signature": "unit",
+      "target": "FiberOp::Queue",
+      "adapter": "adapt_fiber_op",
+      "handling": "project",
+      "added_since": "v0.27.0",
+      "evidence": "queue"
+    },
+    {
+      "id": "emela_core::FiberOp::Acquire",
+      "kind": "variant",
+      "signature": "unit",
+      "target": "FiberOp::Acquire",
+      "adapter": "adapt_fiber_op",
+      "handling": "project",
+      "added_since": "v0.27.0",
+      "evidence": "semaphore"
+    },
+    {
+      "id": "emela_core::FiberOp::TryAcquire",
+      "kind": "variant",
+      "signature": "unit",
+      "target": "FiberOp::TryAcquire",
+      "adapter": "adapt_fiber_op",
+      "handling": "project",
+      "added_since": "v0.27.0",
+      "evidence": "semaphore"
+    },
+    {
+      "id": "emela_core::FiberOp::Release",
+      "kind": "variant",
+      "signature": "unit",
+      "target": "FiberOp::Release",
+      "adapter": "adapt_fiber_op",
+      "handling": "project",
+      "added_since": "v0.27.0",
+      "evidence": "semaphore"
+    },
+    {
+      "id": "emela_core::FiberOp::Available",
+      "kind": "variant",
+      "signature": "unit",
+      "target": "FiberOp::Available",
+      "adapter": "adapt_fiber_op",
+      "handling": "project",
+      "added_since": "v0.27.0",
+      "evidence": "semaphore"
+    },
+    {
+      "id": "emela_core::FiberOp::Offer",
+      "kind": "variant",
+      "signature": "unit",
+      "target": "FiberOp::Offer",
+      "adapter": "adapt_fiber_op",
+      "handling": "project",
+      "added_since": "v0.27.0",
+      "evidence": "queue"
+    },
+    {
+      "id": "emela_core::FiberOp::Take",
+      "kind": "variant",
+      "signature": "unit",
+      "target": "FiberOp::Take",
+      "adapter": "adapt_fiber_op",
+      "handling": "project",
+      "added_since": "v0.27.0",
+      "evidence": "queue"
+    },
+    {
+      "id": "emela_core::FiberOp::TryOffer",
+      "kind": "variant",
+      "signature": "unit",
+      "target": "FiberOp::TryOffer",
+      "adapter": "adapt_fiber_op",
+      "handling": "project",
+      "added_since": "v0.27.0",
+      "evidence": "queue"
+    },
+    {
+      "id": "emela_core::FiberOp::QueuePoll",
+      "kind": "variant",
+      "signature": "unit",
+      "target": "FiberOp::QueuePoll",
+      "adapter": "adapt_fiber_op",
+      "handling": "project",
+      "added_since": "v0.27.0",
+      "evidence": "queue"
+    },
+    {
+      "id": "emela_core::FiberOp::Size",
+      "kind": "variant",
+      "signature": "unit",
+      "target": "FiberOp::Size",
+      "adapter": "adapt_fiber_op",
+      "handling": "project",
+      "added_since": "v0.27.0",
+      "evidence": "queue"
+    },
+    {
+      "id": "emela_core::FiberOp::Close",
+      "kind": "variant",
+      "signature": "unit",
+      "target": "FiberOp::Close",
+      "adapter": "adapt_fiber_op",
+      "handling": "project",
+      "added_since": "v0.27.0",
+      "evidence": "queue"
+    },
+    {
+      "id": "emela_core::FiberOp::CauseKind",
+      "kind": "variant",
+      "signature": "named",
+      "target": "FiberOp::CauseKind",
+      "adapter": "adapt_fiber_op",
+      "handling": "project",
+      "legacy_scope": "source",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_core::FiberOp::CauseKind.kind",
+      "kind": "field",
+      "signature": "EnumId",
+      "target": "FiberOp::CauseKind.kind",
+      "adapter": "adapt_fiber_op",
+      "handling": "project",
+      "legacy_scope": "schema",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_core::FiberOp::CauseToString",
+      "kind": "variant",
+      "signature": "unit",
+      "target": "FiberOp::CauseToString",
+      "adapter": "adapt_fiber_op",
+      "handling": "project",
+      "legacy_scope": "source",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_core::FiberOp::CauseRaise",
+      "kind": "variant",
+      "signature": "named",
+      "target": "FiberOp::CauseRaise",
+      "adapter": "adapt_fiber_op",
+      "handling": "project",
+      "target_signature": "unit",
+      "legacy_scope": "source",
+      "legacy_role": "emit"
+    },
+    {
+      "id": "emela_core::FiberOp::CauseRaise.fails",
+      "kind": "field",
+      "signature": "bool",
+      "target": null,
+      "adapter": "adapt_fiber_op",
+      "handling": "omitted",
+      "legacy_scope": "schema",
+      "legacy_role": "emit"
+    }
+  ],
+  "retired": [
+    {
+      "id": "emela_core::FiberOp::Await",
+      "kind": "variant",
+      "signature": "named",
+      "handling": "raw_only",
+      "target": "FiberOp::Await",
+      "evidence": "legacy_fiber"
+    },
+    {
+      "id": "emela_core::FiberOp::Await.exit",
+      "kind": "field",
+      "signature": "EnumId",
+      "handling": "raw_only",
+      "target": "FiberOp::Await.exit",
+      "evidence": "legacy_fiber"
+    },
+    {
+      "id": "emela_core::FiberOp::Interrupt",
+      "kind": "variant",
+      "signature": "unit",
+      "handling": "raw_only",
+      "target": "FiberOp::Interrupt",
+      "evidence": "legacy_fiber"
+    },
+    {
+      "id": "emela_lir::Case.key",
+      "kind": "field",
+      "signature": "CaseKey",
+      "handling": "replaced",
+      "target": "Case.keys",
+      "evidence": "switch"
+    }
+  ],
+  "owned_only": [
+    {
+      "id": "EnumId",
+      "kind": "type_alias",
+      "signature": "Idx<EnumDef>"
+    },
+    {
+      "id": "EffectId",
+      "kind": "type_alias",
+      "signature": "Idx<EffectDef>"
+    },
+    {
+      "id": "Definitions",
+      "kind": "struct",
+      "signature": "named"
+    },
+    {
+      "id": "Definitions.types",
+      "kind": "field",
+      "signature": "TypeTable"
+    },
+    {
+      "id": "Definitions.enums",
+      "kind": "field",
+      "signature": "Arena<EnumDef>"
+    },
+    {
+      "id": "Definitions.effects",
+      "kind": "field",
+      "signature": "Arena<EffectDef>"
+    },
+    {
+      "id": "Definitions.expanding_enums",
+      "kind": "field",
+      "signature": "HashSet<EnumId>"
+    },
+    {
+      "id": "Program.const_function_groups",
+      "kind": "field",
+      "signature": "Vec<Vec<FnId>>"
+    },
+    {
+      "id": "Program.has_scopes",
+      "kind": "field",
+      "signature": "bool"
+    },
+    {
+      "id": "Function.export_symbol",
+      "kind": "field",
+      "signature": "Option<String>"
+    },
+    {
+      "id": "Function.canonical_const",
+      "kind": "field",
+      "signature": "Option<FnId>"
+    },
+    {
+      "id": "Function.derivation",
+      "kind": "field",
+      "signature": "Option<DerivedOperation>"
+    },
+    {
+      "id": "Function.infallible_cause_fail",
+      "kind": "field",
+      "signature": "bool"
+    },
+    {
+      "id": "Function.statement_positions",
+      "kind": "field",
+      "signature": "HashMap<StmtId,usize>"
+    },
+    {
+      "id": "Function.sequence_positions",
+      "kind": "field",
+      "signature": "HashMap<SeqId,usize>"
+    },
+    {
+      "id": "Function.active_statements",
+      "kind": "field",
+      "signature": "HashSet<StmtId>"
+    },
+    {
+      "id": "Value::IsError.error_type",
+      "kind": "field",
+      "signature": "TypeId"
+    },
+    {
+      "id": "Value::AsError.error_type",
+      "kind": "field",
+      "signature": "TypeId"
+    },
+    {
+      "id": "TypeId",
+      "kind": "struct",
+      "signature": "tuple"
+    },
+    {
+      "id": "TypeId.0",
+      "kind": "field",
+      "signature": "u32"
+    },
+    {
+      "id": "TypeTable",
+      "kind": "struct",
+      "signature": "named"
+    },
+    {
+      "id": "TypeTable.types",
+      "kind": "field",
+      "signature": "Vec<Type>"
+    },
+    {
+      "id": "TypeTable.has_param",
+      "kind": "field",
+      "signature": "Vec<bool>"
+    },
+    {
+      "id": "TypeTable.ids",
+      "kind": "field",
+      "signature": "HashMap<Type,TypeId>"
+    }
+  ]
+}

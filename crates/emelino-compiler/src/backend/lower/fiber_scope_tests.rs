@@ -6,6 +6,7 @@ fn scope_program() -> Program {
     let callbacks = [false, true].map(|fails| function_type(&mut p, vec![], TypeId::ANY, fails));
     let child_type = function_type(&mut p, vec![], TypeId::INT, false);
     let effect = p.core.effects.alloc(EffectDef {
+        display: None,
         name: "Std.Fiber.Scope[_, _]".into(),
         decl: "Std.Fiber.Scope".into(),
         args: vec![],
@@ -71,6 +72,7 @@ fn scope_program() -> Program {
             ret: TypeId::ANY,
             fails: false,
             suspends: false,
+            uses: false,
             ev: false,
             sets: None,
         }));
@@ -105,6 +107,7 @@ fn scope_program() -> Program {
             ret: TypeId::ANY,
             fails: false,
             suspends: false,
+            uses: false,
             ev: false,
             sets: None,
         }));

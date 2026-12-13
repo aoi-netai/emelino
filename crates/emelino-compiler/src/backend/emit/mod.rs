@@ -12,6 +12,7 @@ use crate::{Error, ErrorKind, Options};
 use std::collections::{HashMap, HashSet};
 
 mod capture_borrows;
+mod synchronization;
 
 use crate::contract::planned::PlannedModule;
 
@@ -88,6 +89,13 @@ pub(super) fn render(plan: &PlannedModule<'_>) -> Result<Output, Vec<Error>> {
             &mut source,
         )?;
     }
+    if layouts.runtime.has_immediate_wait {
+        source.line("#define EMELA_IMMEDIATE_WAIT_RUNTIME 1");
+        source.line("static int emela_host_active, emela_host_interrupted;");
+    }
+    if layouts.runtime.has_sync {
+        source.line("#define EMELA_SYNC_RUNTIME 1");
+    }
     if has_scheduler {
         if !task_value_types.is_empty() || plan.has_failing_tasks {
             source.line("#define EMELA_TASK_CONTEXT_RUNTIME 1");
@@ -110,6 +118,9 @@ pub(super) fn render(plan: &PlannedModule<'_>) -> Result<Output, Vec<Error>> {
         );
     }
     if layouts.runtime.has_scopes {
+        if layouts.has_legacy_scopes() {
+            source.line("#define EMELA_LEGACY_SCOPE 1");
+        }
         if layouts.has_child_waits() {
             source.line("#define EMELA_CHILD_WAIT_RUNTIME");
         }
@@ -144,6 +155,9 @@ pub(super) fn render(plan: &PlannedModule<'_>) -> Result<Output, Vec<Error>> {
                 layouts.deferred_kind()
             ));
             source.line(include_str!("runtime/deferred.c"));
+        }
+        if layouts.runtime.has_sync {
+            synchronization::emit_runtime(layouts, &mut source)?;
         }
         layouts.emit_heap_destroy_switch(&closures.environments, &mut source);
         layouts.emit_public_release_helpers(&mut source);
@@ -413,7 +427,14 @@ pub(super) fn render(plan: &PlannedModule<'_>) -> Result<Output, Vec<Error>> {
             source.blank();
             continue;
         }
-        if layouts.runtime.has_cause_raise && layouts.runtime.has_unwind {
+        if layouts.runtime.has_immediate_wait {
+            source
+                .line("int emela_host_entry = emela_current_fiber == NULL && !emela_host_active;");
+            source.line("if (emela_host_entry) emela_host_active = 1;");
+        }
+        if (layouts.runtime.has_cause_raise || layouts.runtime.has_immediate_wait)
+            && layouts.runtime.has_unwind
+        {
             source.line("unsigned emela_entry_holds = emela_current_fiber == NULL ? 0 : emela_current_fiber->holds;");
             source.line("(void)emela_entry_holds;");
         }

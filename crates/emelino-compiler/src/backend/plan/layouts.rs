@@ -108,6 +108,29 @@ impl<'a> LayoutPreparation<'a> for LayoutBuilder<'a> {
                                 })
                         })),
                 has_scopes: flow.has_scopes,
+                has_sync: false,
+                has_immediate_wait: flow.functions.iter().any(|(id, f)| {
+                    emitted.contains(&id)
+                        && !f.suspends
+                        && f.stmts.iter().any(|(id, stmt)| {
+                            f.active_statements.contains(&id)
+                                && matches!(
+                                    stmt,
+                                    Stmt::Let {
+                                        value: Value::Fiber {
+                                            op: FiberOp::DeferredAwait
+                                                | FiberOp::Acquire
+                                                | FiberOp::Offer
+                                                | FiberOp::Take,
+                                            ..
+                                        },
+                                        ..
+                                    }
+                                )
+                        })
+                }),
+                queue_offer_types: Vec::new(),
+                queue_option_types: Vec::new(),
                 deferred_pool,
                 deferred_complete_types: Vec::new(),
                 deferred_read_types: Vec::new(),
@@ -317,6 +340,52 @@ impl<'a> LayoutPreparation<'a> for LayoutBuilder<'a> {
                             layouts.runtime.child_join_types.push(ty);
                         }
                     }
+                    Value::Fiber { op, args, .. } if op.is_synchronization() => {
+                        layouts.runtime.has_sync = true;
+                        layouts.runtime.any_box_required = true;
+                        layouts.runtime.any_abi = true;
+                        if matches!(
+                            op,
+                            FiberOp::Offer | FiberOp::TryOffer | FiberOp::Take | FiberOp::QueuePoll
+                        ) {
+                            let queue = args
+                                .first()
+                                .and_then(|handle| operand_type(function, handle))
+                                .ok_or_else(|| {
+                                    invalid_flow_ir(&function.name, "missing Queue handle")
+                                })?;
+                            let Type::Enum(_, params) = &layouts.shapes.types[queue] else {
+                                return Err(invalid_flow_ir(
+                                    &function.name,
+                                    "invalid Queue handle",
+                                ));
+                            };
+                            let &[element] = params.as_slice() else {
+                                return Err(invalid_flow_ir(
+                                    &function.name,
+                                    "missing Queue element type",
+                                ));
+                            };
+                            layouts.collect(element, &function.name, &mut states)?;
+                            layouts.add_any_box_type(element);
+                            if matches!(op, FiberOp::Offer | FiberOp::TryOffer) {
+                                if !layouts.runtime.queue_offer_types.contains(&element) {
+                                    layouts.runtime.queue_offer_types.push(element);
+                                }
+                            } else if let Some(dst) = dst {
+                                let option = function.vars[*dst].ty;
+                                if option_payload_type(&layouts, option) != Some(element) {
+                                    return Err(invalid_flow_ir(
+                                        &function.name,
+                                        "Queue read result type",
+                                    ));
+                                }
+                                if !layouts.runtime.queue_option_types.contains(&option) {
+                                    layouts.runtime.queue_option_types.push(option);
+                                }
+                            }
+                        }
+                    }
                     Value::Fiber {
                         op: crate::contract::ir::FiberOp::DeferredAwait,
                         args,
@@ -327,7 +396,8 @@ impl<'a> LayoutPreparation<'a> for LayoutBuilder<'a> {
                         if !layouts.runtime.deferred_read_types.contains(&ty) {
                             layouts.runtime.deferred_read_types.push(ty);
                         }
-                        if !layouts.runtime.deferred_await_types.contains(&ty) {
+                        if function.suspends && !layouts.runtime.deferred_await_types.contains(&ty)
+                        {
                             layouts.runtime.deferred_await_types.push(ty);
                         }
                     }
@@ -690,7 +760,7 @@ impl<'a> LayoutPreparation<'a> for LayoutBuilder<'a> {
                 .variants
                 .iter()
                 .flat_map(|variant| &variant.tys)
-                .map(|&field| self.shapes.types.subst(field, &args))
+                .map(|&field| self.shapes.types.subst_abi(field, &args))
                 .collect(),
             _ => vec![],
         };
@@ -785,7 +855,7 @@ impl<'a> LayoutPreparation<'a> for LayoutBuilder<'a> {
                     .map(|variant| {
                         variant
                             .iter()
-                            .map(|&field| self.shapes.types.subst(field, &args))
+                            .map(|&field| self.shapes.types.subst_abi(field, &args))
                             .collect()
                     })
                     .collect();

@@ -55,11 +55,18 @@ pub fn edge() -> Bool {
 }
 "#
     );
-    let output = audit(support::compile(
-        &source,
-        &[("bench", "bench"), ("unknown", "unknown"), ("edge", "edge")],
-        &Options::default().with_heap_bytes(65536),
-    ));
+    let exports = ["bench", "unknown", "edge"].map(|name| (name.into(), name.into()));
+    for generate in [
+        emelino_cli::frontend::generate,
+        emelino_cli::frontend::generate_optimized,
+    ] {
+        let generated = generate(&source, Path::new("main.emel")).unwrap();
+        let program = emelino_cli::upstream_adapter::adapt(&generated.module, &exports).unwrap();
+        check_scalar_maps(compile(program));
+    }
+}
+
+fn check_scalar_maps(output: Output) {
     assert!(output.c_source.contains("proved total scalar callback"));
     let signature = output
         .header
@@ -79,8 +86,10 @@ pub fn edge() -> Bool {
             "{DEFECT}\n{}",
             r#"
 static int trace;
-static int32_t foreign(void *env, int32_t value) {
-  (void)env; trace = trace * 10 + value; return value * 2;
+static int32_t foreign(void *env, int32_t value, void *evidence) {
+  /* The pure specialization retains the effect-polymorphic callback ABI. */
+  if (env != NULL || evidence != NULL) abort();
+  trace = trace * 10 + value; return value * 2;
 }
 int main(void) {
   for (int i = 0; i < 100; ++i) {

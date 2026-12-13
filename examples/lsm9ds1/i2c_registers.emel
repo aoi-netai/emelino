@@ -10,13 +10,14 @@ pub handler OverI2c(bus: I2c.I2cId, address: Int): Registers.Registers {
       Low  -> 106
       High -> 107
     }
-    OverI2c(bus: bus, address: selected)
+    Self(bus:, address: selected)
   }
 
   fn read(register, count) {
     Registers.validate_read(register, count)
     {
-      bytes = (use I2c.I2c).write_read(self.bus, self.address, [register], count, 20)
+      i2c <- I2c.I2c
+      bytes = i2c.write_read(self.bus, self.address, [register], count, 20)
       Registers.checked(bytes, count)
     } escape {
       I2c.I2cError(kind) -> fail Registers.RegisterError(Registers.I2cFailure(kind))
@@ -26,7 +27,8 @@ pub handler OverI2c(bus: I2c.I2cId, address: Int): Registers.Registers {
   fn write(register, value) {
     Registers.validate_write(register, value)
     {
-      (use I2c.I2c).master_transmit(self.bus, self.address, [register, value], 20)
+      i2c <- I2c.I2c
+      i2c.master_transmit(self.bus, self.address, [register, value], 20)
     } escape {
       I2c.I2cError(kind) -> fail Registers.RegisterError(Registers.I2cFailure(kind))
     }

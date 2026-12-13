@@ -1,0 +1,24 @@
+import Std.Task.{Task, TaskGroup}
+@external(c, "host_wait")
+suspend fn wait(n: Int) -> Int
+@external(c, "mark")
+fn mark(n: Int) -> () uses {}
+effect Wait { suspend fn get(n: Int) -> Int }
+handler Waiting: Wait {
+  suspend fn get(n, resume) { resume(wait(n)) }
+}
+pub fn managed(n: Int) -> String uses { Async } {
+  with Waiting {
+    text = Int.to_string(n)
+    xs = [n, n + 1]
+    with Task.Group {
+      (use TaskGroup).start(|| {
+        mark(String.length(text))
+        (use Wait).get(n + 1)
+        xs
+      })
+      (use Wait).get(n)
+      text
+    }
+  }
+}

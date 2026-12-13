@@ -78,7 +78,8 @@ def main():
 import Embedded.Gpio
 pub fn main() -> () {
   with BoardGpio {
-    (use Gpio.Gpio).configure(Gpio.GpioPin(25), Gpio.OutputPushPull(Gpio.NoPull, Gpio.Low))
+    gpio <- Gpio.Gpio
+    gpio.configure(Gpio.GpioPin(25), Gpio.OutputPushPull(Gpio.NoPull, Gpio.Low))
   } escape { Gpio.GpioError(_) -> () }
 }
 ''')

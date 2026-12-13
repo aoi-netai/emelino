@@ -107,7 +107,7 @@ pub(super) fn value_type(
                     "indirect call channels differ from its function type",
                 ));
             }
-            if *suspends && !f.suspends {
+            if *suspends && !f.suspends && !fibers::is_immediate_release(program, f, *callee, ft) {
                 return Err(invalid(
                     &f.name,
                     "suspending indirect call requires a suspending caller",
@@ -543,6 +543,18 @@ pub(super) fn value_type(
         }
         Value::Builtin { op, args } => builtin_type(program, f, *op, args, available, expected),
         Value::Runtime {
+            op: RuntimeOp::Concat,
+            args,
+        } => {
+            if args.len() < 2 {
+                return Err(invalid(&f.name, "Concat requires at least two Strings"));
+            }
+            for part in args {
+                expect_type(f, operand(f, part, available)?, TypeId::STRING)?;
+            }
+            Ok(TypeId::STRING)
+        }
+        Value::Runtime {
             op: RuntimeOp::ShowString,
             args,
         } => {
@@ -650,8 +662,34 @@ fn builtin_type(
 ) -> Result<TypeId> {
     use Builtin::*;
     let (inputs, result) = match op {
-        ArrayFromList | ArrayToList | ArraySize | ArrayGet | ArraySet | ArraySlice
-        | ArrayConcat => {
+        ArrayMapRange => {
+            let [_, _, callback] = args else {
+                return Err(invalid(
+                    &f.name,
+                    "ArrayMapRange requires two bounds and a function",
+                ));
+            };
+            let ty = operand(f, callback, available)?;
+            let Type::Fn(step) = program.core.ty(ty) else {
+                return Err(invalid(&f.name, "ArrayMapRange callback is not a function"));
+            };
+            if step.params != [TypeId::INT] || step.ev || step.uses || step.fails || step.suspends {
+                return Err(invalid(
+                    &f.name,
+                    "ArrayMapRange requires a pure fn(Int) callback",
+                ));
+            }
+            let array = program
+                .core
+                .types
+                .ids
+                .get(&Type::Array(step.ret))
+                .copied()
+                .ok_or_else(|| invalid(&f.name, "ArrayMapRange output type is missing"))?;
+            (vec![TypeId::INT, TypeId::INT, ty], array)
+        }
+        ArrayFromList | ArrayToList | ArraySize | ArrayGet | ArrayGetOr | ArrayLoadUnchecked
+        | ArraySet | ArraySlice | ArrayConcat => {
             let first = args
                 .first()
                 .ok_or_else(|| invalid(&f.name, "Array operation needs an argument"))?;
@@ -678,6 +716,19 @@ fn builtin_type(
                 ArrayFromList | ArrayConcat => (vec![base], array()?),
                 ArrayToList => (vec![base], list_type(program, f, element)?),
                 ArraySize => (vec![base], TypeId::INT),
+                ArrayGetOr | ArrayLoadUnchecked => {
+                    if matches!(element, TypeId::UNIT | TypeId::NEVER) {
+                        return Err(invalid(
+                            &f.name,
+                            "fused Array read needs a represented element",
+                        ));
+                    }
+                    let mut inputs = vec![base, TypeId::INT];
+                    if op == ArrayGetOr {
+                        inputs.push(element);
+                    }
+                    (inputs, element)
+                }
                 ArraySet => (vec![base, TypeId::INT, element], base),
                 ArraySlice => (vec![base, TypeId::INT, TypeId::INT], base),
                 ArrayGet => {
@@ -736,7 +787,7 @@ fn builtin_type(
         StringContains | StringStartsWith | StringEndsWith => {
             (vec![TypeId::STRING; 2], TypeId::BOOL)
         }
-        StringTrim => (vec![TypeId::STRING], TypeId::STRING),
+        StringTrim | StringAsciiLower | StringAsciiUpper => (vec![TypeId::STRING], TypeId::STRING),
         StringSplit => (
             vec![TypeId::STRING; 2],
             list_type(program, f, TypeId::STRING)?,

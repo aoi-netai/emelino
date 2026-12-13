@@ -204,6 +204,9 @@ pub(in crate::backend::plan) fn validate(
                         on_fail: Some(_),
                         ..
                     } => {}
+                    Value::Fiber {
+                        op, on_fail: None, ..
+                    } if op.is_synchronization() => {}
                     Value::Fiber { .. } => {
                         return Err(unsupported(
                             &function.name,
@@ -258,9 +261,22 @@ pub(in crate::backend::plan) fn has_operations(
         let (positions, _) = function_positions(function);
         function.stmts.iter().any(|(id, stmt)| {
             positions.contains_key(&id)
-                && matches!(stmt,
-            Stmt::Let { value: Value::Call { callee: Callee::Op { effect, op, .. }, .. }, .. }
-                if flow.core.effects[*effect].ops[*op].suspend)
+                && match stmt {
+                    Stmt::Let {
+                        value:
+                            Value::Call {
+                                callee: Callee::Op { effect, op, .. },
+                                ..
+                            },
+                        ..
+                    } => flow.core.effects[*effect].ops[*op].suspend,
+                    // Built-in wait operations suspend directly on their caller.
+                    Stmt::Let {
+                        value: Value::Fiber { op, .. },
+                        ..
+                    } => op.is_synchronization(),
+                    _ => false,
+                }
         })
     })
 }

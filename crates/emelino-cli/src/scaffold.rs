@@ -20,7 +20,7 @@ pub fn source(board: &Board) -> String {
         "onboard LED"
     };
     format!(
-        "import Embedded.Board.{{BoardGpio}}\nimport Embedded.Gpio\n\n# {}: turn on the {led} (logical pin {pin}).\npub fn main() -> Int {{\n  with BoardGpio {{\n    gpio = use Gpio.Gpio\n    gpio.configure(Gpio.GpioPin({pin}), Gpio.OutputPushPull(initial: Gpio.High))\n    0\n  }} escape {{ Gpio.GpioError(_) -> 1 }}\n}}\n",
+        "import Embedded.Board.{{BoardGpio}}\nimport Embedded.Gpio\n\n# {}: turn on the {led} (logical pin {pin}).\npub fn main() -> Int {{\n  with BoardGpio {{\n    gpio <- Gpio.Gpio\n    gpio.configure(Gpio.GpioPin({pin}), Gpio.OutputPushPull(initial: Gpio.High))\n    0\n  }} escape {{ Gpio.GpioError(_) -> 1 }}\n}}\n",
         board.physical_board
     )
 }

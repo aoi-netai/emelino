@@ -78,7 +78,12 @@ fn run(managed_success: bool) {
             .find(|line| {
                 line.trim_start().starts_with("emela_type_")
                     && line.trim_end().ends_with(';')
-                    && line.contains(" e")
+                    && line
+                        .split_whitespace()
+                        .nth(1)
+                        .and_then(|field| field.strip_prefix('e'))
+                        .and_then(|field| field.strip_suffix(';'))
+                        .is_some_and(|tag| tag.parse::<usize>().is_ok())
             })
             .unwrap();
         let mut fields = error.split_whitespace();

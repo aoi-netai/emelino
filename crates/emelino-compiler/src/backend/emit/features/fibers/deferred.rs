@@ -10,16 +10,17 @@ pub(in crate::backend::emit) fn emit(
     let Value::Fiber { args, .. } = value else {
         unreachable!("Fiber entry")
     };
-    let [scope] = args.as_slice() else {
-        return Err(unsupported(
-            &function.name,
-            "Fiber::Deferred (phase 7 follow-up)",
-        ));
+    let scope = match args.as_slice() {
+        [] => "NULL".to_owned(),
+        [scope] => operand_expression(scope).map_err(|w| unsupported(&function.name, w))?,
+        _ => {
+            return Err(invalid_flow_ir(
+                &function.name,
+                "Deferred constructor arity",
+            ));
+        }
     };
-    let expression = format!(
-        "emela_deferred_create({})",
-        operand_expression(scope).map_err(|w| unsupported(&function.name, w))?
-    );
+    let expression = format!("emela_deferred_create({scope})");
     if let Some(dst) = dst {
         writer.assign(&variable_name(*dst), &expression)
     } else {

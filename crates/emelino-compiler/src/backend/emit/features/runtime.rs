@@ -1,4 +1,37 @@
 use super::*;
+
+fn emit_concat(
+    context: &mut BuiltinContext<'_, '_>,
+    dst: Option<VarId>,
+    args: &[Operand],
+) -> Emission {
+    let name = &context.function.name;
+    let dst = dst.ok_or_else(|| invalid_flow_ir(name, "Concat has no String destination"))?;
+    let Some((buffer, capacity)) = context.string_buffers.buffer(dst) else {
+        return Err(invalid_flow_ir(name, "Concat has no planned output buffer"));
+    };
+    // A caller's output can overlap any of the pieces, including in a loop.
+    // Preserve all of them until the last byte has been read.
+    let writer = &mut *context.writer;
+    writer.begin_block("");
+    writer.line(&format!(
+        "char snapshot[{}]; uint32_t bytes = 0;",
+        context.string_buffers.capacity
+    ));
+    for arg in args {
+        let part = operand_expression(arg).map_err(|variant| unsupported(name, variant))?;
+        writer.line(&format!(
+            "emela_emb_string_join_put(snapshot, {capacity}, &bytes, {part});"
+        ));
+    }
+    writer.assign(
+        &variable_name(dst),
+        &format!("emela_emb_string_copy_to_output((EmelaString){{ .data = snapshot, .length = (uint16_t)bytes }}, {buffer}, {capacity}, {capacity})")
+    );
+    writer.end_block();
+    Ok(())
+}
+
 pub(in crate::backend::emit) fn emit_show_string(
     context: &mut BuiltinContext<'_, '_>,
     dst: Option<VarId>,
@@ -239,6 +272,7 @@ pub(in crate::backend::emit) fn emit(
     args: &[Operand],
 ) -> Result<(), Vec<Error>> {
     match op {
+        RuntimeOp::Concat => emit_concat(context, dst, args),
         RuntimeOp::ShowString => emit_show_string(context, dst, args),
         RuntimeOp::DebugPrint => debug_print(context, dst, args),
         RuntimeOp::Retire => retire(context, dst, args),

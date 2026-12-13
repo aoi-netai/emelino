@@ -1,0 +1,34 @@
+import Std.Exit.{Success, Failure}
+import Std.Task.{Task, TaskGroup}
+import Std.Cause.{Cause}
+@external(c, "host_wait")
+suspend fn wait(n: Int) -> Int
+error Boom(n: Int) derive Show
+effect Wait { suspend fn get(n: Int) -> Int }
+handler Waiting: Wait { suspend fn get(n, resume) { resume(wait(n)) } }
+fn late(n: Int) -> Int fails Boom uses { Wait } {
+  (use Wait).get(n)
+  fail Boom(n: n)
+}
+pub fn work() -> Cause[Boom] uses { Async } {
+  with Waiting {
+    Exit.attempt(
+      || with Task.Group {
+        (use TaskGroup).start(
+          || with Task.Group {
+            with Task.Group {
+              (use TaskGroup).start(|| late(1))
+              (use Wait).get(2)
+            }
+          },
+        )
+        (use TaskGroup).start(|| late(3))
+        (use Wait).get(4)
+      },
+    ) match {
+      Success(_) -> panic("unexpected")
+      Failure(c) -> c
+    }
+  }
+}
+pub fn show(c: Cause[Boom]) -> String { Cause.to_string(c) }

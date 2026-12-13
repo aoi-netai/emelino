@@ -24,7 +24,7 @@ fn config(frequency: Int) -> Spi.SpiConfig {
 
 pub fn main() -> () {
   with BoardSpi {
-    spi = use Spi.Spi
+    spi <- Spi.Spi
     check(1, {
       spi.transfer(Spi.Spi1, [1], Int64.from_int(10))
       False

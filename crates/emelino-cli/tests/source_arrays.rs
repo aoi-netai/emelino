@@ -281,29 +281,27 @@ int main(void){{answer();return 2;}}
 fn arrays_cross_deferred_results_suspension_and_cancellation_without_leaks() {
     let source = r#"
 import Std.Array
-import Std.Fiber
-import Std.Deferred
+import Std.Task
+import Std.Deferred.{Deferred}
 pub fn answer() -> Bool {
-  Fiber.scope(|| {
-    d = Fiber.deferred()
-    child = Fiber.fork(|| {
-      a = Deferred.await(d)
+  with d = Deferred, pending = Deferred, tasks = Task.Group {
+    child = tasks.start(|| {
+      a = d.await()
       Array.set(a, 0, "child#{42}")
     })
     a = Array.from_list(["parent#{7}", "tail"])
-    Deferred.complete(d, a)
-    b = Fiber.join(child)
-    pending = Fiber.deferred()
-    blocked = Fiber.fork(|| {
+    d.complete(a)
+    b = child.join()
+    tasks.start(|| {
       owned = Array.from_list(["blocked#{1}", "payload"])
-      n: Int = Deferred.await(pending)
+      n: Int = pending.await()
       Array.set(owned, 0, "blocked#{n}")
     })
-    turn = Fiber.fork(|| 1)
-    Fiber.join(turn)
-    Fiber.interrupt(blocked)
+    turn = tasks.start(|| 1)
+    turn.join()
+    # The group interrupts the still blocked task on exit.
     Array.get(a, 0) == Some("parent7") && Array.get(b, 0) == Some("child42")
-  })
+  }
 }
 "#;
     let output = heap::with_heap_audit(support::compile(

@@ -395,6 +395,15 @@ impl LayoutEmission for CLayoutPlan<'_> {
             writer . line (& format ! ("case UINT32_C({}): emela_heap_enqueue(((emela_error_notes *)value)->head, pending, tail); break;" , self . error_notes_kind ())) ;
             writer . line (& format ! ("case UINT32_C({}): emela_heap_enqueue(((emela_error_note *)value)->next, pending, tail); break;" , self . error_note_kind ())) ;
         }
+        if self.runtime.has_sync {
+            writer.line("case EMELA_SEMAPHORE_KIND: break;");
+            writer.line("case EMELA_QUEUE_KIND: emela_heap_enqueue(((emela_queue *)value)->head, pending, tail); break;");
+            writer.line("case EMELA_QUEUE_ITEM_KIND: {");
+            writer.line("emela_queue_item *item = (emela_queue_item *)value;");
+            writer.line("emela_heap_enqueue(item->next, pending, tail);");
+            writer.line("emela_any_enqueue(item->value, pending, tail);");
+            writer.line("break; }");
+        }
         if self.runtime.has_scopes {
             writer.line(&format!("case UINT32_C({}): {{", self.scope_kind()));
             if self.has_error_ownership() {

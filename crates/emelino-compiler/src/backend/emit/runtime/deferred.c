@@ -5,6 +5,7 @@ static emela_deferred_slot *emela_deferred_slot_get(emela_deferred *deferred) {
   return slot;
 }
 static void emela_deferred_unlink(emela_deferred *deferred) {
+  if (deferred->scope == NULL) return;
   if (deferred->previous != NULL) deferred->previous->next = deferred->next;
   else deferred->scope->deferreds = deferred->next;
   if (deferred->next != NULL) deferred->next->previous = deferred->previous;
@@ -66,17 +67,20 @@ static inline EMELA_UNUSED EmelaAny emela_deferred_allocate(emela_scope *scope) 
   slot->head = slot->tail = NULL;
   slot->full = 0;
   emela_deferred *deferred = (emela_deferred *)emela_heap_allocate(sizeof(*deferred), EMELA_DEFERRED_KIND);
-  *deferred = (emela_deferred){.scope = scope, .next = scope->deferreds,
+  *deferred = (emela_deferred){.scope = scope,
     .slot = index, .generation = slot->generation};
-  if (scope->deferreds != NULL) scope->deferreds->previous = deferred;
-  scope->deferreds = deferred;
-  emela_heap_retain(scope);
+  if (scope != NULL) {
+    deferred->next = scope->deferreds;
+    if (scope->deferreds != NULL) scope->deferreds->previous = deferred;
+    scope->deferreds = deferred;
+    emela_heap_retain(scope);
+  }
   return (EmelaAny){.payload.any_box = deferred};
 }
 
 static inline EMELA_UNUSED emela_deferred_slot *emela_deferred_prepare_complete(emela_deferred *deferred) {
   if (deferred == NULL) emela_scheduler_invalid();
-  if (deferred->scope->ended)
+  if (deferred->scope != NULL && deferred->scope->ended)
     emela_board_defect(EMELA_DEFECT_PANIC, "deferred was completed after its scope ended", UINT16_C(44));
   emela_deferred_slot *slot = emela_deferred_slot_get(deferred);
   return slot->full ? NULL : slot;
@@ -86,13 +90,13 @@ static inline EMELA_UNUSED void emela_deferred_publish(emela_deferred_slot *slot
 }
 static inline EMELA_UNUSED emela_deferred_slot *emela_deferred_get_await(emela_deferred *deferred) {
   if (deferred == NULL) emela_scheduler_invalid();
-  if (deferred->scope->ended)
+  if (deferred->scope != NULL && deferred->scope->ended)
     emela_board_defect(EMELA_DEFECT_PANIC, "deferred was awaited after its scope ended", UINT16_C(42));
   return emela_deferred_slot_get(deferred);
 }
 static inline EMELA_UNUSED emela_deferred_slot *emela_deferred_get_poll(emela_deferred *deferred) {
   if (deferred == NULL) emela_scheduler_invalid();
-  if (deferred->scope->ended)
+  if (deferred->scope != NULL && deferred->scope->ended)
     emela_board_defect(EMELA_DEFECT_PANIC, "deferred was polled after its scope ended", UINT16_C(41));
   return emela_deferred_slot_get(deferred);
 }

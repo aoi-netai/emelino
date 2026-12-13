@@ -53,23 +53,37 @@ import Embedded.Uart
 import Embedded.Spi
 import Embedded.I2c
 @external(c, "recovery_regression_run")
-fn run_test() -> () use {}
+fn run_test() -> ()
 @external(c, "recovery_regression_failed")
-fn failure() -> () use {}
+fn failure() -> ()
+effect Regression {
+  fn run() -> ()
+  fn failed() -> ()
+}
+handler Host: Regression {
+  fn run() { run_test() }
+  fn failed() { failure() }
+}
 pub fn main() -> () {
-  with BoardGpio { with BoardUart { with BoardSpi { with BoardI2c {
-    (use Gpio.Gpio).configure(Gpio.GpioPin(16), Gpio.OutputPushPull(Gpio.NoPull, Gpio.High))
-    (use Uart.Uart).configure(Uart.Uart0, Uart.UartConfig(115200, Uart.Bits8, Uart.One,
-      Uart.NoParity, Uart.Both, Uart.NoFlowControl, Uart.Native))
-    (use Spi.Spi).configure(Spi.Spi1, Spi.SpiConfig(Spi.Master, Spi.TwoLine, Spi.Bits8,
-      Spi.IdleLow, Spi.FirstEdge, 1000000, Spi.MostSignificantFirst))
-    (use I2c.I2c).configure(I2c.I2c1, I2c.I2cConfig(100000, I2c.Standard))
-    run_test()
-  } } } } escape {
-    Gpio.GpioError(_) -> failure()
-    Uart.UartError(_) -> failure()
-    Spi.SpiError(_) -> failure()
-    I2c.I2cError(_) -> failure()
+  with test = Host {
+    with BoardGpio, BoardUart, BoardSpi, BoardI2c {
+      gpio <- Gpio.Gpio
+      gpio.configure(Gpio.GpioPin(16), Gpio.OutputPushPull(Gpio.NoPull, Gpio.High))
+      uart <- Uart.Uart
+      uart.configure(Uart.Uart0, Uart.UartConfig(115200, Uart.Bits8, Uart.One,
+        Uart.NoParity, Uart.Both, Uart.NoFlowControl, Uart.Native))
+      spi <- Spi.Spi
+      spi.configure(Spi.Spi1, Spi.SpiConfig(Spi.Master, Spi.TwoLine, Spi.Bits8,
+        Spi.IdleLow, Spi.FirstEdge, 1000000, Spi.MostSignificantFirst))
+      i2c <- I2c.I2c
+      i2c.configure(I2c.I2c1, I2c.I2cConfig(100000, I2c.Standard))
+      test.run()
+    } escape {
+      Gpio.GpioError(_) -> test.failed()
+      Uart.UartError(_) -> test.failed()
+      Spi.SpiError(_) -> test.failed()
+      I2c.I2cError(_) -> test.failed()
+    }
   }
 }
 '''

@@ -21,7 +21,8 @@ def main():
 import Embedded.Spi
 pub fn main() -> () {
   with BoardSpi {
-    (use Spi.Spi).configure(Spi.Spi1, Spi.SpiConfig(Spi.Master, Spi.TwoLine, Spi.Bits8,
+    spi <- Spi.Spi
+    spi.configure(Spi.Spi1, Spi.SpiConfig(Spi.Master, Spi.TwoLine, Spi.Bits8,
       Spi.IdleLow, Spi.FirstEdge, 1000000, Spi.MostSignificantFirst))
   } escape { Spi.SpiError(_) -> () }
 }

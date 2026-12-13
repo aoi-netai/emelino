@@ -24,29 +24,34 @@ fn received(tag: Int, event: Gpio.GpioEvent) -> () {
         Gpio.High -> 1 })
     }
   }
-  with BoardGpio { (use Gpio.Gpio).toggle(Target.output()) }
-  escape { Gpio.GpioError(_) -> raw_check(90, 0) }
+  with BoardGpio {
+    gpio <- Gpio.Gpio
+    gpio.toggle(Target.output())
+  } escape { Gpio.GpioError(_) -> raw_check(90, 0) }
 }
 fn original(event: Gpio.GpioEvent) -> () { received(10, event) }
 fn replacement(event: Gpio.GpioEvent) -> () { received(30, event) }
 fn install_capture(pin: Gpio.GpioPin) -> () fails Gpio.GpioError {
   with BoardGpio {
     tag = seed()
-    (use Gpio.Gpio).enable_interrupt(pin, Gpio.Rising, Normal,
+    gpio <- Gpio.Gpio
+    gpio.enable_interrupt(pin, Gpio.Rising, Normal,
       |event: Gpio.GpioEvent| received(tag, event))
   }
 }
 fn configure_input(pin: Gpio.GpioPin) -> () fails Gpio.GpioError uses { Gpio.Gpio } {
-  (use Gpio.Gpio).configure(pin, Gpio.Input(Gpio.Down))
+  gpio <- Gpio.Gpio
+  gpio.configure(pin, Gpio.Input(Gpio.Down))
 }
 fn install(pin: Gpio.GpioPin) -> () fails Gpio.GpioError uses { Gpio.Gpio } {
   configure_input(pin)
-  (use Gpio.Gpio).enable_interrupt(pin, Gpio.Rising, Normal, original)
+  gpio <- Gpio.Gpio
+  gpio.enable_interrupt(pin, Gpio.Rising, Normal, original)
 }
 
 pub fn main() -> () {
   with BoardGpio {
-    gpio = use Gpio.Gpio
+    gpio <- Gpio.Gpio
     gpio.configure(Target.output(), Gpio.OutputPushPull(Gpio.NoPull, Gpio.Low))
     check(1, !is_high(gpio.read(Target.output())))
     gpio.write(Target.output(), Gpio.High)

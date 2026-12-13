@@ -7,7 +7,11 @@ use crate::contract::ir::{
     Type, Value, VarId,
 };
 
-pub(super) fn lower(module: &mut Module, options: &crate::Options) {
+pub(super) fn lower(
+    module: &mut Module,
+    closures: &crate::contract::lowered::ClosureMetadata,
+    options: &crate::Options,
+) {
     let bases: HashMap<_, _> = module
         .core
         .effects
@@ -118,7 +122,11 @@ pub(super) fn lower(module: &mut Module, options: &crate::Options) {
             }
         }
 
-        erase_unused_static_values(function, &bases);
+        erase_unused_static_values(
+            function,
+            &bases,
+            &super::capture_sources(closures, function_id),
+        );
     }
 }
 
@@ -198,7 +206,11 @@ fn resolve_evidence(
     resolve_evidence(function, handlers, bases, (*base)?, effect, seen)
 }
 
-fn erase_unused_static_values(function: &mut Function, bases: &HashMap<EffectId, EffectId>) {
+fn erase_unused_static_values(
+    function: &mut Function,
+    bases: &HashMap<EffectId, EffectId>,
+    captures: &HashSet<VarId>,
+) {
     loop {
         let handlers: HashMap<_, _> = function
             .stmts
@@ -237,7 +249,7 @@ fn erase_unused_static_values(function: &mut Function, bases: &HashMap<EffectId,
                     .is_some(),
                     _ => false,
                 };
-                if !removable {
+                if !removable || captures.contains(dst) {
                     return None;
                 }
                 (!function_uses(function, *dst)).then_some(statement_id)

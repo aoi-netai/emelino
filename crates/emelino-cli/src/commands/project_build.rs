@@ -7,7 +7,7 @@ use std::ffi::OsString;
 use std::path::{Path, PathBuf};
 use std::{fs, io};
 
-pub const HELP: &str = "Usage: emelino build [directory] [--emit c|firmware] [--cc <executable>] [--sdk-dir <directory>]\n\nFinds Emelino.toml in the directory or its parents. Defaults to firmware.\n--emit c writes C and replay inputs without Python, a cross compiler or an SDK.\nRelative --cc and --sdk-dir paths are resolved from the calling directory.";
+pub const HELP: &str = "Usage: emelino build [directory] [--emit c|firmware] [--cc <executable>] [--sdk-dir <directory>] [--core-opt]\n\nFinds Emelino.toml in the directory or its parents. Defaults to firmware.\n--emit c writes C and replay inputs without Python, a cross compiler or an SDK.\nRelative --cc and --sdk-dir paths are resolved from the calling directory.";
 
 pub fn run(args: impl Iterator<Item = OsString>) -> Result<(), String> {
     let mut args = args;
@@ -15,8 +15,14 @@ pub fn run(args: impl Iterator<Item = OsString>) -> Result<(), String> {
     let mut emit = None;
     let mut cc = None;
     let mut sdk = None;
+    let mut core_opt = false;
     while let Some(arg) = args.next() {
-        if arg == "--emit" || arg == "--cc" || arg == "--sdk-dir" {
+        if arg == "--core-opt" {
+            if core_opt {
+                return Err("--core-opt was specified more than once".into());
+            }
+            core_opt = true;
+        } else if arg == "--emit" || arg == "--cc" || arg == "--sdk-dir" {
             let value = args
                 .next()
                 .filter(|value| !value.is_empty() && !value.to_string_lossy().starts_with('-'))
@@ -73,7 +79,8 @@ pub fn run(args: impl Iterator<Item = OsString>) -> Result<(), String> {
         config.exports[0].symbol = "emelino_app_main".into();
     }
     let entry = project.root.join(&project.manifest.project.entry);
-    let flow = frontend::generate_sources(&supplied, &project.entry_name()?, &entry)?;
+    let flow =
+        frontend::generate_with_options(&supplied, &project.entry_name()?, &entry, core_opt)?;
     let program = upstream_adapter::adapt(&flow.module, &config.export_pairs()?)?;
     config.validate_entry(&program)?;
     let input = emelino_compiler::BackendInput::new(program).map_err(errors)?;

@@ -222,7 +222,18 @@ pub(in crate::backend::emit) fn emit_owned_cleanup(
         }
         emit_release_if_owned(layouts, function, variable, writer);
     }
-    if layouts.runtime.has_cause_raise
+    if layouts.runtime.has_immediate_wait && !function.suspends && !function.constant {
+        // The synchronous C ABI has no interrupted result. Notify the board
+        // only after the outermost call has run releases and dropped locals.
+        writer.begin_block("if (emela_host_entry)");
+        writer.line("emela_host_active = 0;");
+        writer.begin_block("if (emela_host_interrupted)");
+        writer.line("emela_host_interrupted = 0;");
+        writer.line("emela_board_defect(EMELA_DEFECT_PANIC, \"immediate operation did not resume\", UINT16_C(34));");
+        writer.end_block();
+        writer.end_block();
+    }
+    if (layouts.runtime.has_cause_raise || layouts.runtime.has_immediate_wait)
         && layouts.runtime.has_unwind
         && !function.suspends
         && !function.constant

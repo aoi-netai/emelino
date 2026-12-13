@@ -1,0 +1,13 @@
+import Std.Task.{Task, TaskGroup}
+@external(c, "mark")
+fn mark(n: Int) -> () uses {}
+pub fn skip() -> Int uses { Async } {
+  with Task.Group {
+    (use TaskGroup).start(|| {
+      mark(99)
+      1
+    })
+    mark(1)
+    7
+  }
+}

@@ -178,7 +178,7 @@ pub(super) fn normalize_catalog(program: &mut Program) -> Result<()> {
                 pending.extend(args.iter().copied());
                 let fields: Vec<_> = fields
                     .into_iter()
-                    .map(|field| program.core.types.subst(field, &args))
+                    .map(|field| program.core.types.subst_abi(field, &args))
                     .collect();
                 for field in fields {
                     if !program.core.expanding_enums.contains(&id)
@@ -373,7 +373,7 @@ pub(super) fn enum_fields(
     let mut types = program.core.types.clone();
     let fields: Vec<_> = fields
         .iter()
-        .map(|&field| types.subst(field, args))
+        .map(|&field| types.subst_abi(field, args))
         .collect();
     if fields
         .iter()

@@ -16,6 +16,7 @@ fn returned_function_references_remain_reachable_and_indirect_calls_use_their_ab
         ret: TypeId::INT,
         fails: false,
         suspends: false,
+        uses: false,
         ev: false,
         sets: None,
     }));
@@ -117,6 +118,7 @@ fn returned_closures_own_captured_string_views_and_release_every_call() {
         ret: TypeId::STRING,
         fails: false,
         suspends: false,
+        uses: false,
         ev: false,
         sets: None,
     }));
@@ -222,6 +224,7 @@ fn loop_variable_captures_use_the_value_at_closure_creation() {
         ret: TypeId::INT,
         fails: false,
         suspends: false,
+        uses: false,
         ev: false,
         sets: None,
     }));
@@ -347,12 +350,14 @@ fn function_coercion_adapts_unit_erasure_evidence_and_failure_abi() {
         ret: TypeId::INT,
         fails: false,
         suspends: false,
+        uses: false,
         ev: false,
         sets: None,
     };
     let pure_type = p.core.types.intern(Type::Fn(pure.clone()));
     let adapted_type = p.core.types.intern(Type::Fn(FnType {
         fails: true,
+        uses: true,
         ev: true,
         ..pure
     }));
@@ -435,6 +440,7 @@ fn never_returning_function_values_widen_results_without_losing_failure_channels
             ret: TypeId::NEVER,
             fails,
             suspends: false,
+            uses: false,
             ev: false,
             sets: None,
         }));
@@ -443,6 +449,7 @@ fn never_returning_function_values_widen_results_without_losing_failure_channels
             ret: TypeId::INT,
             fails,
             suspends: false,
+            uses: false,
             ev: false,
             sets: None,
         }));
@@ -543,6 +550,7 @@ fn projected_function_abis_share_type_identity_through_composite_values() {
         ret: TypeId::INT,
         fails: false,
         suspends: false,
+        uses: false,
         ev: false,
         sets: None,
     }));
@@ -552,6 +560,7 @@ fn projected_function_abis_share_type_identity_through_composite_values() {
         ret: TypeId::INT,
         fails: false,
         suspends: false,
+        uses: false,
         ev: false,
         sets: Some(FnSets {
             errors: empty,

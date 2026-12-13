@@ -170,6 +170,29 @@ class LspTests(unittest.TestCase):
         self.assertTrue({"configure", "read", "write", "toggle"} <= names, names)
         self.assertFalse((self.root / "target/emelino/raspberry-pi-pico/firmware").exists())
 
+    def test_standard_library_and_local_loop_scope(self):
+        source = """import Std.Bytes
+pub fn main() -> Int {
+  fn count(text: String) -> Int { Bytes.size(Bytes.encode_utf8(text)) }
+  result = loop again(index: 0) {
+    if index < 2 { again(index + 1) } else { count("ok") }
+  }
+  result + 40
+}
+"""
+        self.main.write_text(source)
+        client = self.start()
+        client.open(self.main, source)
+        self.assertEqual(client.errors(), [])
+        target = client.query("definition", self.main, source, "encode_utf8")
+        library = Path(unquote(urlparse(target["uri"]).path))
+        self.assertEqual(library.name, "Std.Bytes.emel")
+        self.assertIn("fn encode_utf8", library.read_text().splitlines()[target["range"]["start"]["line"]])
+        inside = client.query("completion", self.main, source, "index < 2")["items"]
+        self.assertTrue({"again", "index", "count"} <= {item["label"] for item in inside})
+        after = client.query("completion", self.main, source, "result + 40")["items"]
+        self.assertFalse({"again", "index", "text"} & {item["label"] for item in after})
+
     def test_user_modules_unsaved_type_errors_recovery_and_close(self):
         math = self.root / "src/math.emel"
         math.write_text('## Returns the answer.\npub fn answer() -> Int { 42 }\n')

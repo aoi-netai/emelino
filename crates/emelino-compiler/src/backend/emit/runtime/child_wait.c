@@ -61,11 +61,14 @@ static void emela_child_wait_step(emela_fiber *fiber, emela_frame *base) {
   emela_child *child = waiter->child;
   emela_child_check(child, waiter->verb);
   if (child->status == 0 || waiter->linked) emela_scheduler_invalid();
-  if (waiter->verb == EMELA_WAIT_JOIN && child->status == 2)
-    emela_board_defect(EMELA_DEFECT_PANIC, "fiber was interrupted", UINT16_C(21));
-#ifdef EMELA_FAILURE_RUNTIME
-  if (waiter->verb == EMELA_WAIT_JOIN && child->status == 3) {
-    /* The scope's original failure remains the boundary result. */
+  if (waiter->verb == EMELA_WAIT_JOIN && child->status != 1) {
+#ifdef EMELA_LEGACY_SCOPE
+    if (child->status == 2)
+      emela_board_defect(EMELA_DEFECT_PANIC, "fiber was interrupted", UINT16_C(21));
+#endif
+    /* Only a masked release can observe an interrupted or failed task. Unwind
+       through that mask to the existing interruption or group failure boundary.
+       Marking the owner cancelled here would also discard its caught error. */
     for (uint32_t slot = 0; slot < EMELA_FIBER_CAPACITY; slot++) {
       emela_fiber *context = &emela_fibers[slot];
       if (context->state != EMELA_FIBER_FREE && emela_same_fiber(context->root, fiber->root))
@@ -73,7 +76,6 @@ static void emela_child_wait_step(emela_fiber *fiber, emela_frame *base) {
     }
     return;
   }
-#endif
   /* Even a discarded result must observe termination and interruption. */
   if (waiter->deliver != NULL && waiter->result != NULL) waiter->deliver(child, waiter->result);
   emela_frame_return(fiber);

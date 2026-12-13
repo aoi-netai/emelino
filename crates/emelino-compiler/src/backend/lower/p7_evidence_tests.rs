@@ -2,6 +2,7 @@ use super::*;
 
 fn empty_effect(p: &mut Program) -> (EffectId, TypeId) {
     let effect = p.core.effects.alloc(EffectDef {
+        display: None,
         name: "Empty".into(),
         decl: "Empty".into(),
         args: vec![],

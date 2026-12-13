@@ -299,7 +299,14 @@ fn validate_isr_function(
 }
 
 fn live_variables(function: &Function) -> HashSet<VarId> {
-    let mut variables: HashSet<_> = function.params.iter().copied().collect();
+    // A closed v0.29 callback receives NULL in its unused evidence slot.
+    // Any actual read, capture or reassignment below makes the variable live.
+    let mut variables: HashSet<_> = function
+        .params
+        .iter()
+        .copied()
+        .filter(|p| function.vars[*p].ty != TypeId::EVIDENCE)
+        .collect();
     for (_, statement) in function
         .stmts
         .iter()

@@ -119,6 +119,11 @@ fn definitions(source: &emela_core::Module) -> Result<d::Definitions, String> {
 
 fn adapt_builtin(source: &emela_core::Builtin) -> d::Builtin {
     match source {
+        emela_core::Builtin::StringAsciiLower => d::Builtin::StringAsciiLower,
+        emela_core::Builtin::StringAsciiUpper => d::Builtin::StringAsciiUpper,
+        emela_core::Builtin::ArrayGetOr => d::Builtin::ArrayGetOr,
+        emela_core::Builtin::ArrayLoadUnchecked => d::Builtin::ArrayLoadUnchecked,
+        emela_core::Builtin::ArrayMapRange => d::Builtin::ArrayMapRange,
         emela_core::Builtin::StringLength => d::Builtin::StringLength,
         emela_core::Builtin::StringByteSize => d::Builtin::StringByteSize,
         emela_core::Builtin::StringAppend => d::Builtin::StringAppend,
@@ -197,6 +202,7 @@ fn adapt_ctor_ref(source: &emela_core::CtorRef) -> d::CtorRef {
 
 fn adapt_effect_def(source: &emela_core::EffectDef) -> d::EffectDef {
     let emela_core::EffectDef {
+        display,
         name,
         decl,
         args,
@@ -204,6 +210,7 @@ fn adapt_effect_def(source: &emela_core::EffectDef) -> d::EffectDef {
         label_of,
     } = source;
     d::EffectDef {
+        display: display.map(str::to_owned),
         name: name.clone(),
         decl: decl.clone(),
         args: args.iter().map(|value| type_id(*value)).collect(),
@@ -246,12 +253,25 @@ fn adapt_external_binding(source: &emela_core::ExternalBinding) -> d::ExternalBi
 
 fn adapt_fiber_op(source: &emela_core::FiberOp) -> d::FiberOp {
     match source {
-        emela_core::FiberOp::Scope { fails } => d::FiberOp::Scope { fails: *fails },
+        emela_core::FiberOp::Semaphore => d::FiberOp::Semaphore,
+        emela_core::FiberOp::Queue => d::FiberOp::Queue,
+        emela_core::FiberOp::Acquire => d::FiberOp::Acquire,
+        emela_core::FiberOp::TryAcquire => d::FiberOp::TryAcquire,
+        emela_core::FiberOp::Release => d::FiberOp::Release,
+        emela_core::FiberOp::Available => d::FiberOp::Available,
+        emela_core::FiberOp::Offer => d::FiberOp::Offer,
+        emela_core::FiberOp::Take => d::FiberOp::Take,
+        emela_core::FiberOp::TryOffer => d::FiberOp::TryOffer,
+        emela_core::FiberOp::QueuePoll => d::FiberOp::QueuePoll,
+        emela_core::FiberOp::Size => d::FiberOp::Size,
+        emela_core::FiberOp::Close => d::FiberOp::Close,
+        emela_core::FiberOp::Scope { fails, background } => d::FiberOp::Scope {
+            fails: *fails,
+            background: *background,
+        },
         emela_core::FiberOp::Fork => d::FiberOp::Fork,
         emela_core::FiberOp::Deferred => d::FiberOp::Deferred,
         emela_core::FiberOp::Join => d::FiberOp::Join,
-        emela_core::FiberOp::Await { exit } => d::FiberOp::Await { exit: id(*exit) },
-        emela_core::FiberOp::Interrupt => d::FiberOp::Interrupt,
         emela_core::FiberOp::Attempt { exit, suspends } => d::FiberOp::Attempt {
             exit: id(*exit),
             suspends: *suspends,
@@ -280,6 +300,7 @@ fn adapt_fn_type(source: &emela_core::FnType) -> d::FnType {
         fails,
         suspends,
         ev,
+        uses,
         sets,
     } = source;
     d::FnType {
@@ -288,6 +309,7 @@ fn adapt_fn_type(source: &emela_core::FnType) -> d::FnType {
         fails: *fails,
         suspends: *suspends,
         ev: *ev,
+        uses: *uses,
         sets: sets.as_ref().map(adapt_fn_sets),
     }
 }
@@ -408,9 +430,9 @@ fn adapt_callee(source: &emela_lir::Callee) -> d::Callee {
 }
 
 fn adapt_case(source: &emela_lir::Case) -> d::Case {
-    let emela_lir::Case { key, body } = source;
+    let emela_lir::Case { keys, body } = source;
     d::Case {
-        key: adapt_case_key(key),
+        keys: keys.iter().map(adapt_case_key).collect(),
         body: id(*body),
     }
 }
@@ -452,7 +474,15 @@ fn adapt_function(
     source: &emela_lir::Function,
     core: &mut d::Definitions,
 ) -> Result<d::Function, String> {
-    if source.env.is_some() || source.defects {
+    // Later passes change ownership and calling conventions. Never silently
+    // discard their metadata on a module labelled as raw Flow.
+    if source.env.is_some()
+        || source.defects
+        || !source.borrowed.is_empty()
+        || !source.drop_kinds.is_empty()
+        || !source.reuse.is_empty()
+        || !source.rc_local_bases.is_empty()
+    {
         return Err(format!(
             "function `{}` has metadata from a later IR stage",
             source.name
@@ -541,6 +571,7 @@ fn adapt_prim_ty(source: &emela_lir::PrimTy) -> d::PrimTy {
 
 fn adapt_runtime_op(source: &emela_lir::RuntimeOp) -> d::RuntimeOp {
     match source {
+        emela_lir::RuntimeOp::Concat => d::RuntimeOp::Concat,
         emela_lir::RuntimeOp::ShowString => d::RuntimeOp::ShowString,
         emela_lir::RuntimeOp::DebugPrint => d::RuntimeOp::DebugPrint,
         emela_lir::RuntimeOp::Retire => d::RuntimeOp::Retire,

@@ -15,6 +15,13 @@ pub(super) fn normalize(program: &mut Program) -> Result<Vec<TypeId>> {
     let original = &program.core.types;
     let mut nodes = original.types.clone();
     for node in &mut nodes {
+        // v0.29 Flow distinguishes the effect requirement (uses) from
+        // the actual evidence parameter (ev). A function reference and an
+        // equivalent closure may differ only in uses. Retain both facts in
+        // saved IR, then merge by ABI here, including nested types.
+        if let Type::Fn(ft) = node {
+            ft.uses = false;
+        }
         if let Type::Handler(effect) = node {
             *effect = *bases
                 .get(effect)
