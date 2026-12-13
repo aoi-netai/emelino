@@ -810,11 +810,11 @@ fn tuple_constructor_projection_and_enum_switch_execute() {
         on: SwitchOn::Tag(choice),
         cases: vec![
             Case {
-                key: CaseKey::Variant(0),
+                keys: vec![CaseKey::Variant(0)],
                 body: number_case,
             },
             Case {
-                key: CaseKey::Variant(1),
+                keys: vec![CaseKey::Variant(1)],
                 body: empty_case,
             },
         ],
@@ -1416,11 +1416,11 @@ fn unit_enum_uses_the_scalar_tag_representation() {
         on: SwitchOn::Tag(tag),
         cases: vec![
             Case {
-                key: CaseKey::Variant(0),
+                keys: vec![CaseKey::Variant(0)],
                 body: first,
             },
             Case {
-                key: CaseKey::Variant(1),
+                keys: vec![CaseKey::Variant(1)],
                 body: second,
             },
         ],

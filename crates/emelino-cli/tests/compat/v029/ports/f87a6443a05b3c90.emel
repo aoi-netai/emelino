@@ -1,0 +1,36 @@
+import Std.Task.{Task, TaskGroup}
+import Std.Deferred.{Deferred}
+@external(c, "host_wait")
+suspend fn wait(n: Int) -> Int
+@external(c, "mark")
+fn mark(n: Int) -> () uses {}
+effect Wait { suspend fn get(n: Int) -> Int }
+handler Waiting: Wait { suspend fn get(n, resume) { resume(wait(n)) } }
+pub fn cancel(early: Bool) -> Int uses { Async } {
+  with Waiting {
+    with d = Deferred, Task.Group {
+      with a = Deferred, b = Deferred, Task.Group {
+        (use TaskGroup).start(|| {
+          a.await()
+          d.await()
+          mark(99)
+        })
+        (use TaskGroup).start(|| {
+          b.await()
+          d.await()
+          mark(99)
+        })
+        (use TaskGroup).start(|| {
+          a.complete(())
+          b.complete(())
+          d.await()
+          mark(99)
+        })
+        (use Wait).get(1)
+        if early { d.complete(42) } else { False }
+      }
+      d.complete(42)
+      d.await()
+    }
+  }
+}

@@ -1,0 +1,44 @@
+import Std.Task.{Task, TaskGroup}
+import Std.Deferred.{Deferred}
+pub enum Packet {
+  Data((String, Option[String]), List[String])
+  Empty
+}
+@external(c, "host_packet")
+suspend fn packet(value: Packet) -> Packet
+@external(c, "host_text")
+suspend fn text(value: String) -> String
+effect Device {
+  suspend fn packet(value: Packet) -> Packet
+  suspend fn text(value: String) -> String
+}
+handler Board: Device {
+  suspend fn packet(value, resume) { resume(packet(value)) }
+  suspend fn text(value, resume) { resume(text(value)) }
+}
+pub fn exchange(value: Packet) -> Packet uses { Async } {
+  with Board { (use Device).packet(value) }
+}
+pub fn echoed(value: String) -> String uses { Async } {
+  with Board { (use Device).text(value) }
+}
+pub fn scoped(value: Packet) -> Packet uses { Async } {
+  with Board {
+    with Task.Group {
+      child = (use TaskGroup).start(|| (use Device).packet(value))
+      Task.join(child)
+    }
+  }
+}
+pub fn deferred(value: Packet) -> Packet uses { Async } {
+  with Board {
+    with completion = Deferred, Task.Group {
+      (use TaskGroup).start(|| completion.complete((use Device).packet(value)))
+      completion.await()
+    }
+  }
+}
+pub fn seed(n: Int) -> Packet {
+  value = Int.to_string(n)
+  Data((value, Some(value)), [value])
+}

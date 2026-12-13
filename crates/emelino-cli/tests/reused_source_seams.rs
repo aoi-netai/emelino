@@ -21,13 +21,26 @@ mod integration;
 mod protect;
 
 fn adapted(source: &str, aliases: &[(String, String)]) -> Program {
-    let generated =
-        emelino_cli::frontend::generate(&migrate::source(source), Path::new("main.emel")).unwrap();
+    let source = migrate::source(source);
+    if let Some(program) = migrate::retired(&source) {
+        return migrate::select(program, aliases);
+    }
+    let generated = emelino_cli::frontend::generate(&source, Path::new("main.emel")).unwrap();
     emelino_cli::upstream_adapter::adapt(&generated.module, aliases).unwrap()
 }
 fn adapted_public(source: &str, prefix: &str) -> Program {
-    let generated =
-        emelino_cli::frontend::generate(&migrate::source(source), Path::new("main.emel")).unwrap();
+    let source = migrate::source(source);
+    if let Some(program) = migrate::retired(&source) {
+        let aliases: Vec<_> = program
+            .functions
+            .iter()
+            .filter(|(_, function)| function.exported)
+            .map(|(_, function)| (function.name.clone(), format!("{prefix}{}", function.name)))
+            .collect();
+        let aliases = &aliases;
+        return migrate::select(program, aliases);
+    }
+    let generated = emelino_cli::frontend::generate(&source, Path::new("main.emel")).unwrap();
     let aliases: Vec<_> = generated
         .module
         .functions

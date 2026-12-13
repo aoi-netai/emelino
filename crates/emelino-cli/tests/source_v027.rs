@@ -64,8 +64,8 @@ pub fn answer() -> String {
 #[test]
 fn product_frontend_rejects_obsolete_syntax() {
     for (source, code) in [
-        ("pub fn f() -> Int use {} { 1 }", "E0147"),
-        ("pub fn f() -> Int { (fn(x) { x + 1 })(1) }", "E0148"),
+        ("pub fn f() -> Int use {} { 1 }", "E1404"),
+        ("pub fn f() -> Int { (fn(x) { x + 1 })(1) }", "E1405"),
     ] {
         let error = emelino_cli::frontend::generate(source, std::path::Path::new("main.emel"))
             .err()

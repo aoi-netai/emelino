@@ -35,8 +35,9 @@ pub(super) fn runtime_metadata(program: &Program, emitted: &HashSet<FnId>) -> bo
     scopes
 }
 
-/// Merely constructing Scope's capability includes its deferred operation closure.
-/// It needs storage only when a reachable operation actually calls that constructor.
+/// A v0.29 Deferred is an independent constructor. In legacy IR, constructing
+/// Scope's capability also creates its deferred operation closure. Reserve slots
+/// for that closure only if a reachable operation calls it.
 pub(super) fn needs_deferred_pool(
     program: &Program,
     closures: &crate::contract::lowered::ClosureMetadata,
@@ -138,7 +139,8 @@ pub(super) fn value_type(
         .iter()
         .map(|value| operand(function, value, available))
         .collect::<Result<Vec<_>>>()?;
-    if !matches!(op, FiberOp::Scope { fails: true } | FiberOp::CauseRaise) && on_fail.is_some() {
+    if !matches!(op, FiberOp::Scope { fails: true, .. } | FiberOp::CauseRaise) && on_fail.is_some()
+    {
         return Err(fail("nonfailing fiber operation has a failure edge"));
     }
     if matches!(
@@ -147,14 +149,13 @@ pub(super) fn value_type(
             | FiberOp::Join
             | FiberOp::Await { .. }
             | FiberOp::Interrupt
-            | FiberOp::DeferredAwait
             | FiberOp::Attempt { suspends: true, .. }
     ) && !function.suspends
     {
         return Err(fail("fiber wait requires a suspending caller"));
     }
     match op {
-        FiberOp::Scope { fails } => {
+        FiberOp::Scope { fails, .. } => {
             let [body] = actual.as_slice() else {
                 return Err(fail("Scope expects one body"));
             };
@@ -179,21 +180,28 @@ pub(super) fn value_type(
             let Type::Fn(ft) = program.core.ty(*body) else {
                 return Err(fail("Fork body is not a function"));
             };
-            if !ft.params.is_empty() || ft.ret != TypeId::ANY || ft.ev || !ft.suspends {
+            if !ft.params.is_empty()
+                || !matches!(ft.ret, TypeId::ANY | TypeId::UNIT)
+                || ft.ev
+                || !ft.suspends
+            {
                 return Err(fail(
-                    "Fork body must be a suspending fn() -> Any without evidence",
+                    "Fork body must be a suspending fn() -> Any or Unit without evidence",
                 ));
             }
             if let Some(ty) = expected.filter(|ty| *ty != TypeId::ANY) {
-                handle(program, function, ty, "Std.Fiber.Fiber")?;
+                handle(program, function, ty, "Std.Task.Task")?;
             }
             Ok(expected.unwrap_or(TypeId::ANY))
         }
         FiberOp::Deferred => {
-            let [scope] = actual.as_slice() else {
-                return Err(fail("Deferred expects one scope"));
-            };
-            expect_type(function, *scope, TypeId::FIBER_SCOPE)?;
+            // A Deferred handler owns its cell independently of any Task.Group.
+            // Legacy raw IR can also bind a cell explicitly to its enclosing scope.
+            match actual.as_slice() {
+                [] => {}
+                [scope] => expect_type(function, *scope, TypeId::FIBER_SCOPE)?,
+                _ => return Err(fail("Deferred expects no arguments or one legacy scope")),
+            }
             if let Some(ty) = expected.filter(|ty| *ty != TypeId::ANY) {
                 handle(program, function, ty, "Std.Deferred.Deferred")?;
             }
@@ -203,7 +211,7 @@ pub(super) fn value_type(
             let [child] = actual.as_slice() else {
                 return Err(fail("fiber wait expects one handle"));
             };
-            let value = handle(program, function, *child, "Std.Fiber.Fiber")?;
+            let value = handle(program, function, *child, "Std.Task.Task")?;
             match op {
                 FiberOp::Join => Ok(value),
                 FiberOp::Interrupt => Ok(TypeId::UNIT),
@@ -219,11 +227,66 @@ pub(super) fn value_type(
             expect_type(function, *value, wanted)?;
             Ok(TypeId::BOOL)
         }
-        FiberOp::DeferredAwait | FiberOp::Poll => {
-            let [deferred] = actual.as_slice() else {
-                return Err(fail("Deferred read expects one handle"));
+        FiberOp::Semaphore | FiberOp::Queue => {
+            if actual != [TypeId::INT] {
+                return Err(fail("Semaphore and Queue constructors expect one Int"));
+            }
+            if let Some(ty) = expected.filter(|ty| *ty != TypeId::ANY) {
+                if op == FiberOp::Queue {
+                    handle(program, function, ty, "Std.Queue.Queue")?;
+                } else {
+                    semaphore(program, function, ty)?;
+                }
+            }
+            Ok(expected.unwrap_or(TypeId::ANY))
+        }
+        FiberOp::Acquire | FiberOp::TryAcquire | FiberOp::Release => {
+            let [cell, TypeId::INT] = actual.as_slice() else {
+                return Err(fail("permit operation expects a Semaphore and an Int"));
             };
-            let value = handle(program, function, *deferred, "Std.Deferred.Deferred")?;
+            semaphore(program, function, *cell)?;
+            Ok(if op == FiberOp::TryAcquire {
+                TypeId::BOOL
+            } else {
+                TypeId::UNIT
+            })
+        }
+        FiberOp::Available => {
+            let [cell] = actual.as_slice() else {
+                return Err(fail("Available expects one Semaphore"));
+            };
+            semaphore(program, function, *cell)?;
+            Ok(TypeId::INT)
+        }
+        FiberOp::Offer | FiberOp::TryOffer => {
+            let [queue, value] = actual.as_slice() else {
+                return Err(fail("offer expects a Queue and a value"));
+            };
+            let element = handle(program, function, *queue, "Std.Queue.Queue")?;
+            expect_type(function, *value, element)?;
+            Ok(TypeId::BOOL)
+        }
+        FiberOp::Size | FiberOp::Close => {
+            let [queue] = actual.as_slice() else {
+                return Err(fail("queue operation expects one Queue"));
+            };
+            handle(program, function, *queue, "Std.Queue.Queue")?;
+            Ok(if op == FiberOp::Size {
+                TypeId::INT
+            } else {
+                TypeId::UNIT
+            })
+        }
+        FiberOp::Take | FiberOp::QueuePoll | FiberOp::DeferredAwait | FiberOp::Poll => {
+            let (name, arity) = if matches!(op, FiberOp::Take | FiberOp::QueuePoll) {
+                ("Std.Queue.Queue", "Queue read expects one handle")
+            } else {
+                ("Std.Deferred.Deferred", "Deferred read expects one handle")
+            };
+            let [cell] = actual.as_slice() else {
+                return Err(fail(arity));
+            };
+            let value = handle(program, function, *cell, name)?;
             if op == FiberOp::DeferredAwait {
                 return Ok(value);
             }
@@ -286,13 +349,18 @@ pub(super) fn value_type(
                         return Err(fail("Cause kind enum is invalid"));
                     };
                     if definition.params != 0
-                        || definition.variants.len() != 3
-                        || definition
-                            .variants
-                            .iter()
-                            .any(|variant| !variant.tys.is_empty())
+                        || !matches!(definition.variants.len(), 2 | 3)
+                        || definition.variants[0].name != "Fail"
+                        || definition.variants[1].name != "Die"
+                        || (definition.variants.len() == 3
+                            && definition.variants[2].name != "Interrupt")
+                        || definition.variants.iter().any(|variant| {
+                            variant.fields != VariantFields::Unit || !variant.tys.is_empty()
+                        })
                     {
-                        return Err(fail("Cause kind requires three nullary variants"));
+                        return Err(fail(
+                            "Cause kind requires Fail and Die or the legacy interruption layout",
+                        ));
                     }
                     program
                         .core
@@ -314,6 +382,166 @@ pub(super) fn value_type(
         }
     }
 }
+
+/// A helper accepting a built-in capability can have a suspend ABI solely
+/// because that capability declares waiting operations. If the helper itself
+/// never suspends, compile a separate synchronous body for Immediate callers.
+/// Keep the original for tasks, and validate both bodies and their call sites.
+pub(super) fn specialize_immediate_helpers(program: &mut Program) {
+    let mut copies = HashMap::new();
+    let mut replacements = Vec::new();
+    for (caller, f) in program.functions.iter() {
+        if f.suspends {
+            continue;
+        }
+        let mut active = None;
+        for (id, stmt) in f.stmts.iter() {
+            let Stmt::Let {
+                value:
+                    Value::Call {
+                        callee: Callee::Direct(target),
+                        suspends: true,
+                        ..
+                    },
+                ..
+            } = stmt
+            else {
+                continue;
+            };
+            if !active
+                .get_or_insert_with(|| super::positions(f).0)
+                .contains_key(&id)
+                || !nonblocking_helper(program, &program.functions[*target])
+            {
+                continue;
+            }
+            replacements.push((caller, id, *target));
+        }
+    }
+    for (caller, id, target) in replacements {
+        let specialized = *copies.entry(target).or_insert_with(|| {
+            let mut body = program.functions[target].clone();
+            body.name.push_str("$immediate");
+            body.suspends = false;
+            body.exported = false;
+            body.export_symbol = None;
+            program.functions.alloc(body)
+        });
+        let Stmt::Let {
+            value: Value::Call {
+                callee, suspends, ..
+            },
+            ..
+        } = &mut program.functions[caller].stmts[id]
+        else {
+            unreachable!()
+        };
+        *callee = Callee::Direct(specialized);
+        *suspends = false;
+    }
+}
+
+fn nonblocking_helper(program: &Program, f: &Function) -> bool {
+    if !f.suspends
+        || f.external.is_some()
+        || f.body.is_none()
+        || f.params
+            .last()
+            .is_none_or(|&id| f.vars[id].ty != TypeId::EVIDENCE)
+        || !f.params.iter().any(|&id| {
+            matches!(program.core.ty(f.vars[id].ty),
+            Type::Handler(effect) if matches!(program.core.effects[*effect].decl.as_str(),
+                "Std.Queue.Queue" | "Std.Semaphore.Semaphore" | "Std.Deferred.Deferred"))
+        })
+    {
+        return false;
+    }
+    let active = super::positions(f).0;
+    active.keys().all(|&id| match &f.stmts[id] {
+        Stmt::Let {
+            value: Value::Call { suspends: true, .. } | Value::Fiber { .. },
+            ..
+        } => false,
+        Stmt::Let {
+            value:
+                Value::Call {
+                    callee: Callee::Op { effect, op, .. },
+                    ..
+                },
+            ..
+        } => program.core.effects[*effect]
+            .ops
+            .get(*op)
+            .is_some_and(|op| !op.suspend),
+        _ => true,
+    })
+}
+
+/// In Immediate code, a Permits cleanup retains the suspend ABI. Only accept
+/// the nullary release projected from the (Permit, release) pair. A different
+/// suspending call in the same function still needs a suspending caller.
+pub(super) fn is_immediate_release(
+    program: &Program,
+    f: &Function,
+    callee: VarId,
+    ft: &FnType,
+) -> bool {
+    if ft.ev || ft.fails || !ft.params.is_empty() || ft.ret != TypeId::UNIT {
+        return false;
+    }
+    let Some((_, mut definition)) = f.stmts.iter().find(|(_, s)| s.dst() == Some(callee)) else {
+        return false;
+    };
+    // Pattern projection in upstream Flow can be wrapped in a single Break.
+    if let Stmt::Block { label, body, .. } = definition {
+        let Seq {
+            stmts,
+            term:
+                Term::Break {
+                    label: target,
+                    value: Some(Operand::Var(result)),
+                },
+        } = &f.seqs[*body]
+        else {
+            return false;
+        };
+        let [statement] = stmts.as_slice() else {
+            return false;
+        };
+        definition = &f.stmts[*statement];
+        if label != target || definition.dst() != Some(*result) {
+            return false;
+        }
+    }
+    let Stmt::Let {
+        value: Value::TupleGet { base, index: 1 },
+        ..
+    } = definition
+    else {
+        return false;
+    };
+    let Type::Tuple(fields) = program.core.ty(f.vars[*base].ty) else {
+        return false;
+    };
+    matches!(fields.as_slice(), [permit, release]
+        if *release == f.vars[callee].ty
+            && matches!(program.core.ty(*permit), Type::Handler(id)
+                if program.core.effects[*id].decl == "Std.Semaphore.Permit"))
+}
+
+fn semaphore(program: &Program, function: &Function, ty: TypeId) -> Result<()> {
+    if matches!(program.core.ty(ty), Type::Enum(id, args)
+        if args.is_empty() && program.core.enums[*id].external
+            && program.core.enums[*id].name == "Std.Semaphore.Semaphore")
+    {
+        Ok(())
+    } else {
+        Err(invalid(
+            &function.name,
+            "permit operation expects a Semaphore",
+        ))
+    }
+}
 fn handle(program: &Program, function: &Function, ty: TypeId, name: &str) -> Result<TypeId> {
     let Type::Enum(id, args) = program.core.ty(ty) else {
         return Err(invalid(
@@ -321,8 +549,10 @@ fn handle(program: &Program, function: &Function, ty: TypeId, name: &str) -> Res
             "fiber handle is not a nominal external value",
         ));
     };
-    if !program.core.enums[*id].external || program.core.enums[*id].name != name || args.len() != 1
-    {
+    let definition = &program.core.enums[*id];
+    let matches_name = definition.name == name
+        || (name == "Std.Task.Task" && definition.name == "Std.Fiber.Fiber");
+    if !definition.external || !matches_name || args.len() != 1 {
         return Err(invalid(
             &function.name,
             "fiber handle has a different runtime identity",
@@ -375,25 +605,30 @@ fn exit_type(
 /// retain their nominal identity through an explicit checked extraction.
 pub(super) fn normalize_values(program: &mut Program) {
     for (_, function) in program.functions.iter_mut() {
-        let pending: Vec<_> = function
-            .stmts
-            .iter()
-            .filter_map(|(id, statement)| {
-                let Stmt::Let {
-                    dst: Some(dst),
-                    value:
-                        Value::Fiber {
-                            op: FiberOp::Fork | FiberOp::Deferred,
-                            ..
-                        },
-                    ..
-                } = statement
-                else {
-                    return None;
-                };
-                (function.vars[*dst].ty != TypeId::ANY).then_some((id, *dst))
-            })
-            .collect();
+        let pending: Vec<_> =
+            function
+                .stmts
+                .iter()
+                .filter_map(|(id, statement)| {
+                    let Stmt::Let {
+                        dst: Some(dst),
+                        value:
+                            Value::Fiber {
+                                op:
+                                    FiberOp::Fork
+                                    | FiberOp::Deferred
+                                    | FiberOp::Queue
+                                    | FiberOp::Semaphore,
+                                ..
+                            },
+                        ..
+                    } = statement
+                    else {
+                        return None;
+                    };
+                    (function.vars[*dst].ty != TypeId::ANY).then_some((id, *dst))
+                })
+                .collect();
         let mut after = HashMap::new();
         for (statement, destination) in pending {
             let raw = function.vars.alloc(VarData {

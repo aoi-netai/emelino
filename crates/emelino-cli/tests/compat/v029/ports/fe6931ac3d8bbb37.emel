@@ -1,0 +1,18 @@
+import Std.Task.{Task, TaskGroup}
+pub fn text(n: Int) -> String uses { Async } {
+  with Task.Group {
+    child = (use TaskGroup).start(|| Int.to_string(n))
+    first = Task.join(child)
+    Task.join(child)
+    first
+  }
+}
+pub fn list(n: Int) -> List[Int] uses { Async } {
+  with Task.Group {
+    child = (use TaskGroup).start(|| [n, n + 1])
+    first = Task.join(child)
+    Task.join(child)
+    first
+  }
+}
+pub fn sum(xs: List[Int]) -> Int { List.fold(xs, 0, |a, b| a + b) }

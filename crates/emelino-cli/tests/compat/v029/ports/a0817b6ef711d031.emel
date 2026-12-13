@@ -1,0 +1,28 @@
+import Std.Task.{Task, TaskGroup}
+import Std.Deferred.{Deferred}
+@external(c, "mark")
+fn mark(n: Int) -> () uses {}
+pub fn work() -> Int uses { Async } {
+  with d = Deferred, a = Deferred, b = Deferred, Task.Group {
+    (use TaskGroup).start(|| {
+      x = d.await()
+      mark(x + 1)
+      a.complete(())
+    })
+    (use TaskGroup).start(|| {
+      x = d.await()
+      mark(x + 2)
+      b.complete(())
+    })
+    (use TaskGroup).start(|| {
+      mark(30)
+      d.complete(10)
+      mark(31)
+    })
+    mark(0)
+    a.await()
+    b.await()
+    mark(40)
+    d.await()
+  }
+}

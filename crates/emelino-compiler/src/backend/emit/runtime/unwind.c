@@ -13,8 +13,15 @@ static int emela_interrupt_masked(emela_fiber *fiber) {
   emela_scheduler_invalid();
 }
 static int emela_should_unwind(emela_fiber *fiber) {
-#ifdef EMELA_FAILURE_RUNTIME
+#ifdef EMELA_FORCE_INTERRUPT
   if (fiber->forced) return 1;
+#endif
+#ifdef EMELA_SYNC_RUNTIME
+  /* Delivery has already consumed the queue value or permits. Interruption
+   * now takes effect at the next suspension, after the continuation runs. */
+  if (fiber->sync_served) return 0;
+#endif
+#ifdef EMELA_FAILURE_RUNTIME
   /* Deliver an observed failure before an external interruption discards its frame. */
   if (fiber->top != NULL && fiber->top->has_failure != NULL &&
       fiber->top->has_failure(fiber, fiber->top)) return 0;
@@ -30,7 +37,7 @@ typedef struct {
   uint32_t next;
   uint32_t keep;
   int running;
-#ifdef EMELA_FAILURE_RUNTIME
+#ifdef EMELA_FORCE_INTERRUPT
   unsigned holds;
   int forced;
 #endif
@@ -52,7 +59,7 @@ static inline EMELA_UNUSED void emela_protection_leave(emela_fiber *fiber, emela
   guard->running = 1;
   guard->next = next;
   guard->keep = keep;
-#ifdef EMELA_FAILURE_RUNTIME
+#ifdef EMELA_FORCE_INTERRUPT
   guard->holds = fiber->holds;
   guard->forced = fiber->forced;
   fiber->forced = 0;
@@ -65,7 +72,7 @@ static inline EMELA_UNUSED int emela_protection_finish(emela_fiber *fiber, emela
   if (*depth == 0 || !guards[*depth - 1].running) emela_scheduler_invalid();
   emela_protection guard = guards[--*depth];
   emela_interrupt_unhold(fiber);
-#ifdef EMELA_FAILURE_RUNTIME
+#ifdef EMELA_FORCE_INTERRUPT
   fiber->forced |= guard.forced;
 #endif
   if (emela_should_unwind(fiber)) return 0;
@@ -137,6 +144,10 @@ static void emela_unwind_sweep(void) {
       }
 #endif
       if (fiber->active != 0) continue;
+#ifdef EMELA_SCOPE_RUNTIME
+      if (fiber->state == EMELA_FIBER_WAITING)
+        progress |= emela_interrupt_waiting_background(fiber);
+#endif
       EmelaFiber owner = {slot, fiber->generation};
       if (emela_unwind_has_operations(owner)) continue;
       if (emela_should_unwind(fiber) && !fiber->finishing)
@@ -195,7 +206,7 @@ static void emela_resume_drive(emela_fiber *target) {
   emela_current_fiber = saved;
 }
 
-#ifdef EMELA_FAILURE_RUNTIME
+#ifdef EMELA_FORCE_INTERRUPT
 static inline EMELA_UNUSED void emela_force_interrupt(emela_fiber *fiber) {
   for (uint32_t slot = 0; slot < EMELA_FIBER_CAPACITY; slot++) {
     emela_fiber *context = &emela_fibers[slot];

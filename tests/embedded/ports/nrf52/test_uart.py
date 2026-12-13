@@ -31,15 +31,26 @@ def main():
         emela = '''import Embedded.Board.{BoardUart}
 import Embedded.Uart
 @external(c, "uart_regression_run")
-fn run_test() -> () use {}
+fn run_test() -> ()
 @external(c, "uart_regression_failed")
-fn failure() -> () use {}
+fn failure() -> ()
+effect Regression {
+  fn run() -> ()
+  fn failed() -> ()
+}
+handler Host: Regression {
+  fn run() { run_test() }
+  fn failed() { failure() }
+}
 pub fn main() -> () {
-  with BoardUart {
-    (use Uart.Uart).configure(Uart.Uart0, Uart.UartConfig(115200, Uart.Bits8, Uart.One,
-      Uart.NoParity, Uart.Both, Uart.NoFlowControl, Uart.Native))
-    run_test()
-  } escape { Uart.UartError(_) -> failure() }
+  with test = Host {
+    with BoardUart {
+      uart <- Uart.Uart
+      uart.configure(Uart.Uart0, Uart.UartConfig(115200, Uart.Bits8, Uart.One,
+        Uart.NoParity, Uart.Both, Uart.NoFlowControl, Uart.Native))
+      test.run()
+    } escape { Uart.UartError(_) -> test.failed() }
+  }
 }
 '''
         (output / "main.emel").write_text(emela)

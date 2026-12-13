@@ -19,17 +19,22 @@ fn selector(p: &mut Program, wait: FnId, name: &str, ty: TypeId, keys: [Const; 2
             on_fail: None,
         },
     );
-    let cases = keys
+    let mut cases: Vec<_> = keys
         .into_iter()
         .zip([11, 22])
         .map(|(key, answer)| Case {
-            key: CaseKey::Lit(key),
+            keys: vec![CaseKey::Lit(key)],
             body: f.seqs.alloc(Seq {
                 stmts: vec![],
                 term: Term::Yield(Some(Const::Int(answer).into())),
             }),
         })
         .collect();
+    cases[0].keys.push(CaseKey::Lit(if ty == TypeId::INT {
+        Const::Int(-1)
+    } else {
+        Const::Int64(-1)
+    }));
     let fallback = f.seqs.alloc(Seq {
         stmts: vec![],
         term: Term::Yield(Some(Const::Int(33).into())),
@@ -115,10 +120,10 @@ static void finish(EmelaFiber fiber,int32_t *result,int expected){
 }
 int main(void){for(int i=0;i<1000;i++){
  int32_t result=-1;started=0;
- int which=i%3,expected=which==0?11:which==1?22:33;
- EmelaFiber f=select_i32_start(which==0?INT32_MIN:which==1?INT32_MAX:0,&result);finish(f,&result,expected);
+ int which=i%4,expected=which==0||which==3?11:which==1?22:33;
+ EmelaFiber f=select_i32_start(which==0?INT32_MIN:which==1?INT32_MAX:which==3?-1:0,&result);finish(f,&result,expected);
  result=-1;started=0;
- f=select_i64_start(which==0?INT64_MIN:which==1?INT64_MAX:0,&result);finish(f,&result,expected);
+ f=select_i64_start(which==0?INT64_MIN:which==1?INT64_MAX:which==3?-1:0,&result);finish(f,&result,expected);
 }return 0;}
 "#,
         0,

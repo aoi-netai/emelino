@@ -26,7 +26,7 @@ fn spi_config(bits: Spi.SpiDataSize) -> Spi.SpiConfig {
 }
 pub fn main() -> () {
   with BoardGpio { with BoardUart { with BoardSpi { with BoardI2c {
-        gpio = use Gpio.Gpio
+        gpio <- Gpio.Gpio
         gpio.configure(Gpio.GpioPin(25), Gpio.OutputPushPull(Gpio.NoPull, Gpio.Low))
         gpio.write(Gpio.GpioPin(25), Gpio.High)
         gpio.toggle(Gpio.GpioPin(25))
@@ -43,7 +43,7 @@ pub fn main() -> () {
           False
         } escape { Gpio.GpioError(Gpio.InvalidArgument) -> True
           Gpio.GpioError(_) -> False })
-        uart = use Uart.Uart
+        uart <- Uart.Uart
         uart.configure(Uart.Uart0, Uart.UartConfig(115200, Uart.Bits8, Uart.One,
           Uart.NoParity, Uart.Both, Uart.NoFlowControl, Uart.Native))
         uart.transmit(Uart.Uart0, [80, 73, 67, 79, 10], 20)
@@ -67,7 +67,7 @@ pub fn main() -> () {
           False
         } escape { Uart.UartError(Uart.Unsupported) -> True
           Uart.UartError(_) -> False })
-        spi = use Spi.Spi
+        spi <- Spi.Spi
         spi.configure(Spi.Spi1, spi_config(Spi.Bits8))
         check(20, spi.transfer(Spi.Spi1, [18, 52], 20) == [18, 52])
         device = spi.create_device(Spi.SpiDeviceConfig(Spi.Spi1, spi_config(Spi.Bits8),
@@ -81,7 +81,7 @@ pub fn main() -> () {
           False
         } escape { Spi.SpiError(Spi.Unsupported) -> True
           Spi.SpiError(_) -> False })
-        i2c = use I2c.I2c
+        i2c <- I2c.I2c
         i2c.configure(I2c.I2c1, I2c.I2cConfig(100000, I2c.Standard))
         check(30, i2c.write_read(I2c.I2c1, 80, [208], 1, 20) == [85])
         i2c.memory_write(I2c.I2c1, 80, 32, I2c.Bits8, [68, 85], 20)

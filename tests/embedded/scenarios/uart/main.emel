@@ -19,7 +19,7 @@ fn config(bits: Uart.UartDataBits, parity: Uart.Parity, direction: Uart.UartDire
 
 pub fn main() -> () {
   with BoardUart {
-    uart = use Uart.Uart
+    uart <- Uart.Uart
     missing = {
       uart.receive(Uart.Uart2, 1, ms(10))
       False

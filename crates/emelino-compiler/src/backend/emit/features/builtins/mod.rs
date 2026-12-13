@@ -14,6 +14,7 @@ pub(in crate::backend::emit) mod integer;
 pub(in crate::backend::emit) mod integer64;
 pub(in crate::backend::emit) mod rejected;
 pub(in crate::backend::emit) mod string_append;
+mod string_ascii;
 pub(in crate::backend::emit) mod string_byte_size;
 pub(in crate::backend::emit) mod string_chars;
 pub(in crate::backend::emit) mod string_code_points;
@@ -36,12 +37,18 @@ pub(in crate::backend::emit) fn emit(
         | Builtin::ArrayToList
         | Builtin::ArraySize
         | Builtin::ArrayGet
+        | Builtin::ArrayGetOr
+        | Builtin::ArrayLoadUnchecked
+        | Builtin::ArrayMapRange
         | Builtin::ArraySet
         | Builtin::ArraySlice
         | Builtin::ArrayConcat => arrays::emit(context, dst, op, args),
         Builtin::StringLength => string_length::string_length(context, dst, args),
         Builtin::StringByteSize => string_byte_size::string_byte_size(context, dst, args),
         Builtin::StringAppend => string_append::string_append(context, dst, args),
+        Builtin::StringAsciiLower | Builtin::StringAsciiUpper => {
+            string_ascii::emit(context, dst, op, args)
+        }
         Builtin::StringContains => string_contains::string_contains(context, dst, args),
         Builtin::StringStartsWith => string_starts_with::string_starts_with(context, dst, args),
         Builtin::StringEndsWith => string_ends_with::string_ends_with(context, dst, args),

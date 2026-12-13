@@ -16,7 +16,8 @@ fn wait_stage(stage: Int) -> () uses {}
 
 fn check(number: Int, success: Bool) -> () { raw_check(number, if success { 1 } else { 0 }) }
 fn read(register: Int, count: Int) -> List[Int] fails I2c.I2cError uses { I2c.I2c } {
-  (use I2c.I2c).write_read(Target.i2c(), Target.address(), [register], count, 20)
+  i2c <- I2c.I2c
+  i2c.write_read(Target.i2c(), Target.address(), [register], count, 20)
 }
 fn word(bytes: List[Int]) -> Int {
   bytes match { [high, low] -> high * 256 + low
@@ -36,7 +37,7 @@ fn calibration() -> List[Int] {
 
 pub fn main() -> () {
   with BoardI2c {
-    bus = use I2c.I2c
+    bus <- I2c.I2c
     bus.configure(Target.i2c(), I2c.I2cConfig(100000, I2c.Standard))
     mark(1)
     check(1, read(208, 1) == [85])

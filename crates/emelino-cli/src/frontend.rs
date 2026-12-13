@@ -27,6 +27,29 @@ pub fn generate_sources(
     entry_name: &str,
     shown_path: &Path,
 ) -> Result<GeneratedFlow, String> {
+    generate_with_options(inputs, entry_name, shown_path, false)
+}
+
+/// Explicit opt-in to the upstream Core passes. The v0.29.1 optimizer can
+/// invalidate the evidence argument of a captured State operation.
+pub fn generate_optimized(source: &str, shown_path: &Path) -> Result<GeneratedFlow, String> {
+    generate_with_options(
+        &[Source {
+            name: "main.emel",
+            text: source,
+        }],
+        "main.emel",
+        shown_path,
+        true,
+    )
+}
+
+pub fn generate_with_options(
+    inputs: &[Source<'_>],
+    entry_name: &str,
+    shown_path: &Path,
+    optimize: bool,
+) -> Result<GeneratedFlow, String> {
     let analysis = analyze_sources(inputs, entry_name)?;
     analysis.require_valid(shown_path)?;
     let entry = analysis.entry;
@@ -47,13 +70,35 @@ pub fn generate_sources(
             .into_iter()
             .collect(),
         bundled_files: emela_core::bundled_files(),
-        target: Some("c"),
+        language: Some("c"),
     };
     // Public roots retain main and eligible public entry functions, while the
     // normal mono and reachable C external checks remain owned by upstream.
-    let core = emela_core::lower(&input, Roots::Public)
-        .map_err(|errors| format!("Emela Core lowering: {errors:#?}"))?
-        .module;
+    let core = if optimize {
+        // In debug builds the upstream optimizer asserts its intermediate
+        // invariants. Report its known postcondition failure as a build error.
+        // Preserve unexpected panics and always verify the resulting Core.
+        // All analysis state is local and discarded on an unwind.
+        match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+            emela_core::lower_with(&input, Roots::Public, true)
+        })) {
+            Ok(result) => result,
+            Err(payload) => {
+                if let Some(message) = payload.downcast_ref::<String>()
+                    && message.starts_with("a Core IR optimisation pass produced ill-typed IR")
+                {
+                    return Err(format!(
+                        "Emela Core optimization failed. Retry without --core-opt.\n{message}"
+                    ));
+                }
+                std::panic::resume_unwind(payload)
+            }
+        }
+    } else {
+        emela_core::lower_with(&input, Roots::Public, false)
+    }
+    .map_err(|errors| format!("Emela Core lowering: {errors:#?}"))?
+    .module;
     emela_core::verify_monomorphic(&core).map_err(|errors| {
         format!(
             "Emela Core verification: {}",

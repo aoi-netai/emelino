@@ -12,6 +12,7 @@ pub struct Options {
     input: Input,
     out_dir: PathBuf,
     emit_c: bool,
+    core_opt: bool,
     config: Option<PathBuf>,
 }
 
@@ -25,8 +26,14 @@ pub fn parse(args: impl Iterator<Item = OsString>) -> Result<Options, String> {
     let mut input = None;
     let mut out_dir = None;
     let mut config = None;
+    let mut core_opt = false;
     while let Some(arg) = args.next() {
-        if arg == "--out-dir" {
+        if arg == "--core-opt" {
+            if core_opt {
+                return Err("--core-opt was specified more than once".into());
+            }
+            core_opt = true;
+        } else if arg == "--out-dir" {
             if out_dir.is_some() {
                 return Err("--out-dir was specified more than once".into());
             }
@@ -55,6 +62,9 @@ pub fn parse(args: impl Iterator<Item = OsString>) -> Result<Options, String> {
         }
     }
     let input = input.ok_or("missing input")?;
+    if core_opt && !matches!(input, Input::Source(_)) {
+        return Err("--core-opt requires source input".into());
+    }
     if matches!(input, Input::Flow(_)) {
         if config.is_some() {
             return Err("legacy --flow replay does not accept --config".into());
@@ -66,6 +76,7 @@ pub fn parse(args: impl Iterator<Item = OsString>) -> Result<Options, String> {
         input,
         out_dir: out_dir.ok_or("missing --out-dir")?,
         emit_c,
+        core_opt,
         config,
     })
 }
@@ -122,7 +133,8 @@ pub fn run(options: Options) -> Result<(), String> {
                 .iter()
                 .map(|(name, text)| frontend::Source { name, text })
                 .collect();
-            let generated = frontend::generate_sources(&supplied, entry_name, path)?;
+            let generated =
+                frontend::generate_with_options(&supplied, entry_name, path, options.core_opt)?;
             let program = upstream_adapter::adapt(&generated.module, &pairs)?;
             config.validate_entry(&program)?;
             (

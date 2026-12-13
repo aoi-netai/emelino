@@ -63,10 +63,13 @@ fn total(program: &Program, function: &Function) -> bool {
     {
         return false;
     }
-    let [parameter] = function.params.as_slice() else {
+    let [parameter, rest @ ..] = function.params.as_slice() else {
         return false;
     };
-    if function.vars[*parameter].ty != TypeId::INT {
+    // The scalar proof below also excludes any use of the optional evidence table.
+    if function.vars[*parameter].ty != TypeId::INT
+        || !(rest.is_empty() || matches!(rest, [ev] if function.vars[*ev].ty == TypeId::EVIDENCE))
+    {
         return false;
     }
     fn operand(program: &Program, function: &Function, value: &Operand) -> bool {

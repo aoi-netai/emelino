@@ -93,7 +93,7 @@ pub fn definition(a: &Analysis, module: ModuleId, offset: TextSize) -> Option<Sp
                 .map(|field| field.span)
         })
     };
-    span.filter(|span| !a.modules.is_core(span.module))
+    span.filter(|span| a.texts.get(span.module).is_some())
 }
 
 fn params(a: &Analysis, module: ModuleId, offset: TextSize) -> Vec<TyParam> {
@@ -321,10 +321,9 @@ pub fn complete(a: &Analysis, module: ModuleId, offset: TextSize) -> Vec<Complet
             });
             if let Some(ty) = ty {
                 match &ty {
-                    Ty::Cap(tag) => result.extend(
-                        a.hir
-                            .effect_ops(tag.def)
-                            .iter()
+                    Ty::Cap(tags, _) => result.extend(
+                        tags.iter()
+                            .flat_map(|tag| a.hir.effect_ops(tag.def))
                             .map(|&def| def_item(a, def)),
                     ),
                     Ty::Named(con, _) => {
@@ -367,7 +366,10 @@ pub fn complete(a: &Analysis, module: ModuleId, offset: TextSize) -> Vec<Complet
         for local in visible_locals(&a.hir, module, offset) {
             result.push(CompletionItem {
                 label: a.hir.locals[local].name.to_string(),
-                kind: Some(CompletionItemKind::VARIABLE),
+                kind: Some(match a.hir.locals[local].kind {
+                    LocalKind::LocalFn | LocalKind::Loop => CompletionItemKind::FUNCTION,
+                    _ => CompletionItemKind::VARIABLE,
+                }),
                 detail: a.types.locals.get(local).map(|ty| {
                     ty.display_with(&a.types.ty_table.cons, &params(a, module, offset))
                         .to_string()
@@ -443,8 +445,8 @@ pub fn complete(a: &Analysis, module: ModuleId, offset: TextSize) -> Vec<Complet
     items
 }
 
-// Lexical scope collection adapted from Emela v0.27.0,
-// emela-driver/src/complete.rs (Apache-2.0).
+// Lexical scope collection adapted from Emela v0.29.1,
+// emela-driver/src/ide/complete.rs (Apache-2.0).
 fn visible_locals(
     hir: &Program,
     module: emela_resolve::ModuleId,
@@ -498,8 +500,30 @@ fn visible_locals(
             continue;
         }
         match kind {
+            ExprKind::With { handlers, body } => {
+                for handler in handlers {
+                    if let Some(local) = handler.bind {
+                        let start = handler.span.range.end();
+                        let end = span_of(*body).end();
+                        if start <= end {
+                            add(vec![local], TextRange::new(start, end));
+                        }
+                    }
+                }
+            }
             ExprKind::Block(block) => {
                 for stmt in &block.stmts {
+                    if let Stmt::LocalFn(f) = stmt {
+                        let local = &hir.locals[f.local];
+                        let body = span_of(f.body);
+                        let start = local.span.range.start();
+                        if local.kind == LocalKind::Loop {
+                            add(vec![f.local], body);
+                        } else if start <= span.range.end() {
+                            add(vec![f.local], TextRange::new(start, span.range.end()));
+                        }
+                        add(f.sig.params.iter().map(|p| p.local).collect(), body);
+                    }
                     if let Stmt::Let { pat, value, .. } = stmt {
                         // From after the right-hand side to the end of the block (spec 6.3).
                         let start = span_of(*value).end();

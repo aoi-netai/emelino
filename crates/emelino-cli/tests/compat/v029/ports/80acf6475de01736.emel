@@ -1,0 +1,26 @@
+import Std.Task.{Task, TaskGroup}
+import Std.Deferred.{Deferred}
+@external(c, "mark")
+fn mark(n: Int) -> () uses {}
+pub fn poll(n: Int) -> Int uses { Async } {
+  with d = Deferred, u = Deferred, Task.Group {
+    (use TaskGroup).start(|| mark(99))
+    empty = d.poll() match {
+      None    -> True
+      Some(_) -> False
+    }
+    first = d.complete(n)
+    again = d.complete(n + 1)
+    value = d.poll() match {
+      Some(x) -> x
+      None    -> 0
+    }
+    u.complete(())
+    unit = u.poll() match {
+      Some(()) -> True
+      None     -> False
+    }
+    mark(1)
+    if empty && first && !again && unit { value } else { 0 }
+  }
+}

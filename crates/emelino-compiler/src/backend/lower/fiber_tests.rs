@@ -71,6 +71,7 @@ fn function_type(p: &mut Program, params: Vec<TypeId>, ret: TypeId, fails: bool)
         ret,
         fails,
         suspends: true,
+        uses: false,
         ev: false,
         sets: None,
     }))
@@ -115,7 +116,10 @@ fn scope_function(p: &mut Program, f: &mut Function, scope_body: SeqId, scope: V
         f,
         Some(result),
         Value::Fiber {
-            op: FiberOp::Scope { fails: false },
+            op: FiberOp::Scope {
+                fails: false,
+                background: false,
+            },
             args: vec![body.into()],
             on_fail: None,
         },
@@ -246,7 +250,7 @@ fn check_option(f: &mut Function, value: VarId, option: EnumId, expected: Option
         dst: None,
         on: SwitchOn::Tag(value),
         cases: vec![Case {
-            key: CaseKey::Variant(if expected.is_some() { 0 } else { 1 }),
+            keys: vec![CaseKey::Variant(if expected.is_some() { 0 } else { 1 })],
             body: good,
         }],
         default: Some(bad),
@@ -407,7 +411,7 @@ fn exit_types(p: &mut Program, value: TypeId) -> (TypeId, EnumId, TypeId, EnumId
     let kind = p.core.enums.alloc(EnumDef {
         name: "CauseKind".into(),
         params: 0,
-        variants: ["Fail", "Unused", "Interrupt"]
+        variants: ["Fail", "Die", "Interrupt"]
             .map(|name| VariantDef {
                 name: name.into(),
                 fields: VariantFields::Unit,
@@ -419,6 +423,36 @@ fn exit_types(p: &mut Program, value: TypeId) -> (TypeId, EnumId, TypeId, EnumId
     });
     let kind_type = p.core.types.intern(Type::Enum(kind, vec![]));
     (cause_type, exit, exit_type, kind, kind_type)
+}
+
+#[test]
+fn cause_kind_accepts_current_and_legacy_tags_in_their_original_order() {
+    let mut p = program(vec![]);
+    let (cause_type, _, _, kind, _) = exit_types(&mut p, TypeId::INT);
+    let mut f = simple();
+    let cause = aggregate_variable(&mut f, cause_type);
+    f.params.push(cause);
+    let read = binding(
+        &mut f,
+        None,
+        Value::Fiber {
+            op: FiberOp::CauseKind { kind },
+            args: vec![cause.into()],
+            on_fail: None,
+        },
+    );
+    f.seqs[f.body.unwrap()].stmts.push(read);
+    p.functions.alloc(f);
+    lower_program(p.clone()).unwrap();
+    p.core.enums[kind].variants.pop();
+    lower_program(p.clone()).unwrap();
+    p.core.enums[kind].variants[1].name = "Interrupt".into();
+    assert!(
+        lower_program(p)
+            .unwrap_err()
+            .iter()
+            .any(|e| e.message.contains("Cause kind requires Fail and Die"))
+    );
 }
 
 #[test]
@@ -454,6 +488,7 @@ fn attempts_preserve_success_and_typed_cause_failures_across_raise() {
                 ret: TypeId::INT,
                 fails,
                 suspends,
+                uses: false,
                 ev: false,
                 sets: None,
             }));
@@ -619,7 +654,7 @@ fn attempts_preserve_success_and_typed_cause_failures_across_raise() {
                 dst: None,
                 on: SwitchOn::Tag(cause_kind),
                 cases: vec![Case {
-                    key: CaseKey::Variant(CAUSE_FAIL),
+                    keys: vec![CaseKey::Variant(CAUSE_FAIL)],
                     body: raised,
                 }],
                 default: Some(unexpected),
@@ -639,7 +674,7 @@ fn attempts_preserve_success_and_typed_cause_failures_across_raise() {
                 dst: None,
                 on: SwitchOn::Tag(outcome),
                 cases: vec![Case {
-                    key: CaseKey::Variant(usize::from(fails)),
+                    keys: vec![CaseKey::Variant(usize::from(fails))],
                     body: if fails { failure } else { success },
                 }],
                 default: Some(unexpected),
@@ -853,7 +888,7 @@ fn interruption_waits_for_nested_suspending_cleanup_before_await_reports_its_cau
         dst: None,
         on: SwitchOn::Tag(cause_kind),
         cases: vec![Case {
-            key: CaseKey::Variant(CAUSE_INTERRUPT),
+            keys: vec![CaseKey::Variant(CAUSE_INTERRUPT)],
             body: done,
         }],
         default: Some(bad),
@@ -866,7 +901,7 @@ fn interruption_waits_for_nested_suspending_cleanup_before_await_reports_its_cau
         dst: None,
         on: SwitchOn::Tag(outcome),
         cases: vec![Case {
-            key: CaseKey::Variant(EXIT_FAILURE),
+            keys: vec![CaseKey::Variant(EXIT_FAILURE)],
             body: failed,
         }],
         default: Some(bad),

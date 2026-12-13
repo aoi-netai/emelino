@@ -4,6 +4,11 @@ use crate::semantics::strings::show_string;
 
 pub(in crate::backend::plan) fn string_behavior(op: RuntimeOp, args: &[Operand]) -> StringBehavior {
     match op {
+        RuntimeOp::Concat => StringBehavior {
+            output: StringOutput::Buffer,
+            input_use: InputUse::ReadOnly,
+            ..StringBehavior::default()
+        },
         RuntimeOp::ShowString => StringBehavior {
             output: if args.len() == 1 && !matches!(args[0], Operand::Const(Const::String(_))) {
                 StringOutput::Buffer
@@ -35,6 +40,11 @@ pub(in crate::backend::plan) fn string_bound(
     bounds: &StringBounds<'_>,
 ) -> Option<usize> {
     match op {
+        RuntimeOp::Concat => Some(
+            args.iter()
+                .fold(0usize, |n, part| n.saturating_add(bounds.operand(part)))
+                .min(usize::from(bounds.capacity)),
+        ),
         RuntimeOp::ShowString => {
             let [arg] = args else { return None };
             Some(match arg {
@@ -65,6 +75,11 @@ pub(in crate::backend::plan) fn require_runtime(
     requirements: &mut crate::contract::runtime::RuntimeRequirements,
 ) {
     match op {
+        RuntimeOp::Concat => {
+            requirements.require(crate::contract::runtime::RuntimeHelper::StringJoin);
+            requirements.require(crate::contract::runtime::RuntimeHelper::StringOutput);
+            requirements.defects = true;
+        }
         RuntimeOp::ShowString => {
             if !matches!(args, [Operand::Const(Const::String(_))]) {
                 requirements.require(crate::contract::runtime::RuntimeHelper::StringShow);
@@ -87,7 +102,8 @@ pub(in crate::backend::plan) fn require_runtime(
 pub(in crate::backend::plan) fn needs_heap(op: RuntimeOp) -> bool {
     match op {
         RuntimeOp::Retire => true,
-        RuntimeOp::ShowString
+        RuntimeOp::Concat
+        | RuntimeOp::ShowString
         | RuntimeOp::DebugPrint
         | RuntimeOp::Defect
         | RuntimeOp::DefectAt

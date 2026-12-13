@@ -157,14 +157,18 @@ pub(super) fn emit_display(
     writer.line("for (uint32_t i = 0; i < 7; i++) output[i] = \"error: \"[i];");
     writer.line("uint32_t length = 7 + text.length; emela_heap_release(text.owner);");
     if layouts.has_error_notes() {
-        const PREFIX: &str = "\nnote: another fiber also failed: ";
+        let prefix = if layouts.has_legacy_scopes() {
+            "\nnote: another fiber also failed: "
+        } else {
+            "\nnote: another task also failed: "
+        };
         writer.line("emela_error_notes *notes = (emela_error_notes *)error.notes;");
         writer . begin_block ("for (emela_error_note *note = notes == NULL ? NULL : notes->head; note != NULL; note = note->next)") ;
-        writer . line (& format ! ("if (length + {} + note->length > capacity) emela_board_defect(EMELA_DEFECT_STRING_CAPACITY, \"string capacity exceeded\", UINT16_C(24));" , PREFIX . len ())) ;
+        writer . line (& format ! ("if (length + {} + note->length > capacity) emela_board_defect(EMELA_DEFECT_STRING_CAPACITY, \"string capacity exceeded\", UINT16_C(24));" , prefix . len ())) ;
         writer.line(&format!(
             "for (uint32_t i = 0; i < {}; i++) output[length++] = {}[i];",
-            PREFIX.len(),
-            c_string_literal(PREFIX.as_bytes())
+            prefix.len(),
+            c_string_literal(prefix.as_bytes())
         ));
         writer
             .line("for (uint32_t i = 0; i < note->length; i++) output[length++] = note->bytes[i];");

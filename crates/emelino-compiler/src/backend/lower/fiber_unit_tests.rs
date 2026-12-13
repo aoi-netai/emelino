@@ -169,7 +169,7 @@ fn unit_deferred_distinguishes_empty_and_full_without_payload_storage() {
             dst: None,
             on: SwitchOn::Tag(poll),
             cases: vec![Case {
-                key: CaseKey::Variant(if full { 0 } else { 1 }),
+                keys: vec![CaseKey::Variant(if full { 0 } else { 1 })],
                 body: good,
             }],
             default: Some(bad),

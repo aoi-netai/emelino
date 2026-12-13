@@ -1,0 +1,11 @@
+import Std.Clock.{Clock}
+import Std.Task
+import Embedded.Board.{BoardClock}
+pub fn wait_ms() -> Int uses { Async } {
+  with BoardClock, tasks = Task.Group {
+    clock <- Clock
+    tasks.start(|| clock.sleep(10000))
+    clock.sleep(0)
+    42
+  }
+}

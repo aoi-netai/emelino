@@ -12,7 +12,7 @@ int main(void) {
     char text[] = { 'a', 0, 'b' }, note[] = "note";
     emela_type_{pair} input = { .f0 = { .data = text, .length = 3 }, .f1 = { .tag = 0, .payload.v0.f0 = {.data = note, .length = 4} } };
     emela_function_type_{callback} f = legacy_maker(42);
-    emela_type_{packet} result = f.call(f.env, input);
+    emela_type_{packet} result = f.call(f.env, input, NULL);
     emela_embedded_release_function_{callback}(&f);
     memset(text, 'X', 3); memset(note, 'X', 4);
     assert(result.tag == 0 && result.payload.v0.f0.f0.owner);

@@ -1,0 +1,61 @@
+import Std.Exit
+import Std.Task.{Task, TaskGroup}
+import Std.Deferred.{Deferred}
+import Std.Cause
+pub fn answer() -> Int {
+  with Task.Group {
+    child = (use TaskGroup).start(|| 42)
+    Task.join(child)
+  }
+}
+pub fn attempt() -> Int {
+  Exit.attempt(|| 42) match {
+    Exit.Success(value) -> value
+    Exit.Failure(cause) -> 0
+  }
+}
+pub fn unit() -> Int {
+  with Task.Group {
+    child = (use TaskGroup).start(|| ())
+    Task.join(child)
+    42
+  }
+}
+pub fn deferred() -> Int {
+  with d = Deferred, Task.Group {
+    (use TaskGroup).start(|| d.complete(42))
+    d.await()
+  }
+}
+pub fn deferred_unit() -> Int {
+  with d = Deferred, Task.Group {
+    first = d.complete(())
+    second = d.complete(())
+    d.await()
+    if first && !second {
+      d.poll() match {
+        Some(()) -> 42
+        None     -> 0
+      }
+    } else {
+      0
+    }
+  }
+}
+error Oops(message: String) derive Show
+fn raise() -> Int fails Oops { fail Oops(message: String.append("x", "!")) }
+pub fn cause() -> Bool {
+  Exit.attempt(raise) match {
+    Exit.Success(value) -> False
+    Exit.Failure(cause) -> Cause.kind(cause) == Cause.Fail
+      && Cause.to_string(cause) == "error: Oops(message: \"x!\")"
+  }
+}
+pub fn recover() -> Int {
+  {
+    Exit.attempt(raise) match {
+      Exit.Success(value) -> value
+      Exit.Failure(cause) -> Cause.raise(cause)
+    }
+  } escape { Oops(message:) -> 42 }
+}

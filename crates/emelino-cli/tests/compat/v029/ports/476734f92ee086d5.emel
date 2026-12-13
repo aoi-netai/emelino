@@ -1,0 +1,2 @@
+import Std.Task
+pub fn work() -> Int uses { Async } { with Task.Group { 1 } }

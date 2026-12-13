@@ -1,0 +1,37 @@
+import Std.Task.{Task, TaskGroup}
+@external(c, "host_wait")
+suspend fn wait(n: Int) -> Int
+@external(c, "mark")
+fn mark(n: Int) -> () uses {}
+effect Wait { suspend fn get(n: Int) -> Int }
+handler Waiting: Wait { suspend fn get(n, resume) { resume(wait(n)) } }
+pub fn work() -> Int uses { Async } {
+  with Waiting {
+    with Task.Group {
+      child = (use TaskGroup).start(|| {
+        value = (use Wait).get(40)
+        mark(4)
+        value
+      })
+      a = (use TaskGroup).start(|| {
+        mark(1)
+        v = Task.join(child)
+        mark(5)
+        v
+      })
+      b = (use TaskGroup).start(|| {
+        mark(2)
+        v = Task.join(child)
+        mark(6)
+        v
+      })
+      c = (use TaskGroup).start(|| {
+        mark(3)
+        v = Task.join(child)
+        mark(7)
+        v
+      })
+      Task.join(a) + Task.join(b) + Task.join(c)
+    }
+  }
+}

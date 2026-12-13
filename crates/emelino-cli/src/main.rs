@@ -11,7 +11,7 @@ const HELP: &str = "emelino — Emela applications for microcontrollers
 
 Usage:
   emelino new <directory> --board <board> [--name <name>]
-  emelino build [directory] [--emit c|firmware] [--cc <executable>] [--sdk-dir <directory>]
+  emelino build [directory] [--emit c|firmware] [--cc <executable>] [--sdk-dir <directory>] [--core-opt]
   emelino boards
   emelino lsp
 
@@ -19,13 +19,14 @@ Project builds discover Emelino.toml and default to complete firmware generation
 --emit c generates C without Python, a cross compiler or an SDK.
 
 Explicit compiler inputs (C generation only):
-  emelino flow <source.emel> --config <config.json> --out-dir <directory>
-  emelino build <source.emel> --config <config.json> --out-dir <directory>
+  emelino flow <source.emel> --config <config.json> --out-dir <directory> [--core-opt]
+  emelino build <source.emel> --config <config.json> --out-dir <directory> [--core-opt]
   emelino build --input <program.backend.json> --config <program.config.json> --out-dir <directory>
   emelino build --flow <program.flow.json> --out-dir <directory>  (legacy minimal replay)
 
 flow writes backend input, replay configuration and an inspection-only Flow dump.
 Explicit build also writes C, public headers and an artifact manifest.
+--core-opt enables experimental Emela Core optimizations for source inputs.
 Additional sources in explicit mode are listed in config.sources relative to the entry.
 Use --help with a subcommand for details; --version prints compiler versions.
 ";

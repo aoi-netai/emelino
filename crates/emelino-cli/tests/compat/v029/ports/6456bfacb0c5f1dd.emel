@@ -1,0 +1,43 @@
+import Std.Task.{Task, TaskGroup}
+import Std.Deferred.{Deferred}
+fn save(d: use Deferred[(String, Option[String])], n: Int) -> Bool {
+  text = Int.to_string(n)
+  first = d.complete((text, Some(text)))
+  ignored = Int.to_string(n + 1)
+  again = d.complete((ignored, None))
+  first && !again
+}
+pub fn work(n: Int, cancel: Bool) -> List[(String, Option[String])] uses { Async } {
+  with d = Deferred, Task.Group {
+    captured = (Int.to_string(n + 10), Some(Int.to_string(n + 11)))
+    first = (use TaskGroup).start(|| {
+      value = d.await()
+      [value, captured]
+    })
+    second = (use TaskGroup).start(|| [d.await()])
+    if cancel {
+      []
+    } else {
+      if !save(d, n) { panic("unexpected complete result") }
+      value = d.poll() match {
+        Some(pair) -> pair
+        None       -> panic("unexpected empty deferred")
+      }
+      xs = Task.join(first)
+      Task.join(second)
+      [value, ..xs]
+    }
+  }
+}
+pub fn head(xs: List[(String, Option[String])]) -> (String, Option[String]) {
+  xs match {
+    [pair, ..rest] -> pair
+    []             -> ("none", None)
+  }
+}
+pub fn tail(xs: List[(String, Option[String])]) -> List[(String, Option[String])] {
+  xs match {
+    [pair, ..rest] -> rest
+    []             -> []
+  }
+}

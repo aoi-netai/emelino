@@ -56,6 +56,7 @@ pub(crate) fn lower_program(
     scope_abi::normalize(&mut program)?;
     scope_abi::normalize_calls(&mut program)?;
     function_abi::normalize(&mut program);
+    fibers::specialize_immediate_helpers(&mut program);
     let mut symbols = HashSet::new();
     for (id, function) in program.functions.iter() {
         if function.exported {
@@ -92,7 +93,7 @@ pub(crate) fn lower_program(
     suspend::normalize_handlers(&mut program);
     fibers::normalize_values(&mut program);
     let deferred_pool = fibers::needs_deferred_pool(&program, &closures, options);
-    handler::lower(&mut program, options);
+    handler::lower(&mut program, &closures, options);
     gpio::lower(&mut program, &closures);
     let mut const_outcomes = HashMap::new();
     let mut runtime_consts = HashSet::new();
@@ -163,7 +164,7 @@ pub(crate) fn lower_program(
                     | Value::EvExtend { .. }
                     | Value::EvLookup { .. }
                     | Value::Runtime {
-                        op: RuntimeOp::ShowString,
+                        op: RuntimeOp::ShowString | RuntimeOp::Concat,
                         ..
                     },
                 ..
@@ -268,6 +269,20 @@ pub(crate) fn lower_program(
     })
 }
 
+// Closure lifting moves capture uses out of the statement operands.
+// They remain owning uses even when the resulting FnRef has no args.
+fn capture_sources(
+    closures: &crate::contract::lowered::ClosureMetadata,
+    parent: FnId,
+) -> HashSet<VarId> {
+    closures
+        .environments
+        .iter()
+        .filter(|environment| environment.parent == parent)
+        .flat_map(|environment| environment.captures.iter().map(|capture| capture.source))
+        .collect()
+}
+
 // Raw Flow retains destinations for source expression statements. They must
 // release owned results before the next statement, including across suspension,
 // so discarded child handles do not keep completed children alive until return.
@@ -276,14 +291,7 @@ fn discard_unused_bindings(
     closures: &crate::contract::lowered::ClosureMetadata,
 ) {
     for (function_id, function) in program.functions.iter_mut() {
-        // Closure lifting moves capture uses out of the statement operands.
-        // They remain owning uses even when the resulting FnRef has no args.
-        let captures: HashSet<_> = closures
-            .environments
-            .iter()
-            .filter(|environment| environment.parent == function_id)
-            .flat_map(|environment| environment.captures.iter().map(|capture| capture.source))
-            .collect();
+        let captures = capture_sources(closures, function_id);
         let (active, sequences) = positions(function);
         let mut unused: Vec<_> = active
             .keys()
@@ -609,20 +617,25 @@ fn validate_sequence(
                 let ty = operand(f, &Operand::Var(base), &available)?;
                 let mut seen = Vec::new();
                 for case in cases {
-                    if seen.contains(&case.key) {
-                        return Err(invalid(&f.name, "duplicate switch case"));
+                    if case.keys.is_empty() {
+                        return Err(invalid(&f.name, "empty switch case"));
                     }
-                    seen.push(case.key.clone());
-                    match (&case.key, on, program.core.ty(ty)) {
-                        (CaseKey::Variant(variant), SwitchOn::Tag(_), Type::Enum(id, _))
-                            if *variant < program.core.enums[*id].variants.len() => {}
-                        (CaseKey::Lit(Const::Int(_)), SwitchOn::Lit(_), Type::Int)
-                        | (CaseKey::Lit(Const::Int64(_)), SwitchOn::Lit(_), Type::Int64) => {}
-                        _ => {
-                            return Err(invalid(
-                                &f.name,
-                                "switch case key differs from its scrutinee type",
-                            ));
+                    for key in &case.keys {
+                        if seen.contains(key) {
+                            return Err(invalid(&f.name, "duplicate switch case"));
+                        }
+                        seen.push(key.clone());
+                        match (key, on, program.core.ty(ty)) {
+                            (CaseKey::Variant(variant), SwitchOn::Tag(_), Type::Enum(id, _))
+                                if *variant < program.core.enums[*id].variants.len() => {}
+                            (CaseKey::Lit(Const::Int(_)), SwitchOn::Lit(_), Type::Int)
+                            | (CaseKey::Lit(Const::Int64(_)), SwitchOn::Lit(_), Type::Int64) => {}
+                            _ => {
+                                return Err(invalid(
+                                    &f.name,
+                                    "switch case key differs from its scrutinee type",
+                                ));
+                            }
                         }
                     }
                     validate_sequence(

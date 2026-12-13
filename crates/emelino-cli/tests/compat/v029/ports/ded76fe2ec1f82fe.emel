@@ -1,0 +1,19 @@
+import Std.Task.{Task, TaskGroup}
+pub fn wide(n: Int64) -> Int64 uses { Async } {
+  with Task.Group {
+    child = (use TaskGroup).start(|| n)
+    Task.join(child)
+  }
+}
+pub fn real(n: Float) -> Float uses { Async } {
+  with Task.Group {
+    child = (use TaskGroup).start(|| n)
+    Task.join(child)
+  }
+}
+pub fn flag(n: Bool) -> Bool uses { Async } {
+  with Task.Group {
+    child = (use TaskGroup).start(|| n)
+    Task.join(child)
+  }
+}

@@ -63,6 +63,19 @@ fn run(
     external: bool,
 ) {
     let mut program = source_program(original);
+    // v0.29 Task.Group names the failed task in the note. The same harnesses
+    // keep their original wording for retired Std.Fiber.Scope IR.
+    if program
+        .core
+        .effects
+        .iter()
+        .any(|(_, effect)| effect.decl == "Std.Task.TaskGroup")
+    {
+        harness = harness.replace(
+            "note: another fiber also failed:",
+            "note: another task also failed:",
+        );
+    }
     if protect {
         super::protect::protect_cleanup_call(&mut program);
     }

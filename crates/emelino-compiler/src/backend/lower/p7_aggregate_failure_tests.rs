@@ -24,6 +24,7 @@ fn owned_any_nested_in_error_payloads_survives_indirect_success_and_failure() {
         ret: pair,
         fails: true,
         suspends: false,
+        uses: false,
         ev: false,
         sets: None,
     }));
@@ -206,6 +207,7 @@ fn growing_generic_arguments_through_function_results_keep_owned_lazy_payloads()
         ret: larger_a,
         fails: false,
         suspends: false,
+        uses: false,
         ev: false,
         sets: None,
     }));
@@ -229,6 +231,7 @@ fn growing_generic_arguments_through_function_results_keep_owned_lazy_payloads()
         ret: larger,
         fails: false,
         suspends: false,
+        uses: false,
         ev: false,
         sets: None,
     }));

@@ -2,14 +2,36 @@
 use super::super::*;
 pub(in crate::backend::emit) fn emit(
     context: &mut Context<'_, '_>,
-    _dst: &Option<VarId>,
-    _value: &Value,
+    dst: &Option<VarId>,
+    value: &Value,
 ) -> Result<(), Vec<Error>> {
-    let function = context.function;
-    Err(unsupported(
-        &function.name,
-        "Fiber::DeferredAwait (phase 7 follow-up)",
-    ))
+    let Value::Fiber { args, .. } = value else {
+        unreachable!()
+    };
+    let [handle] = args.as_slice() else {
+        return Err(invalid_flow_ir(
+            &context.function.name,
+            "Deferred.await arity",
+        ));
+    };
+    let ty = deferred::value_type(context.layouts, context.function, handle)?;
+    let cell =
+        operand_expression(handle).map_err(|why| unsupported(&context.function.name, why))?;
+    context.writer.begin_block("");
+    context.writer.line(&format!(
+        "emela_deferred_slot *slot = emela_deferred_get_await({cell});"
+    ));
+    control::emit_immediate_wait(context, "!slot->full")?;
+    if let Some(dst) = dst
+        && context.layouts.type_repr(ty) != Repr::Void
+    {
+        context.writer.assign(
+            &variable_name(*dst),
+            &format!("emela_deferred_read_{}(slot->value)", ty.index()),
+        );
+    }
+    context.writer.end_block();
+    Ok(())
 }
 
 pub(in crate::backend::emit) fn emit_suspend(

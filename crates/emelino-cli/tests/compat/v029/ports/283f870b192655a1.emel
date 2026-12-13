@@ -1,0 +1,26 @@
+import Std.Task.{Task, TaskGroup}
+@external(c, "mark")
+fn mark(n: Int) -> () uses {}
+pub fn work(n: Int) -> Int uses { Async } {
+  with Task.Group {
+    child = (use TaskGroup).start(|| {
+      mark(2)
+      n + 1
+    })
+    mark(1)
+    first = Task.join(child)
+    mark(3)
+    (use TaskGroup).start(|| mark(99))
+    second = Task.join(child)
+    mark(4)
+    first + second
+  }
+}
+pub fn unit() -> () uses { Async } {
+  with Task.Group {
+    child = (use TaskGroup).start(|| mark(1))
+    Task.join(child)
+    Task.join(child)
+    mark(2)
+  }
+}

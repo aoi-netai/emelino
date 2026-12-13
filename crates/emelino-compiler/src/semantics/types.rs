@@ -85,6 +85,27 @@ impl TypeTable {
     pub fn subst(&mut self, ty: TypeId, args: &[TypeId]) -> TypeId {
         subst_type(self, ty, args)
     }
+    /// Substitute after the backend has merged function types that differ only in
+    /// `uses`. Resolving a generic effect set can infer that flag again. Apply the
+    /// same projection to each nested function before interning its parent.
+    pub(crate) fn subst_abi(&mut self, ty: TypeId, args: &[TypeId]) -> TypeId {
+        struct AbiTypes<'a>(&'a mut TypeTable);
+
+        impl TypeStore for AbiTypes<'_> {
+            fn table(&self) -> &TypeTable {
+                self.0
+            }
+
+            fn intern_type(&mut self, mut ty: Type) -> TypeId {
+                if let Type::Fn(ft) = &mut ty {
+                    ft.uses = false;
+                }
+                self.0.intern(ty)
+            }
+        }
+
+        subst_type(&mut AbiTypes(self), ty, args)
+    }
     pub fn erase_sets(&mut self, ty: TypeId) -> TypeId {
         let new = match self[ty].clone() {
             Type::Set(_) => return TypeId::UNIT,
@@ -229,7 +250,8 @@ pub fn fn_with_sets(
             ret,
             fails: e.fails,
             suspends: r.suspends,
-            ev: r.ev,
+            ev: old.ev,
+            uses: r.ev,
             sets: None,
         }
     } else {
@@ -238,7 +260,8 @@ pub fn fn_with_sets(
             ret,
             fails: old.fails || e.fails,
             suspends: old.suspends || r.suspends,
-            ev: old.ev || r.ev,
+            ev: old.ev,
+            uses: old.uses || r.ev,
             sets: Some(FnSets { errors, effects }),
         }
     }

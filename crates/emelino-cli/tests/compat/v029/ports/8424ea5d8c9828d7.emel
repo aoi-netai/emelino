@@ -1,0 +1,15 @@
+import Std.Task.{Task, TaskGroup}
+import Std.Deferred.{Deferred}
+pub fn text(n: Int) -> String uses { Async } {
+  with d = Deferred, Task.Group {
+    (use TaskGroup).start(|| d.complete(Int.to_string(n)))
+    d.await()
+  }
+}
+pub fn list(n: Int) -> List[Int] uses { Async } {
+  with d = Deferred, Task.Group {
+    (use TaskGroup).start(|| d.complete([n, n + 1]))
+    d.await()
+  }
+}
+pub fn length(xs: List[Int]) -> Int { List.length(xs) }

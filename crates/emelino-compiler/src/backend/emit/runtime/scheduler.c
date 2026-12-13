@@ -1,5 +1,10 @@
 /* Fixed pools and an intrusive FIFO: no allocation or recursive C calls on resume. */
 #define EMELA_SLOT_NONE UINT32_MAX
+/* A masked Task.join or a blocked Immediate wait can force unwinding even
+   in a program with no typed error channel. */
+#if defined(EMELA_FAILURE_RUNTIME) || defined(EMELA_SCOPE_RUNTIME) || defined(EMELA_IMMEDIATE_WAIT_RUNTIME)
+#define EMELA_FORCE_INTERRUPT 1
+#endif
 typedef struct emela_frame emela_frame;
 typedef struct emela_fiber emela_fiber;
 #ifdef EMELA_RESUME_RUNTIME
@@ -7,6 +12,7 @@ typedef struct emela_resume emela_resume;
 #ifdef EMELA_SCOPE_RUNTIME
 typedef struct emela_child emela_child;
 static void emela_child_after_step(emela_fiber *fiber);
+static int emela_interrupt_waiting_background(emela_fiber *fiber);
 #endif
 static void emela_resume_boundary(emela_fiber *fiber);
 static void emela_resume_after_step(emela_fiber *fiber);
@@ -49,10 +55,15 @@ struct emela_fiber {
   EmelaFiber root;
   unsigned active;
   unsigned holds;
+#ifdef EMELA_SYNC_RUNTIME
+  int sync_served;
+#endif
   int cancelled;
   int finishing;
 #ifdef EMELA_FAILURE_RUNTIME
   emela_frame *failure_stop;
+#endif
+#ifdef EMELA_FORCE_INTERRUPT
   int forced;
 #endif
 #ifdef EMELA_RESUME_RUNTIME
@@ -152,9 +163,14 @@ static EmelaFiber emela_fiber_create(void) {
 #ifdef EMELA_UNWIND_RUNTIME
   fiber->root = (EmelaFiber){slot, fiber->generation};
   fiber->active = fiber->holds = 0;
+#ifdef EMELA_SYNC_RUNTIME
+  fiber->sync_served = 0;
+#endif
   fiber->cancelled = fiber->finishing = 0;
 #ifdef EMELA_FAILURE_RUNTIME
   fiber->failure_stop = NULL;
+#endif
+#ifdef EMELA_FORCE_INTERRUPT
   fiber->forced = 0;
 #endif
 #ifdef EMELA_RESUME_RUNTIME

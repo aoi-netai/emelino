@@ -25,11 +25,7 @@ pub(crate) fn value_type(
     let ty = operand_type(function, handle)
         .ok_or_else(|| invalid_flow_ir(&function.name, "Fiber handle without type"))?;
     match &layouts.shapes.types[ty] {
-        Type::Enum(_, args)
-            if layouts.is_named_external(ty, "Std.Fiber.Fiber") && args.len() == 1 =>
-        {
-            Ok(args[0])
-        }
+        Type::Enum(_, args) if layouts.is_task_handle(ty) && args.len() == 1 => Ok(args[0]),
         _ => Err(unsupported(
             &function.name,
             "Fiber operation without a concrete Fiber[A] handle",

@@ -197,7 +197,7 @@ pub enum SwitchOn {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Case {
-    pub key: CaseKey,
+    pub keys: Vec<CaseKey>,
     #[serde(with = "codec::index")]
     pub body: SeqId,
 }
@@ -331,6 +331,7 @@ pub enum Value {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub enum RuntimeOp {
+    Concat,
     ShowString,
     DebugPrint,
     Retire,
@@ -441,6 +442,7 @@ pub enum HostModule {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct EffectDef {
+    pub display: Option<String>,
     pub name: String,
     pub decl: String,
     pub args: Vec<TypeId>,
@@ -547,13 +549,28 @@ pub struct FnType {
     pub fails: bool,
     pub suspends: bool,
     pub ev: bool,
+    /// The effect row needs a handler, independently of the evidence parameter ABI.
+    pub uses: bool,
     pub sets: Option<FnSets>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub enum FiberOp {
+    Semaphore,
+    Queue,
+    Acquire,
+    TryAcquire,
+    Release,
+    Available,
+    Offer,
+    Take,
+    TryOffer,
+    QueuePoll,
+    Size,
+    Close,
     Scope {
+        background: bool,
         fails: bool,
     },
     Fork,
@@ -593,6 +610,11 @@ pub struct TypeTable {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub enum Builtin {
+    StringAsciiLower,
+    StringAsciiUpper,
+    ArrayGetOr,
+    ArrayLoadUnchecked,
+    ArrayMapRange,
     StringLength,
     StringByteSize,
     StringAppend,
@@ -743,7 +765,25 @@ impl PrimTy {}
 
 impl RuntimeOp {}
 
-impl FiberOp {}
+impl FiberOp {
+    pub(crate) fn is_synchronization(self) -> bool {
+        matches!(
+            self,
+            Self::Semaphore
+                | Self::Queue
+                | Self::Acquire
+                | Self::TryAcquire
+                | Self::Release
+                | Self::Available
+                | Self::Offer
+                | Self::Take
+                | Self::TryOffer
+                | Self::QueuePoll
+                | Self::Size
+                | Self::Close
+        )
+    }
+}
 
 impl Repr {
     pub fn name(self) -> &'static str {

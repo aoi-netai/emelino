@@ -21,6 +21,18 @@ pub(in crate::backend::emit) fn emit(
         unreachable!("Fiber dispatch")
     };
     match op {
+        FiberOp::Semaphore
+        | FiberOp::Queue
+        | FiberOp::Acquire
+        | FiberOp::TryAcquire
+        | FiberOp::Release
+        | FiberOp::Available
+        | FiberOp::Offer
+        | FiberOp::Take
+        | FiberOp::TryOffer
+        | FiberOp::QueuePoll
+        | FiberOp::Size
+        | FiberOp::Close => synchronization::emit(context, *dst, value),
         crate::contract::ir::FiberOp::Scope { .. } => scope::emit(context, dst, value),
         crate::contract::ir::FiberOp::Fork => fork::emit(context, dst, value),
         crate::contract::ir::FiberOp::Deferred => deferred::emit(context, dst, value),
@@ -43,6 +55,9 @@ pub(in crate::backend::emit) fn emit_waiting(
     op: crate::contract::ir::FiberOp,
 ) -> Result<(), Vec<Error>> {
     match op {
+        FiberOp::Acquire | FiberOp::Offer | FiberOp::Take => {
+            synchronization::emit_suspend(context, statement)
+        }
         crate::contract::ir::FiberOp::Join => join::emit_suspend(context, statement),
         crate::contract::ir::FiberOp::Await { .. } => r#await::emit_suspend(context, statement),
         crate::contract::ir::FiberOp::Interrupt => interrupt::emit_suspend(context, statement),

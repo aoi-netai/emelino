@@ -3,6 +3,8 @@
 //! to configuration; documented syntax and external-handler adjustments keep
 //! source fixtures valid for the pinned upstream frontend.
 
+#[path = "../../support/migrate.rs"]
+pub(super) mod migrate;
 use std::collections::BTreeMap;
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -85,23 +87,47 @@ pub fn run_fixture(name: &str, heap_observer: bool) {
 
 pub fn run_fixture_at(name: &str, fixture: &Path, heap_observer: bool) {
     let scratch = Scratch::new(name);
-    fs::copy(fixture.join("main.emel"), scratch.0.join("main.emel")).unwrap();
+    let source = migrate::source(&fs::read_to_string(fixture.join("main.emel")).unwrap());
+    fs::write(scratch.0.join("main.emel"), &source).unwrap();
     fs::copy(fixture.join("config.json"), scratch.0.join("config.json")).unwrap();
     fs::copy(fixture.join("harness.c"), scratch.0.join("harness.c")).unwrap();
-    success(
-        name,
-        cli(
-            &scratch.0,
-            &[
-                "build",
-                "main.emel",
-                "--config",
-                "config.json",
-                "--out-dir",
-                "source",
-            ],
-        ),
-    );
+    if let Some(program) = migrate::retired(&source) {
+        let config = emelino_cli::config::Config::from_json(
+            &fs::read_to_string(fixture.join("config.json")).unwrap(),
+        )
+        .unwrap();
+        let input = emelino_compiler::BackendInput::new(migrate::select(
+            program,
+            &config.export_pairs().unwrap(),
+        ))
+        .unwrap();
+        let output = input.compile(&config.options().unwrap()).unwrap();
+        let directory = scratch.0.join("source");
+        fs::create_dir(&directory).unwrap();
+        fs::write(
+            directory.join("program.backend.json"),
+            input.to_json().unwrap(),
+        )
+        .unwrap();
+        for file in output.files {
+            fs::write(directory.join(file.path), file.contents).unwrap();
+        }
+    } else {
+        success(
+            name,
+            cli(
+                &scratch.0,
+                &[
+                    "build",
+                    "main.emel",
+                    "--config",
+                    "config.json",
+                    "--out-dir",
+                    "source",
+                ],
+            ),
+        );
+    }
     let from_source = generated_c_files(&scratch.0.join("source"));
     let mut options: serde_json::Value =
         serde_json::from_str(&fs::read_to_string(scratch.0.join("config.json")).unwrap()).unwrap();

@@ -19,6 +19,7 @@ CASES = {
     "fibonacci": 20,
     "list_pipeline": 256,
     "array_pipeline": 256,
+    "array_map_range": 256,
     "array_read": 256,
     "array_update": 10000,
     "closure": 10000,
@@ -109,6 +110,7 @@ def stats(values):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--emelino", type=Path, default=ROOT / "target/debug/emelino")
+    parser.add_argument("--core-opt", action="store_true", help="enable upstream Core optimization")
     parser.add_argument("--cc", default=os.environ.get("CC", "cc"))
     parser.add_argument("--opt", nargs="+", choices=["Os", "O2", "O3"], default=["Os", "O2"])
     parser.add_argument("--case", nargs="+", choices=list(CASES), default=list(CASES))
@@ -135,6 +137,7 @@ def main():
         "timestamp_utc": datetime.datetime.now(datetime.timezone.utc).isoformat(),
         "git_revision": run(["git", "rev-parse", "HEAD"], cwd=ROOT),
         "compiler_version": run([args.emelino.resolve(), "--version"]),
+        "core_opt": args.core_opt,
         "cc_command": cc,
         "cc_version": run(cc + ["--version"]).splitlines()[0],
         "platform": platform.platform(), "cpu_affinity": cpu,
@@ -151,8 +154,11 @@ def main():
         config = directory / "config.json"
         config.write_text(json.dumps({"heap_bytes": result["heap_bytes"],
                                      "exports": [{"function": "bench", "symbol": "bench"}]}))
-        run([args.emelino.resolve(), "build", source, "--config", config,
-             "--out-dir", directory / "generated"], cwd=ROOT)
+        build_command = [args.emelino.resolve(), "build", source, "--config", config,
+                         "--out-dir", directory / "generated"]
+        if args.core_opt:
+            build_command.append("--core-opt")
+        run(build_command, cwd=ROOT)
         generated = directory / "generated/emela_embedded.c"
         text = generated.read_text()
         audit_source = directory / "audit.c"

@@ -4,13 +4,14 @@ import Embedded.Gpio
 # NUCLEO-F446RE: LD2 is PA5 (5); the user button is PC13 (45).
 fn on_button(event: Gpio.GpioEvent) -> () {
   with BoardGpio {
-    (use Gpio.Gpio).toggle(Gpio.GpioPin(5))
+    gpio <- Gpio.Gpio
+    gpio.toggle(Gpio.GpioPin(5))
   } escape { Gpio.GpioError(_) -> () }
 }
 
 pub fn main() -> Int {
   with BoardGpio {
-    gpio = use Gpio.Gpio
+    gpio <- Gpio.Gpio
     gpio.configure(Gpio.GpioPin(5), Gpio.OutputPushPull())
     gpio.configure(Gpio.GpioPin(45), Gpio.Input(Gpio.Up))
     gpio.enable_interrupt(Gpio.GpioPin(45), Gpio.Falling, on_event: on_button)

@@ -8,7 +8,11 @@ use serde_json::Value;
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 
-fn compile_case(program: &Value, directory: &Path, concrete_entry: bool) -> Result<usize, String> {
+fn compile_case(
+    program: &Value,
+    directory: &Path,
+    concrete_entry: bool,
+) -> Result<(usize, bool), String> {
     let original_entry = Path::new(program["entry"].as_str().unwrap());
     let source_root = original_entry.parent().unwrap_or(Path::new(""));
     let entry = original_entry
@@ -45,19 +49,33 @@ fn compile_case(program: &Value, directory: &Path, concrete_entry: bool) -> Resu
         .iter()
         .map(|(name, text)| frontend::Source { name, text })
         .collect();
-    let flow = frontend::generate_sources(&sources, entry, Path::new(entry))?;
-    let exports: Vec<_> = flow
-        .module
-        .functions
-        .iter()
-        .filter(|(_, function)| function.exported)
-        .enumerate()
-        .map(|(index, (_, function))| (function.name.clone(), format!("corpus_export_{index}")))
-        .collect();
-    if exports.is_empty() {
-        return Err("fixed source program has no public Flow roots".into());
-    }
-    let program = upstream_adapter::adapt(&flow.module, &exports)?;
+    let (program, count, retired) = if let [source] = sources.as_slice()
+        && let Some(program) = migrate::retired(source.text)
+    {
+        let exports: Vec<_> = program
+            .functions
+            .iter()
+            .filter(|(_, function)| function.exported)
+            .enumerate()
+            .map(|(index, (_, function))| (function.name.clone(), format!("corpus_export_{index}")))
+            .collect();
+        (migrate::select(program, &exports), exports.len(), true)
+    } else {
+        let flow = frontend::generate_sources(&sources, entry, Path::new(entry))?;
+        let exports: Vec<_> = flow
+            .module
+            .functions
+            .iter()
+            .filter(|(_, function)| function.exported)
+            .enumerate()
+            .map(|(index, (_, function))| (function.name.clone(), format!("corpus_export_{index}")))
+            .collect();
+        if exports.is_empty() {
+            return Err("fixed source program has no public Flow roots".into());
+        }
+        let program = upstream_adapter::adapt(&flow.module, &exports)?;
+        (program, exports.len(), false)
+    };
     // This checks language connection, not the old tests' resource bounds. The
     // runtime harnesses separately retain each original capacity and assertion.
     let mut options = Options::default()
@@ -94,10 +112,10 @@ fn compile_case(program: &Value, directory: &Path, concrete_entry: bool) -> Resu
     }
     let output =
         emelino_compiler::compile_program(program, &options).map_err(emelino_cli::errors)?;
-    if output.c_source.is_empty() || output.exports.len() != exports.len() {
+    if output.c_source.is_empty() || output.exports.len() != count {
         return Err("generated artifact omitted configured public roots".into());
     }
-    Ok(exports.len())
+    Ok((count, retired))
 }
 
 #[test]
@@ -116,6 +134,7 @@ fn fixed_legacy_source_programs_preserve_generation_and_report_replaced_apis() {
     let mut legacy_tests = BTreeSet::new();
     let mut failures = Vec::new();
     let mut public_functions = 0;
+    let mut retired_sources = 0;
     let mut concrete_wrappers = 0;
     let mut replaced_peripheral_apis = 0;
     for program in programs {
@@ -147,7 +166,8 @@ fn fixed_legacy_source_programs_preserve_generation_and_report_replaced_apis() {
                 "{error}"
             );
             match compile_case(program, &directory, true) {
-                Ok(count) => {
+                Ok((count, retired)) => {
+                    assert!(!retired);
                     public_functions += count;
                     concrete_wrappers += 1;
                 }
@@ -159,7 +179,10 @@ fn fixed_legacy_source_programs_preserve_generation_and_report_replaced_apis() {
             continue;
         }
         match compile_case(program, &directory, false) {
-            Ok(count) => public_functions += count,
+            Ok((count, retired)) => {
+                public_functions += count;
+                retired_sources += usize::from(retired);
+            }
             Err(error) => failures.push(format!("{}: {error}", program["id"].as_str().unwrap())),
         }
     }
@@ -172,6 +195,7 @@ fn fixed_legacy_source_programs_preserve_generation_and_report_replaced_apis() {
         failures.join("\n\n")
     );
     assert!(public_functions >= 169);
+    assert_eq!(retired_sources, 46);
     assert_eq!(concrete_wrappers, 1);
     assert_eq!(replaced_peripheral_apis, 1);
 }

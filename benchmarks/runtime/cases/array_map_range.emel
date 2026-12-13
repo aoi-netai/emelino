@@ -1,0 +1,5 @@
+import Std.Array.{Array}
+pub fn bench(n: Int, seed: Int) -> Int {
+  a = Array.from_list(List.map(List.range(0, n), |x| x * 3 + seed))
+  Array.fold(a, 0, |acc, x| acc + x)
+}

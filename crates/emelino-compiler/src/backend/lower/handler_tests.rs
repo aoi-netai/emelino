@@ -12,6 +12,7 @@ fn reference(f: &mut Function, ty: TypeId) -> VarId {
 
 fn read_effect(p: &mut Program) -> (EffectId, TypeId, TypeId) {
     let effect = p.core.effects.alloc(EffectDef {
+        display: None,
         name: "Read".into(),
         decl: "Read".into(),
         args: vec![],
@@ -31,6 +32,7 @@ fn read_effect(p: &mut Program) -> (EffectId, TypeId, TypeId) {
         ret: TypeId::INT,
         fails: false,
         suspends: false,
+        uses: false,
         ev: false,
         sets: None,
     }));
@@ -262,6 +264,7 @@ fn cell_closure_any_cycles_are_collected_after_the_last_root_is_dropped() {
         ret: TypeId::INT,
         fails: false,
         suspends: false,
+        uses: false,
         ev: false,
         sets: None,
     }));

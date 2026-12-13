@@ -40,7 +40,7 @@ static void emela_scope_failed(emela_scope *scope, EmelaError *error) {
 }
 #endif
 static void emela_scope_finish(emela_scope *scope) {
-  if (scope->ended || !scope->closed || scope->running != 0) return;
+  if (scope->ended || (!scope->waiting && !scope->closed) || scope->running != 0) return;
   scope->ended = 1;
 #ifdef EMELA_DEFERRED_CAPACITY
   emela_deferred_scope_end(scope);
@@ -64,6 +64,7 @@ static void emela_scope_finish(emela_scope *scope) {
   }
 }
 static void emela_scope_close(emela_scope *scope, EmelaFiber closer) {
+  scope->waiting = 1;
   if (!scope->closed) {
     scope->closed = 1;
     scope->closer = closer;
@@ -78,6 +79,20 @@ static void emela_scope_close(emela_scope *scope, EmelaFiber closer) {
   } else if (closer.slot == EMELA_SLOT_NONE) {
     scope->closer = closer;
   }
+}
+/* A failure in an inner group does not interrupt an enclosing background.
+   Only cancellation of this execution or a failure outside this scope does. */
+static int emela_background_interrupted(emela_scope *scope) {
+  if (scope->closed) return 1;
+  emela_fiber *owner = emela_resume_live(scope->owner);
+  if (owner == NULL || owner->cancelled) return 1;
+#ifdef EMELA_FAILURE_RUNTIME
+  if (owner->failure_stop != NULL) {
+    for (emela_frame *at = scope->frame->base.parent; at != NULL; at = at->parent)
+      if (at == owner->failure_stop) return 1;
+  }
+#endif
+  return 0;
 }
 static void emela_child_after_step(emela_fiber *fiber) {
   if (fiber->state != EMELA_FIBER_DONE || fiber->child == NULL) return;
@@ -100,7 +115,7 @@ static void emela_child_after_step(emela_fiber *fiber) {
   fiber->child = NULL;
   emela_fiber_release(child->execution);
   emela_heap_release(child);
-  if (scope->closed && scope->running == 0) {
+  if (scope->waiting && scope->running == 0) {
     emela_fiber *closer = emela_resume_live(scope->closer);
     if (closer != NULL && (!closer->cancelled || emela_interrupt_masked(closer)
 #ifdef EMELA_FAILURE_RUNTIME
@@ -129,12 +144,28 @@ static void emela_scope_step(emela_fiber *fiber, emela_frame *base) {
   emela_scope *scope = frame->scope;
 #ifdef EMELA_FAILURE_RUNTIME
   if (frame->body_error.tag != 0) {
-    emela_scope_failed(scope, &frame->body_error);
-    emela_error_clear(&frame->body_error);
+    if (scope->background && scope->first_error.tag == 0) {
+      /* The background's result is the body's. Its children use Exit.attempt
+         and deliver errors to on_failure in their own execution contexts. */
+      scope->first_error = frame->body_error;
+      frame->body_error = (EmelaError){0};
+    } else {
+      /* Raw IR can contain an unwrapped, failing Fork even in a background.
+         Preserve that first failure and append any later body error as a note. */
+      emela_scope_failed(scope, &frame->body_error);
+      emela_error_clear(&frame->body_error);
+    }
   }
   if (fiber->failure_stop == base) fiber->failure_stop = NULL;
 #endif
-  emela_scope_close(scope, (EmelaFiber){(uint32_t)(fiber - emela_fibers), fiber->generation});
+  EmelaFiber owner = {(uint32_t)(fiber - emela_fibers), fiber->generation};
+  if (scope->background && !emela_background_interrupted(scope)) {
+    /* A child may still start siblings while this frame waits. */
+    scope->waiting = 1;
+    scope->closer = owner;
+  } else {
+    emela_scope_close(scope, owner);
+  }
   if (scope->running != 0) {
     fiber->state = EMELA_FIBER_WAITING;
     emela_resume_boundary(fiber);
@@ -150,6 +181,15 @@ static void emela_scope_step(emela_fiber *fiber, emela_frame *base) {
 #endif
   emela_frame_return(fiber);
 }
+/* Even if a release masks interruption or the body has an error to deliver,
+   a waiting background must forward an incoming interruption to its children. */
+static int emela_interrupt_waiting_background(emela_fiber *fiber) {
+  if (fiber->top == NULL || fiber->top->step != emela_scope_step) return 0;
+  emela_scope *scope = ((emela_scope_frame *)fiber->top)->scope;
+  if (!scope->background || !scope->waiting || scope->closed || !emela_background_interrupted(scope)) return 0;
+  emela_scope_close(scope, scope->owner);
+  return 1;
+}
 static int emela_scope_unwind(emela_fiber *fiber, emela_frame *base) {
   emela_scope *scope = ((emela_scope_frame *)base)->scope;
   int newly_closed = !scope->closed;
@@ -161,19 +201,19 @@ static int emela_scope_unwind(emela_fiber *fiber, emela_frame *base) {
   emela_scope_finish(scope);
   return 0;
 }
-static inline EMELA_UNUSED emela_scope *emela_scope_begin(emela_fiber *fiber
+static inline EMELA_UNUSED emela_scope *emela_scope_begin(emela_fiber *fiber, int background
 #ifdef EMELA_FAILURE_RUNTIME
     , EmelaError *error_out
 #endif
 ) {
   emela_scope *scope = (emela_scope *)emela_heap_allocate(sizeof(emela_scope), EMELA_SCOPE_KIND);
-  *scope = (emela_scope){.closer = {EMELA_SLOT_NONE, 0}};
+  *scope = (emela_scope){.background = background, .closer = {EMELA_SLOT_NONE, 0}};
   emela_scope_frame *frame = (emela_scope_frame *)emela_frame_push(fiber, sizeof(*frame), emela_scope_step);
   frame->base.drop = emela_scope_drop;
   frame->base.unwind = emela_scope_unwind;
   frame->scope = scope;
-#ifdef EMELA_FAILURE_RUNTIME
   scope->owner = (EmelaFiber){(uint32_t)(fiber - emela_fibers), fiber->generation};
+#ifdef EMELA_FAILURE_RUNTIME
   scope->frame = frame;
   frame->body_error = (EmelaError){0};
   frame->error_out = error_out;
@@ -182,8 +222,12 @@ static inline EMELA_UNUSED emela_scope *emela_scope_begin(emela_fiber *fiber
   return scope;
 }
 static void emela_scope_check(emela_scope *scope) {
-  if (scope == NULL || scope->closed)
+  if (scope == NULL || scope->ended || (scope->closed && !scope->background))
+#ifdef EMELA_LEGACY_SCOPE
     emela_board_defect(EMELA_DEFECT_PANIC, "fiber scope was used after it ended", UINT16_C(34));
+#else
+    emela_board_defect(EMELA_DEFECT_PANIC, "task group was used after it closed", UINT16_C(35));
+#endif
 }
 static inline EMELA_UNUSED emela_fiber *emela_child_begin(emela_scope *scope) {
   emela_scope_check(scope);
@@ -197,10 +241,11 @@ static inline EMELA_UNUSED emela_fiber *emela_child_begin(emela_scope *scope) {
   scope->children = child;
   scope->running++;
   fiber->child = child;
+  if (scope->background && emela_background_interrupted(scope)) fiber->cancelled = 1;
   return fiber;
 }
 static inline EMELA_UNUSED EmelaAny emela_deferred_create(emela_scope *scope) {
-  emela_scope_check(scope);
+  if (scope != NULL) emela_scope_check(scope);
 #ifdef EMELA_DEFERRED_CAPACITY
   return emela_deferred_allocate(scope);
 #else

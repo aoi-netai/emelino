@@ -4,7 +4,7 @@ use std::collections::HashMap;
 use crate::contract::ir::Builtin;
 use crate::contract::ir::{
     Callee, CaseKey, Const, EnumId, FnId, Function, Operand, PrimOp, PrimTy, Program as Module,
-    Stmt, SwitchOn, Term, Type, Value, VarId,
+    RuntimeOp, Stmt, SwitchOn, Term, Type, Value, VarId,
 };
 
 use crate::semantics::unicode_grapheme::grapheme_count;
@@ -152,7 +152,7 @@ fn evaluate_sequence(
                 };
                 let branch = cases
                     .iter()
-                    .find(|case| case.key == key)
+                    .find(|case| case.keys.contains(&key))
                     .map(|case| case.body)
                     .or(*default)
                     .ok_or("const Switch has no matching case")?;
@@ -285,6 +285,22 @@ fn evaluate_value(
             evaluate_function(module, *id, arguments, active, fuel)
         }
         Value::Call { .. } => Err("const body contains an indirect, fallible, or suspending call"),
+        Value::Runtime {
+            op: RuntimeOp::Concat,
+            args,
+        } => {
+            let mut joined = String::new();
+            for arg in args {
+                let Const::String(part) = operand_value(arg, values)? else {
+                    return Err("Concat part is not a String");
+                };
+                if joined.len().saturating_add(part.len()) > usize::from(u16::MAX) {
+                    return Err("static String evaluation byte budget exhausted");
+                }
+                joined.push_str(&part);
+            }
+            Ok(Outcome::Value(Const::String(joined)))
+        }
         Value::Builtin { op, args } => {
             let args = args
                 .iter()
@@ -305,6 +321,12 @@ fn evaluate_value(
 
 fn evaluate_builtin(op: Builtin, args: Vec<Const>) -> Result<Const, &'static str> {
     match (op, args.as_slice()) {
+        (Builtin::StringAsciiLower, [Const::String(value)]) => {
+            Ok(Const::String(value.to_ascii_lowercase()))
+        }
+        (Builtin::StringAsciiUpper, [Const::String(value)]) => {
+            Ok(Const::String(value.to_ascii_uppercase()))
+        }
         (Builtin::StringAppend, [Const::String(left), Const::String(right)]) => {
             // A few repeated doublings must not allocate exponentially in the compiler.
             if left

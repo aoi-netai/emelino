@@ -125,6 +125,14 @@ pub(in crate::backend::emit) fn emit_indirect(
         Value::Call {
             callee: Callee::Indirect(callee),
             args,
+            suspends: true,
+            on_fail: None,
+        } if !function.suspends && layouts.runtime.has_sync && args.is_empty() && dst.is_none() => {
+            synchronization::emit_immediate_release(writer, *callee);
+        }
+        Value::Call {
+            callee: Callee::Indirect(callee),
+            args,
             suspends: false,
             on_fail,
         } => {

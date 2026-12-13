@@ -1,0 +1,609 @@
+{
+  "cc_version": "arm-none-eabi-gcc (15:10.3-2021.07-4) 10.3.1 20210621 (release)",
+  "common_flags": [
+    "-std=c11",
+    "-mthumb",
+    "-ffunction-sections",
+    "-fdata-sections"
+  ],
+  "object_files_only": true,
+  "builds": [
+    {
+      "compiler": "emelino 0.1.0 (emela e2f46917939ea5a3479807e04f89a16d04457868)",
+      "core_opt": false,
+      "heap_bytes": 65536,
+      "objects": [
+        {
+          "name": "array_pipeline",
+          "cpu": "cortex-m0plus",
+          "optimization": "Os",
+          "text": 1324,
+          "data": 0,
+          "bss": 65668
+        },
+        {
+          "name": "array_pipeline",
+          "cpu": "cortex-m4",
+          "optimization": "Os",
+          "text": 1274,
+          "data": 0,
+          "bss": 65668
+        },
+        {
+          "name": "array_pipeline",
+          "cpu": "cortex-m0plus",
+          "optimization": "O2",
+          "text": 1816,
+          "data": 0,
+          "bss": 65668
+        },
+        {
+          "name": "array_pipeline",
+          "cpu": "cortex-m4",
+          "optimization": "O2",
+          "text": 1760,
+          "data": 0,
+          "bss": 65668
+        },
+        {
+          "name": "array_read",
+          "cpu": "cortex-m0plus",
+          "optimization": "Os",
+          "text": 1175,
+          "data": 0,
+          "bss": 65668
+        },
+        {
+          "name": "array_read",
+          "cpu": "cortex-m4",
+          "optimization": "Os",
+          "text": 1125,
+          "data": 0,
+          "bss": 65668
+        },
+        {
+          "name": "array_read",
+          "cpu": "cortex-m0plus",
+          "optimization": "O2",
+          "text": 1586,
+          "data": 0,
+          "bss": 65668
+        },
+        {
+          "name": "array_read",
+          "cpu": "cortex-m4",
+          "optimization": "O2",
+          "text": 1522,
+          "data": 0,
+          "bss": 65668
+        },
+        {
+          "name": "array_update",
+          "cpu": "cortex-m0plus",
+          "optimization": "Os",
+          "text": 1571,
+          "data": 0,
+          "bss": 65668
+        },
+        {
+          "name": "array_update",
+          "cpu": "cortex-m4",
+          "optimization": "Os",
+          "text": 1509,
+          "data": 0,
+          "bss": 65668
+        },
+        {
+          "name": "array_update",
+          "cpu": "cortex-m0plus",
+          "optimization": "O2",
+          "text": 2086,
+          "data": 0,
+          "bss": 65668
+        },
+        {
+          "name": "array_update",
+          "cpu": "cortex-m4",
+          "optimization": "O2",
+          "text": 2030,
+          "data": 0,
+          "bss": 65668
+        },
+        {
+          "name": "list_pipeline",
+          "cpu": "cortex-m0plus",
+          "optimization": "Os",
+          "text": 1625,
+          "data": 0,
+          "bss": 65668
+        },
+        {
+          "name": "list_pipeline",
+          "cpu": "cortex-m4",
+          "optimization": "Os",
+          "text": 1551,
+          "data": 0,
+          "bss": 65668
+        },
+        {
+          "name": "list_pipeline",
+          "cpu": "cortex-m0plus",
+          "optimization": "O2",
+          "text": 2649,
+          "data": 0,
+          "bss": 65668
+        },
+        {
+          "name": "list_pipeline",
+          "cpu": "cortex-m4",
+          "optimization": "O2",
+          "text": 2645,
+          "data": 0,
+          "bss": 65668
+        },
+        {
+          "name": "state",
+          "cpu": "cortex-m0plus",
+          "optimization": "Os",
+          "text": 1534,
+          "data": 0,
+          "bss": 65668
+        },
+        {
+          "name": "state",
+          "cpu": "cortex-m4",
+          "optimization": "Os",
+          "text": 1488,
+          "data": 0,
+          "bss": 65668
+        },
+        {
+          "name": "state",
+          "cpu": "cortex-m0plus",
+          "optimization": "O2",
+          "text": 2190,
+          "data": 0,
+          "bss": 65668
+        },
+        {
+          "name": "state",
+          "cpu": "cortex-m4",
+          "optimization": "O2",
+          "text": 2102,
+          "data": 0,
+          "bss": 65668
+        },
+        {
+          "name": "array_map_range",
+          "cpu": "cortex-m0plus",
+          "optimization": "Os",
+          "text": 1756,
+          "data": 0,
+          "bss": 65668
+        },
+        {
+          "name": "array_map_range",
+          "cpu": "cortex-m4",
+          "optimization": "Os",
+          "text": 1706,
+          "data": 0,
+          "bss": 65668
+        },
+        {
+          "name": "array_map_range",
+          "cpu": "cortex-m0plus",
+          "optimization": "O2",
+          "text": 2843,
+          "data": 0,
+          "bss": 65668
+        },
+        {
+          "name": "array_map_range",
+          "cpu": "cortex-m4",
+          "optimization": "O2",
+          "text": 2815,
+          "data": 0,
+          "bss": 65668
+        }
+      ]
+    },
+    {
+      "compiler": "emelino 0.1.0 (emela 2ab6892a176ba81993d152083c062cc4febcfa05)",
+      "core_opt": false,
+      "heap_bytes": 65536,
+      "objects": [
+        {
+          "name": "array_pipeline",
+          "cpu": "cortex-m0plus",
+          "optimization": "Os",
+          "text": 1324,
+          "data": 0,
+          "bss": 65668
+        },
+        {
+          "name": "array_pipeline",
+          "cpu": "cortex-m4",
+          "optimization": "Os",
+          "text": 1278,
+          "data": 0,
+          "bss": 65668
+        },
+        {
+          "name": "array_pipeline",
+          "cpu": "cortex-m0plus",
+          "optimization": "O2",
+          "text": 1816,
+          "data": 0,
+          "bss": 65668
+        },
+        {
+          "name": "array_pipeline",
+          "cpu": "cortex-m4",
+          "optimization": "O2",
+          "text": 1760,
+          "data": 0,
+          "bss": 65668
+        },
+        {
+          "name": "array_read",
+          "cpu": "cortex-m0plus",
+          "optimization": "Os",
+          "text": 1175,
+          "data": 0,
+          "bss": 65668
+        },
+        {
+          "name": "array_read",
+          "cpu": "cortex-m4",
+          "optimization": "Os",
+          "text": 1125,
+          "data": 0,
+          "bss": 65668
+        },
+        {
+          "name": "array_read",
+          "cpu": "cortex-m0plus",
+          "optimization": "O2",
+          "text": 1586,
+          "data": 0,
+          "bss": 65668
+        },
+        {
+          "name": "array_read",
+          "cpu": "cortex-m4",
+          "optimization": "O2",
+          "text": 1522,
+          "data": 0,
+          "bss": 65668
+        },
+        {
+          "name": "array_update",
+          "cpu": "cortex-m0plus",
+          "optimization": "Os",
+          "text": 1571,
+          "data": 0,
+          "bss": 65668
+        },
+        {
+          "name": "array_update",
+          "cpu": "cortex-m4",
+          "optimization": "Os",
+          "text": 1509,
+          "data": 0,
+          "bss": 65668
+        },
+        {
+          "name": "array_update",
+          "cpu": "cortex-m0plus",
+          "optimization": "O2",
+          "text": 2086,
+          "data": 0,
+          "bss": 65668
+        },
+        {
+          "name": "array_update",
+          "cpu": "cortex-m4",
+          "optimization": "O2",
+          "text": 2030,
+          "data": 0,
+          "bss": 65668
+        },
+        {
+          "name": "list_pipeline",
+          "cpu": "cortex-m0plus",
+          "optimization": "Os",
+          "text": 1629,
+          "data": 0,
+          "bss": 65668
+        },
+        {
+          "name": "list_pipeline",
+          "cpu": "cortex-m4",
+          "optimization": "Os",
+          "text": 1563,
+          "data": 0,
+          "bss": 65668
+        },
+        {
+          "name": "list_pipeline",
+          "cpu": "cortex-m0plus",
+          "optimization": "O2",
+          "text": 2657,
+          "data": 0,
+          "bss": 65668
+        },
+        {
+          "name": "list_pipeline",
+          "cpu": "cortex-m4",
+          "optimization": "O2",
+          "text": 2661,
+          "data": 0,
+          "bss": 65668
+        },
+        {
+          "name": "state",
+          "cpu": "cortex-m0plus",
+          "optimization": "Os",
+          "text": 1542,
+          "data": 0,
+          "bss": 65668
+        },
+        {
+          "name": "state",
+          "cpu": "cortex-m4",
+          "optimization": "Os",
+          "text": 1496,
+          "data": 0,
+          "bss": 65668
+        },
+        {
+          "name": "state",
+          "cpu": "cortex-m0plus",
+          "optimization": "O2",
+          "text": 2198,
+          "data": 0,
+          "bss": 65668
+        },
+        {
+          "name": "state",
+          "cpu": "cortex-m4",
+          "optimization": "O2",
+          "text": 2110,
+          "data": 0,
+          "bss": 65668
+        },
+        {
+          "name": "array_map_range",
+          "cpu": "cortex-m0plus",
+          "optimization": "Os",
+          "text": 1764,
+          "data": 0,
+          "bss": 65668
+        },
+        {
+          "name": "array_map_range",
+          "cpu": "cortex-m4",
+          "optimization": "Os",
+          "text": 1702,
+          "data": 0,
+          "bss": 65668
+        },
+        {
+          "name": "array_map_range",
+          "cpu": "cortex-m0plus",
+          "optimization": "O2",
+          "text": 2851,
+          "data": 0,
+          "bss": 65668
+        },
+        {
+          "name": "array_map_range",
+          "cpu": "cortex-m4",
+          "optimization": "O2",
+          "text": 2819,
+          "data": 0,
+          "bss": 65668
+        }
+      ]
+    },
+    {
+      "compiler": "emelino 0.1.0 (emela 2ab6892a176ba81993d152083c062cc4febcfa05)",
+      "core_opt": true,
+      "heap_bytes": 65536,
+      "objects": [
+        {
+          "name": "array_pipeline",
+          "cpu": "cortex-m0plus",
+          "optimization": "Os",
+          "text": 1324,
+          "data": 0,
+          "bss": 65668
+        },
+        {
+          "name": "array_pipeline",
+          "cpu": "cortex-m4",
+          "optimization": "Os",
+          "text": 1278,
+          "data": 0,
+          "bss": 65668
+        },
+        {
+          "name": "array_pipeline",
+          "cpu": "cortex-m0plus",
+          "optimization": "O2",
+          "text": 1816,
+          "data": 0,
+          "bss": 65668
+        },
+        {
+          "name": "array_pipeline",
+          "cpu": "cortex-m4",
+          "optimization": "O2",
+          "text": 1760,
+          "data": 0,
+          "bss": 65668
+        },
+        {
+          "name": "array_read",
+          "cpu": "cortex-m0plus",
+          "optimization": "Os",
+          "text": 1175,
+          "data": 0,
+          "bss": 65668
+        },
+        {
+          "name": "array_read",
+          "cpu": "cortex-m4",
+          "optimization": "Os",
+          "text": 1125,
+          "data": 0,
+          "bss": 65668
+        },
+        {
+          "name": "array_read",
+          "cpu": "cortex-m0plus",
+          "optimization": "O2",
+          "text": 1586,
+          "data": 0,
+          "bss": 65668
+        },
+        {
+          "name": "array_read",
+          "cpu": "cortex-m4",
+          "optimization": "O2",
+          "text": 1522,
+          "data": 0,
+          "bss": 65668
+        },
+        {
+          "name": "array_update",
+          "cpu": "cortex-m0plus",
+          "optimization": "Os",
+          "text": 1571,
+          "data": 0,
+          "bss": 65668
+        },
+        {
+          "name": "array_update",
+          "cpu": "cortex-m4",
+          "optimization": "Os",
+          "text": 1509,
+          "data": 0,
+          "bss": 65668
+        },
+        {
+          "name": "array_update",
+          "cpu": "cortex-m0plus",
+          "optimization": "O2",
+          "text": 2094,
+          "data": 0,
+          "bss": 65668
+        },
+        {
+          "name": "array_update",
+          "cpu": "cortex-m4",
+          "optimization": "O2",
+          "text": 2038,
+          "data": 0,
+          "bss": 65668
+        },
+        {
+          "name": "list_pipeline",
+          "cpu": "cortex-m0plus",
+          "optimization": "Os",
+          "text": 1629,
+          "data": 0,
+          "bss": 65668
+        },
+        {
+          "name": "list_pipeline",
+          "cpu": "cortex-m4",
+          "optimization": "Os",
+          "text": 1563,
+          "data": 0,
+          "bss": 65668
+        },
+        {
+          "name": "list_pipeline",
+          "cpu": "cortex-m0plus",
+          "optimization": "O2",
+          "text": 2657,
+          "data": 0,
+          "bss": 65668
+        },
+        {
+          "name": "list_pipeline",
+          "cpu": "cortex-m4",
+          "optimization": "O2",
+          "text": 2661,
+          "data": 0,
+          "bss": 65668
+        },
+        {
+          "name": "state",
+          "cpu": "cortex-m0plus",
+          "optimization": "Os",
+          "text": 1542,
+          "data": 0,
+          "bss": 65668
+        },
+        {
+          "name": "state",
+          "cpu": "cortex-m4",
+          "optimization": "Os",
+          "text": 1496,
+          "data": 0,
+          "bss": 65668
+        },
+        {
+          "name": "state",
+          "cpu": "cortex-m0plus",
+          "optimization": "O2",
+          "text": 2198,
+          "data": 0,
+          "bss": 65668
+        },
+        {
+          "name": "state",
+          "cpu": "cortex-m4",
+          "optimization": "O2",
+          "text": 2110,
+          "data": 0,
+          "bss": 65668
+        },
+        {
+          "name": "array_map_range",
+          "cpu": "cortex-m0plus",
+          "optimization": "Os",
+          "text": 962,
+          "data": 0,
+          "bss": 65668
+        },
+        {
+          "name": "array_map_range",
+          "cpu": "cortex-m4",
+          "optimization": "Os",
+          "text": 940,
+          "data": 0,
+          "bss": 65668
+        },
+        {
+          "name": "array_map_range",
+          "cpu": "cortex-m0plus",
+          "optimization": "O2",
+          "text": 1190,
+          "data": 0,
+          "bss": 65668
+        },
+        {
+          "name": "array_map_range",
+          "cpu": "cortex-m4",
+          "optimization": "O2",
+          "text": 1174,
+          "data": 0,
+          "bss": 65668
+        }
+      ]
+    }
+  ]
+}

@@ -95,6 +95,7 @@ fn infallible_scope_accepts_conservative_body_flags_but_keeps_escaping_failures_
         ret: TypeId::INT,
         fails: true,
         suspends: true,
+        uses: false,
         ev: false,
         sets: None,
     }));
@@ -125,7 +126,10 @@ fn infallible_scope_accepts_conservative_body_flags_but_keeps_escaping_failures_
         &mut f,
         Some(result),
         Value::Fiber {
-            op: FiberOp::Scope { fails: false },
+            op: FiberOp::Scope {
+                fails: false,
+                background: false,
+            },
             args: vec![closure.into()],
             on_fail: None,
         },

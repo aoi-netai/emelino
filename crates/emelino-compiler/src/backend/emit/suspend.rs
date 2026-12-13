@@ -243,8 +243,8 @@ pub(super) fn emit_function(
             u32::from(id.into_raw())
         ));
     }
-    // Keep ownership flags together rather than padding every following pointer
-    // or aggregate to its alignment. Fields are addressed by name throughout.
+    // Captured handlers add managed locals to suspend frames. Keep their 0/1
+    // ownership flags together at one byte each to fit fixed-size pools.
     if has_failure {
         writer.line("  int call_error_owned;");
     }
@@ -253,7 +253,7 @@ pub(super) fn emit_function(
     }
     for (id, var) in function.vars.iter().filter(|(id, _)| active.contains(id)) {
         if layouts.is_managed_value(var.ty) {
-            writer.line(&format!("  int owned_{};", u32::from(id.into_raw())));
+            writer.line(&format!("  uint8_t owned_{};", u32::from(id.into_raw())));
         }
     }
     for (name, capacity) in &strings.declarations {
@@ -280,7 +280,10 @@ pub(super) fn emit_function(
             "static int {name}_unwind(emela_fiber *fiber, emela_frame *base)"
         ));
         writer.line(&format!("{name}_frame *frame = ({name}_frame *)base;"));
-        if layouts.runtime.has_error_abi {
+        if layouts.runtime.has_error_abi
+            || layouts.runtime.has_scopes
+            || layouts.runtime.has_immediate_wait
+        {
             writer.line("while (frame->guard_depth != 0 && frame->guards[frame->guard_depth - 1].running) {");
             writer.line("  if (!fiber->forced) emela_scheduler_invalid();");
             writer.line("  fiber->holds = frame->guards[--frame->guard_depth].holds;");
@@ -414,7 +417,10 @@ pub(super) fn emit_function(
                     value:
                         Value::Fiber {
                             op:
-                                op @ (crate::contract::ir::FiberOp::Join
+                                op @ (FiberOp::Acquire
+                                | FiberOp::Offer
+                                | FiberOp::Take
+                                | crate::contract::ir::FiberOp::Join
                                 | crate::contract::ir::FiberOp::Await { .. }
                                 | crate::contract::ir::FiberOp::Interrupt),
                             args: _args,
@@ -1007,10 +1013,14 @@ pub(super) fn emit_scope_runtime(
         let Type::Fn(ft) = &layouts.shapes.types[ty] else {
             return Err(unsupported("Fork", "child is not a function"));
         };
-        if ft.ev || !ft.suspends || !ft.params.is_empty() || ft.ret != TypeId::ANY {
+        if ft.ev
+            || !ft.suspends
+            || !ft.params.is_empty()
+            || !matches!(ft.ret, TypeId::ANY | TypeId::UNIT)
+        {
             return Err(unsupported(
                 "Fork",
-                "child must be a suspending fn() -> Any",
+                "child must be a suspending fn() -> Any or Unit",
             ));
         }
         let index = ty.index();
@@ -1040,9 +1050,14 @@ pub(super) fn emit_scope_runtime(
         writer.line("base->pc = 1;");
         writer.line("if (frame->body.call == NULL) emela_scheduler_invalid();");
         writer.line(&format!(
-            "frame->body.call(fiber, frame->body.env{}, &fiber->child->result);",
+            "frame->body.call(fiber, frame->body.env{}{});",
             if ft.fails {
                 ", &fiber->child->error"
+            } else {
+                ""
+            },
+            if ft.ret == TypeId::ANY {
+                ", &fiber->child->result"
             } else {
                 ""
             }

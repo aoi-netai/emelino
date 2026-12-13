@@ -9,10 +9,12 @@ struct emela_scope {
   emela_child *children;
   EmelaFiber closer;
   uint32_t running;
+  int background;
+  int waiting;
   int closed;
   int ended;
-#ifdef EMELA_FAILURE_RUNTIME
   EmelaFiber owner;
+#ifdef EMELA_FAILURE_RUNTIME
   emela_scope_frame *frame;
   EmelaError first_error;
 #endif
@@ -42,7 +44,7 @@ static void emela_child_unlink(emela_child *child) {
   if (child->next != NULL) child->next->previous = child->previous;
   child->previous = child->next = NULL;
 }
-/* The constructor is part of Scope's generated handler, even if never called. */
+/* v0.29 cells have no scope. Legacy cells retain their owning scope until drop. */
 struct emela_deferred {
   emela_scope *scope;
 #ifdef EMELA_DEFERRED_CAPACITY

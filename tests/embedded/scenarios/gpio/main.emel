@@ -32,7 +32,8 @@ fn received(tag: Int, event: Gpio.GpioEvent) -> () {
     }
   }
   with BoardGpio {
-    (use Gpio.Gpio).toggle(Gpio.GpioPin(5))
+    gpio <- Gpio.Gpio
+    gpio.toggle(Gpio.GpioPin(5))
   } escape { Gpio.GpioError(_) -> raw_check(90, 0) }
 }
 
@@ -42,14 +43,15 @@ fn replacement(event: Gpio.GpioEvent) -> () { received(30, event) }
 fn install_capture(pin: Gpio.GpioPin) -> () fails Gpio.GpioError {
   with BoardGpio {
     tag = seed()
-    (use Gpio.Gpio).enable_interrupt(pin, Gpio.Rising, High,
+    gpio <- Gpio.Gpio
+    gpio.enable_interrupt(pin, Gpio.Rising, High,
       |event: Gpio.GpioEvent| received(tag, event))
   }
 }
 
 pub fn main() -> () {
   with BoardGpio {
-    gpio = use Gpio.Gpio
+    gpio <- Gpio.Gpio
     led = Gpio.GpioPin(5)
     first = Gpio.GpioPin(0)
     second = Gpio.GpioPin(1)

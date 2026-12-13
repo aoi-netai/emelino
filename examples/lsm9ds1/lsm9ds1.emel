@@ -10,7 +10,8 @@ pub enum Problem { WrongDevice, InvalidData }
 pub error Error(kind: Problem)
 
 fn byte(register: Int) -> Int fails Error | Registers.RegisterError uses { Registers.Registers } {
-  (use Registers.Registers).read(register, 1) match {
+  io <- Registers.Registers
+  io.read(register, 1) match {
     [value] -> if value >= 0 && value <= 255 { value } else { fail Error(InvalidData) }
     _       -> fail Error(InvalidData)
   }
@@ -39,7 +40,7 @@ pub fn config(settings: Config) -> ()
   uses { Registers.Registers } {
   if byte(15) != 104 { fail Error(WrongDevice) }
   (acceleration, angular_rate) = encoded_config(settings)
-  io = use Registers.Registers
+  io <- Registers.Registers
   io.write(16, angular_rate)
   io.write(32, acceleration)
   io.write(34, 68)
@@ -56,7 +57,7 @@ pub fn power(mode: Power) -> ()
     Down -> 0
     On   -> 96
   }
-  io = use Registers.Registers
+  io <- Registers.Registers
   io.write(32, acceleration + rate)
   io.write(16, angular_rate + rate)
 }
@@ -79,7 +80,7 @@ fn decode_axes(bytes: List[Int]) -> Axes fails Error uses {} {
 ## Each sensor uses one register burst; the two bursts are not simultaneous.
 ## This does not wait for data-ready, so successive calls can return the same sample.
 pub fn dataread() -> Sample fails Error | Registers.RegisterError uses { Registers.Registers } {
-  io = use Registers.Registers
+  io <- Registers.Registers
   angular_rate = io.read(24, 6)
   acceleration = io.read(40, 6)
   decode(angular_rate, acceleration)

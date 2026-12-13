@@ -44,6 +44,10 @@ fn rejects_incompatible_envelopes() {
         ("/producer/revision", serde_json::json!("different")),
         (
             "/producer/revision",
+            serde_json::json!("e2f46917939ea5a3479807e04f89a16d04457868"),
+        ),
+        (
+            "/producer/revision",
             serde_json::json!("6021115103dd830e0efd9bb96a56a0ca97859329"),
         ),
         (

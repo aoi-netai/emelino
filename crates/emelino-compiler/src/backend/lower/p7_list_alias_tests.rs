@@ -261,6 +261,7 @@ fn captured_closure_success_and_propagated_failure_use_the_original_indirect_cal
         ret: TypeId::INT,
         fails: true,
         suspends: false,
+        uses: false,
         ev: false,
         sets: None,
     }));

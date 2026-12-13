@@ -269,7 +269,7 @@ fn literal_switch(
     let cases = cases
         .into_iter()
         .map(|(value, answer)| Case {
-            key: CaseKey::Lit(value),
+            keys: vec![CaseKey::Lit(value)],
             body: function.seqs.alloc(Seq {
                 stmts: vec![],
                 term: Term::Yield(Some(Const::Int(answer).into())),
@@ -302,7 +302,7 @@ fn enum_switch(program: &mut Program, name: &str, ty: TypeId, repr: Repr, answer
         .into_iter()
         .enumerate()
         .map(|(variant, answer)| Case {
-            key: CaseKey::Variant(variant),
+            keys: vec![CaseKey::Variant(variant)],
             body: function.seqs.alloc(Seq {
                 stmts: vec![],
                 term: Term::Yield(Some(Const::Int(answer).into())),

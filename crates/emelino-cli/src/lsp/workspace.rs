@@ -32,7 +32,10 @@ impl CheckedProject {
 
     pub fn module_path(&self, module: ModuleId) -> Option<PathBuf> {
         if self.analysis.modules.is_core(module) {
-            return None;
+            return Some(
+                self.library
+                    .join(core_path(&self.analysis.modules[module].name.to_string())),
+            );
         }
         let relative = self.analysis.modules[module]
             .file
@@ -76,15 +79,24 @@ pub fn anchor(path: &Path, overlay: &BTreeMap<PathBuf, String>) -> PathBuf {
         .unwrap_or_else(|| path.to_owned())
 }
 
+fn core_path(module: &str) -> PathBuf {
+    Path::new("emela").join(format!("{module}.emel"))
+}
+
 fn library_sources(root: &Path) -> Result<PathBuf, String> {
     let mut hash = std::collections::hash_map::DefaultHasher::new();
     emelino_cli::embedded_sources().hash(&mut hash);
+    emelino_compiler::UPSTREAM_REVISION.hash(&mut hash);
     let library = project::directory(
         root,
         &Path::new("target/emelino/lsp").join(format!("library-{:016x}", hash.finish())),
     )?;
-    for (name, contents) in emelino_cli::embedded_sources() {
-        let parent = project::directory(&library, Path::new(name).parent().unwrap())?;
+    let embedded = emelino_cli::embedded_sources()
+        .iter()
+        .map(|(name, text)| (PathBuf::from(name), *text));
+    let upstream = analysis::upstream_sources().map(|(name, text)| (core_path(name), text));
+    for (name, contents) in embedded.chain(upstream) {
+        let parent = project::directory(&library, name.parent().unwrap())?;
         let path = library.join(name);
         if let Ok(meta) = fs::symlink_metadata(&path)
             && (!meta.is_file() || meta.is_symlink())
@@ -94,7 +106,7 @@ fn library_sources(root: &Path) -> Result<PathBuf, String> {
                 path.display()
             ));
         }
-        if fs::read_to_string(&path).ok().as_deref() != Some(*contents) {
+        if fs::read_to_string(&path).ok().as_deref() != Some(contents) {
             let mut temporary =
                 tempfile::NamedTempFile::new_in(parent).map_err(|e| e.to_string())?;
             temporary
