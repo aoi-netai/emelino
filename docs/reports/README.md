@@ -7,6 +7,7 @@
 
 | 資料 | 用途 |
 | --- | --- |
+| [collections-state-optimization-2026-11-12](collections-state-optimization-2026-11-12.md) | Array.map・Recur・Stateの実装、448テスト、前後の速度・最大heap比較 |
 | [local-closure-optimization-2026-11-12](local-closure-optimization-2026-11-12.md) | 局所クロージャの確保除去の実装、前後の交互計測、Armオブジェクト比較 |
 | [runtime-performance-2026-11-12](runtime-performance-2026-11-12.md) | 生成Cと手書きCの実行性能、確保・参照操作の観測、最適化候補の限定実験 |
 | [compiler-s1](compiler-s1.md)〜[compiler-s6](compiler-s6.md) | 旧pinで段階的に接続した内容と当時の実行結果 |

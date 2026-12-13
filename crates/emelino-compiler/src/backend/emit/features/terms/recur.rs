@@ -38,8 +38,23 @@ pub(in crate::backend::emit) fn emit_recur(
         ));
     }
 
+    // Saved IR can name a slot more than once. Such a recurrence is not a
+    // one-to-one parallel assignment, so keep the existing emission unchanged.
+    let identity_edges = !function.suspends
+        && vars
+            .iter()
+            .enumerate()
+            .all(|(index, variable)| !vars[..index].contains(variable));
     let mut temporaries = Vec::with_capacity(args.len());
     for (&variable, argument) in vars.iter().zip(args) {
+        // A synchronous loop already holds this slot's current ownership. Leave
+        // both the value and its ownership flag intact for an identity edge.
+        // Other slots still acquire all new references before any old release,
+        // including aliases of this unchanged slot and parallel permutations.
+        if identity_edges && *argument == Operand::Var(variable) {
+            temporaries.push(None);
+            continue;
+        }
         let expression =
             operand_expression(argument).map_err(|variant| unsupported(&function.name, variant))?;
         let temporary = format!("emela_recur_tmp_{}", *next_temp);
@@ -49,17 +64,24 @@ pub(in crate::backend::emit) fn emit_recur(
             &temporary,
             Some(&expression),
         );
-        temporaries.push(temporary);
+        temporaries.push(Some(temporary));
     }
     for (&variable, temporary) in vars.iter().zip(&temporaries) {
-        if layouts.is_managed_value(function.vars[variable].ty) {
+        if let Some(temporary) = temporary
+            && layouts.is_managed_value(function.vars[variable].ty)
+        {
             layouts.emit_retain_value_expression(function.vars[variable].ty, temporary, writer);
         }
     }
-    for &variable in vars {
-        emit_release_if_owned(layouts, function, variable, writer);
+    for (&variable, temporary) in vars.iter().zip(&temporaries) {
+        if temporary.is_some() {
+            emit_release_if_owned(layouts, function, variable, writer);
+        }
     }
     for (&variable, temporary) in vars.iter().zip(temporaries) {
+        let Some(temporary) = temporary else {
+            continue;
+        };
         writer.assign(&variable_name(variable), &temporary);
         if layouts.is_managed_value(function.vars[variable].ty) {
             writer.assign(&owned_variable_name(variable), "INT32_C(1)");

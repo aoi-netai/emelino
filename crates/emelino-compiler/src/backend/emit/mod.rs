@@ -11,7 +11,11 @@ use crate::semantics::diagnostics::{
 use crate::{Error, ErrorKind, Options};
 use std::collections::{HashMap, HashSet};
 
+mod capture_borrows;
+
 use crate::contract::planned::PlannedModule;
+
+mod array_map;
 
 pub(super) fn render(plan: &PlannedModule<'_>) -> Result<Output, Vec<Error>> {
     let options = &plan.options;
@@ -359,6 +363,7 @@ pub(super) fn render(plan: &PlannedModule<'_>) -> Result<Output, Vec<Error>> {
             )
         };
         source.begin_block(&function_signature);
+        array_map::emit(plan, id, function, &mut source);
         if function.constant {
             match &const_outcomes[&id] {
                 ConstOutcome::Value(crate::contract::ir::Const::Unit) => source.ret(None),

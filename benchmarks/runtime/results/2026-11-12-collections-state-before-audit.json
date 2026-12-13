@@ -1,0 +1,125 @@
+{
+  "baseline": "80742ae (compiler implementation 08716b0)",
+  "cases": [
+    {
+      "name": "scalar",
+      "n": 10000,
+      "generated_c_sha256": "d81ea29aef4faea53d76f288751e27ea3aad195cc575d53af2faa6beb136f779",
+      "audit": {
+        "allocations": 0,
+        "requested_bytes": 0,
+        "retains": 0,
+        "releases": 0,
+        "array_copies": 0,
+        "live_blocks_after": 0,
+        "peak_heap_bytes": 0,
+        "live_heap_bytes_after": 0
+      }
+    },
+    {
+      "name": "fibonacci",
+      "n": 20,
+      "generated_c_sha256": "65f8d2cc5cc395b1785a9c3f1c790634383a4fb989ccef447911792d20bdcd27",
+      "audit": {
+        "allocations": 0,
+        "requested_bytes": 0,
+        "retains": 0,
+        "releases": 0,
+        "array_copies": 0,
+        "live_blocks_after": 0,
+        "peak_heap_bytes": 0,
+        "live_heap_bytes_after": 0
+      }
+    },
+    {
+      "name": "list_pipeline",
+      "n": 256,
+      "generated_c_sha256": "5c33a8151dafdf314572af6663f1fd4c5e55a9842736f05eb81f4ecd3e229c89",
+      "audit": {
+        "allocations": 770,
+        "requested_bytes": 12308,
+        "retains": 3586,
+        "releases": 4356,
+        "array_copies": 0,
+        "live_blocks_after": 0,
+        "peak_heap_bytes": 49280,
+        "live_heap_bytes_after": 0
+      }
+    },
+    {
+      "name": "array_pipeline",
+      "n": 256,
+      "generated_c_sha256": "ef3d2d167f7df94dc2ed5b8c8d99d13d7411e065d626200416aafb8713dbf636",
+      "audit": {
+        "allocations": 771,
+        "requested_bytes": 14348,
+        "retains": 2821,
+        "releases": 3592,
+        "array_copies": 0,
+        "live_blocks_after": 0,
+        "peak_heap_bytes": 35008,
+        "live_heap_bytes_after": 0
+      }
+    },
+    {
+      "name": "array_read",
+      "n": 256,
+      "generated_c_sha256": "eaa08c5e17abc3d8fce61b20a66cb2eb7d3d0c488cebe00aa043ad711f7a042c",
+      "audit": {
+        "allocations": 257,
+        "requested_bytes": 5124,
+        "retains": 8802,
+        "releases": 9059,
+        "array_copies": 0,
+        "live_blocks_after": 0,
+        "peak_heap_bytes": 17472,
+        "live_heap_bytes_after": 0
+      }
+    },
+    {
+      "name": "array_update",
+      "n": 10000,
+      "generated_c_sha256": "059a763032d62f3099660c4857e5e6d8b19b99351adf4fd38400a431a69c462c",
+      "audit": {
+        "allocations": 65,
+        "requested_bytes": 1284,
+        "retains": 20197,
+        "releases": 20262,
+        "array_copies": 0,
+        "live_blocks_after": 0,
+        "peak_heap_bytes": 4416,
+        "live_heap_bytes_after": 0
+      }
+    },
+    {
+      "name": "closure",
+      "n": 10000,
+      "generated_c_sha256": "4f833ad2825f5c569d2962cd6145a8eff982735c1df0c5593e3b4c78a5d5ade5",
+      "audit": {
+        "allocations": 0,
+        "requested_bytes": 0,
+        "retains": 0,
+        "releases": 0,
+        "array_copies": 0,
+        "live_blocks_after": 0,
+        "peak_heap_bytes": 0,
+        "live_heap_bytes_after": 0
+      }
+    },
+    {
+      "name": "state",
+      "n": 10000,
+      "generated_c_sha256": "f5a9d3afb48251537999c4729ee00ca474f7a7093f15a53a7a7ab4e74c8e2636",
+      "audit": {
+        "allocations": 6,
+        "requested_bytes": 124,
+        "retains": 40008,
+        "releases": 40014,
+        "array_copies": 0,
+        "live_blocks_after": 0,
+        "peak_heap_bytes": 464,
+        "live_heap_bytes_after": 0
+      }
+    }
+  ]
+}

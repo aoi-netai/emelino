@@ -16,6 +16,9 @@ CPU affinityの固定、実行回数の校正、warmup、各7回の計測を行�
 生成Cと手書きCの計測順を入れ替え、中央値・MAD・全sampleをJSONへ保存する。
 プロセスの起動・ソース生成・Cコンパイル・結果表示は計測区間に含めない。
 計測用のCは変更せず、確保・参照操作・配列コピーのカウンターは別の実行ファイルで採る。
+`peak_heap_bytes`は生存blockサイズの最大合計で、headerとalignmentを含む。
+`requested_bytes`は累積のpayload要求量であり、最大生存量とは区別する。
+`live_heap_bytes_after`と未解放block数で、呼び出し後に固定heapが回収されたことを確認する。
 
 ```sh
 # ケース・最適化・CPU・heap容量・出力先を指定できる。
@@ -58,5 +61,6 @@ python3 benchmarks/runtime/compare.py --before out/runtime-before/results.json \
 初回の結果・提案は[2026-11-12の報告](../../docs/reports/runtime-performance-2026-11-12.md)、
 生データは[results](results/)を参照。
 局所クロージャの確保除去の実装結果は[実装後の報告](../../docs/reports/local-closure-optimization-2026-11-12.md)に記録する。
+Array.map・Recur・Stateの追加最適化は[3種類の最適化報告](../../docs/reports/collections-state-optimization-2026-11-12.md)を参照。
 保存済みJSONの`executable_size`は両実装とharnessを含む実行ファイル全体の参考値であり、
 生成物同士のサイズ比較ではない。マイコン上の実行速度はこのホスト計測とは別に測る。

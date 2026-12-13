@@ -47,6 +47,7 @@ use validation::{
 };
 
 mod adapters;
+mod array_map;
 mod const_runtime;
 pub(in crate::backend::plan) mod task_values;
 
@@ -474,44 +475,45 @@ pub(super) fn prepare<'a>(
         }
         strings.insert(id, buffers);
     }
-    let function_ref_adapters = adapters::function_ref_adapters(flow, &emitted_functions, &layouts)
-        .into_iter()
-        .map(|(target, function_type)| {
-            let takes_output = string_output_functions.contains(&target);
-            let function = &flow.functions[target];
-            let capacity = if takes_output {
-                let buffers = &strings[&target];
-                function
-                    .seqs
-                    .iter()
-                    .filter_map(|(_, seq)| match &seq.term {
-                        Term::Return(Some(Operand::Var(variable))) => Some(
-                            buffers
-                                .buffers
-                                .get(variable)
-                                .map_or(options.string_capacity(), |(_, size)| *size),
-                        ),
-                        Term::Return(Some(Operand::Const(Const::String(value)))) => Some(
-                            u16::try_from(value.len())
-                                .unwrap_or(u16::MAX)
-                                .min(options.string_capacity()),
-                        ),
-                        _ => None,
-                    })
-                    .max()
-                    .unwrap_or(options.string_capacity())
-                    .max(1)
-            } else {
-                options.string_capacity()
-            };
-            FunctionRefAdapter {
-                target,
-                function_type,
-                takes_output,
-                capacity,
-            }
-        })
-        .collect();
+    let function_ref_adapters: Vec<_> =
+        adapters::function_ref_adapters(flow, &emitted_functions, &layouts)
+            .into_iter()
+            .map(|(target, function_type)| {
+                let takes_output = string_output_functions.contains(&target);
+                let function = &flow.functions[target];
+                let capacity = if takes_output {
+                    let buffers = &strings[&target];
+                    function
+                        .seqs
+                        .iter()
+                        .filter_map(|(_, seq)| match &seq.term {
+                            Term::Return(Some(Operand::Var(variable))) => Some(
+                                buffers
+                                    .buffers
+                                    .get(variable)
+                                    .map_or(options.string_capacity(), |(_, size)| *size),
+                            ),
+                            Term::Return(Some(Operand::Const(Const::String(value)))) => Some(
+                                u16::try_from(value.len())
+                                    .unwrap_or(u16::MAX)
+                                    .min(options.string_capacity()),
+                            ),
+                            _ => None,
+                        })
+                        .max()
+                        .unwrap_or(options.string_capacity())
+                        .max(1)
+                } else {
+                    options.string_capacity()
+                };
+                FunctionRefAdapter {
+                    target,
+                    function_type,
+                    takes_output,
+                    capacity,
+                }
+            })
+            .collect();
     let main_entry = main_entry.map(|(id, _)| id);
     let has_failing_tasks = suspend::has_failing_tasks(flow, &emitted_functions);
     let mut suspensions = HashMap::new();
@@ -531,6 +533,7 @@ pub(super) fn prepare<'a>(
             )?,
         );
     }
+    let int_array_maps = array_map::prepare(compiled, &layouts, &function_ref_adapters);
     let layouts = layouts::freeze(layouts);
     let plan = PlannedModule {
         metadata,
@@ -540,6 +543,7 @@ pub(super) fn prepare<'a>(
         services,
         suspensions,
         input: compiled,
+        int_array_maps,
         layouts,
         external_bindings,
         const_bridges,

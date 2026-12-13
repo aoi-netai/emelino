@@ -7,6 +7,7 @@ pub(crate) struct LoweredModule {
     pub(crate) lowered: Program,
     pub(crate) suspensions: HashMap<FnId, SuspensionInput>,
     pub(crate) closures: ClosureMetadata,
+    pub(crate) int_array_maps: HashSet<FnId>,
     pub(crate) const_groups: Vec<ConstGroup>,
     pub(crate) runtime_consts: HashSet<FnId>,
     pub(crate) deferred_pool: bool,
