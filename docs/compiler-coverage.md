@@ -4,11 +4,26 @@
 [実装計画](implementation-plan.md)、行単位の実装・試験参照は[JSON台帳](compiler-coverage.json)を正本とする。
 機能契約とrepo内の試験から現在の挙動を確認できるようにし、旧版のソース閲覧を必須条件にしない。
 
-## Emela v0.27.0への追従
+## Emela v0.29.1 の IR 対応表
 
-現在の依存更新は[0.27.0更新報告](reports/compiler-v0.27.0.md)に記録する。
-新しいArrayは[Array契約](architecture.md#arrays)と`source_arrays`、新構文・Std.Exit・
-wildcard escapeは`source_v027`が担当する。固定旧台帳のID・件数・過去の実績は維持する。
+[現行の一覧と実装・試験へのリンク](reports/ir-v0.29.1.md)と
+[機械可読の全462項目](reports/ir-v0.29.1.json)を参照する。
+下表の単位は型、列挙子、フィールドなどの定義である。後段専用のため拒否する項目も数える。
+
+| 比較元 | 元の項目数 | 追加 | 廃止 | 現行 |
+| --- | ---: | ---: | ---: | ---: |
+| 固定旧台帳 | 428 | 38 | 4 | 462 |
+| Emela v0.27.0 | 437 | 29 | 4 | 462 |
+
+追加29件のうち7件は Heap 段階の情報で、Flow 入力に残っていれば拒否する。
+`Case.key` は `keys` に変わった。`FiberOp::Await`、その `exit`、`Interrupt` は
+旧 IR の回帰試験に限り使用する。固定旧台帳の定義428件、文脈226件、試験 ID 115件と過去の実績を保持した。
+現行コードの試験名変更に伴い、待機操作を検証する関数への参照5か所を更新した。
+固定した依存の取得後に `python3 tools/check_ir_coverage.py` で照合できる。
+
+[更新報告](reports/compiler-v0.29.1.md)に移行方法と注意点、
+[組み込み試験](reports/embedded-v0.29.1.md)にボード別の結果とモデル制約をまとめる。
+旧版の Array、構文、Std.Exit の変更は [v0.27.0 更新報告](reports/compiler-v0.27.0.md)に残す。
 
 ## 現在の検証を読む
 
@@ -39,7 +54,7 @@ JSONの`completion`は履歴再編時点の完了判定であり、`finalized: f
 | データ・所有権 | [PR2](architecture.md#data-memory) | [legacy_ownership](../crates/emelino-cli/tests/legacy_ownership.rs)、[reused_pipeline](../crates/emelino-cli/tests/reused_pipeline.rs) |
 | 数値・文字・Bytes | [PR3](architecture.md#numeric-text-bytes) | [source_semantics](../crates/emelino-cli/tests/source_semantics.rs)、[legacy_bytes](../crates/emelino-cli/tests/legacy_bytes.rs)、[legacy_string_alias](../crates/emelino-cli/tests/legacy_string_alias.rs) |
 | 関数値・effect・failure | [PR4](architecture.md#functions-effects-failure) | [reused_effects](../crates/emelino-cli/tests/reused_effects.rs)、[legacy_state](../crates/emelino-cli/tests/legacy_state.rs)、[legacy_traits](../crates/emelino-cli/tests/legacy_traits.rs) |
-| 中断・task・並行処理 | [PR5](architecture.md#async-runtime) | [reused_concurrency](../crates/emelino-cli/tests/reused_concurrency.rs)、[legacy_runtime](../crates/emelino-cli/tests/legacy_runtime.rs)、[legacy_more](../crates/emelino-cli/tests/legacy_more.rs) |
+| 中断・task・並行処理 | [PR5](architecture.md#async-runtime) | [source_tasks](../crates/emelino-cli/tests/source_tasks.rs)、[source_synchronization](../crates/emelino-cli/tests/source_synchronization.rs)、[reused_concurrency](../crates/emelino-cli/tests/reused_concurrency.rs)、[legacy_runtime](../crates/emelino-cli/tests/legacy_runtime.rs)、[legacy_more](../crates/emelino-cli/tests/legacy_more.rs) |
 | const | [PR6](architecture.md#const) | [reused_consts](../crates/emelino-cli/tests/reused_consts.rs)、[reused_source_seams](../crates/emelino-cli/tests/reused_source_seams.rs)、[upstream_known_issues](../crates/emelino-cli/tests/upstream_known_issues.rs) |
 | C ABI・ISR・組み込み | [PR7](architecture.md#c-abi-embedded) | [board_boundary](../crates/emelino-cli/tests/board_boundary.rs)、[adapter_symbols](../crates/emelino-cli/tests/adapter_symbols.rs)、[legacy_externals](../crates/emelino-cli/tests/legacy_externals.rs)、[legacy_services](../crates/emelino-cli/tests/legacy_services.rs) |
 

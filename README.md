@@ -4,7 +4,10 @@ emelinoは、マイコン向けのemela実装です。
 
 emela本体が持つEffectシステムや関数型言語としての機能を可能な限り残したまま、マイコン上で動作するように設計されています。
 
-現在はemela v0.27.0に対応しています。emelaのバージョンアップの少し後にemelinoも更新される予定です。
+対応バージョンは [Emela v0.29.1](https://github.com/emela-lang/emela/releases/tag/v0.29.1) です。
+移行時は `Std.Fiber` を使う箇所を [Task などの新 API に変更](docs/reports/compiler-v0.29.1.md)し、
+保存した入力と C ヘッダーを元ソースから再生成してください。
+対応範囲と制約は [IR 対応表](docs/reports/ir-v0.29.1.md) にまとめています。
 
 [emela](https://github.com/emela-lang/emela)
 
