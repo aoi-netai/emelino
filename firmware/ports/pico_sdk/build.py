@@ -256,7 +256,8 @@ def inspect_elf(args, profile, chip, cc, run):
 
 def build(args, profile, chip, board_dir, inputs, metadata, run):
     output = args.output_dir.resolve()
-    supported = {"service.gpio", "service.uart", "service.spi", "service.i2c", "runtime.defect", "runtime.lifecycle"}
+    supported = {"service.gpio", "service.uart", "service.spi", "service.i2c", "service.clock",
+                 "runtime.defect", "runtime.lifecycle", "runtime.tasks"}
     if set(metadata["services"]) - supported:
         raise ValueError("Pico BSP does not implement: " + ", ".join(sorted(set(metadata["services"]) - supported)))
     drivers = {name.removeprefix("service.") for name in metadata["services"] if name.startswith("service.")}
@@ -300,6 +301,7 @@ def build(args, profile, chip, board_dir, inputs, metadata, run):
               "EMELINO_OUTPUT": [output], "EMELINO_OPTIMIZATION": [args.optimization],
               "EMELINO_STACK_BYTES": [args.stack_bytes], "EMELINO_FLASH_BYTES": [profile["flash_bytes"]],
               "EMELINO_LIBRARIES": ["hardware_" + name for name in sorted(drivers & {"uart", "spi", "i2c"})],
+              "EMELINO_RUNTIME": ["FLOAT", "DOUBLE", *(["DEFAULT_ALARM_POOL"] if "clock" in drivers else [])],
               "EMELINO_LINK_ARGS": args.link_arg}
     config = output / "emelino.cmake"
     config.write_text("\n".join("set(" + key + " " + " ".join(cmake_value(v) for v in value) + ")"

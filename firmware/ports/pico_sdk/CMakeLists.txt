@@ -24,7 +24,7 @@ target_compile_definitions(firmware PRIVATE
     PICO_DEFAULT_UART=0)
 target_link_libraries(firmware PRIVATE pico_stdlib hardware_gpio hardware_irq
     hardware_sync hardware_timer ${EMELINO_LIBRARIES})
-pico_minimize_runtime(firmware INCLUDE FLOAT DOUBLE)
+pico_minimize_runtime(firmware INCLUDE ${EMELINO_RUNTIME})
 pico_enable_stdio_usb(firmware 0)
 pico_enable_stdio_uart(firmware 0)
 pico_add_linker_script_override_path(firmware "${EMELINO_OUTPUT}/linker"
