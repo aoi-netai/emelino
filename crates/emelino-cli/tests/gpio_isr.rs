@@ -269,3 +269,22 @@ pub fn setup() -> fn() -> fn(fn(Gpio.GpioEvent) -> () fails {} uses {}) -> () fa
         "{error}"
     );
 }
+
+#[test]
+fn gpio_operations_in_a_loop_do_not_require_an_interrupt_registration() {
+    compile(
+        r#"
+pub fn setup() -> Int {
+  with BoardGpio {
+    gpio <- Gpio.Gpio
+    gpio.configure(Gpio.GpioPin(0), Gpio.OutputPushPull(initial: Gpio.Low))
+    loop blink() {
+      gpio.toggle(Gpio.GpioPin(0))
+      blink()
+    }
+  } escape { Gpio.GpioError(_) -> 1 }
+}
+"#,
+    )
+    .unwrap();
+}

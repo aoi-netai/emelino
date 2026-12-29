@@ -24,7 +24,7 @@ impl Targets {
     }
 
     pub fn is_resolved(&self) -> bool {
-        !self.unknown && !self.functions.is_empty() && self.objects.is_empty()
+        !self.unknown && self.objects.is_empty()
     }
 }
 
